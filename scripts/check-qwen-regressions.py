@@ -12,6 +12,7 @@ def main():
     output.mkdir(parents=True, exist_ok=True)
     cases = [
         ("engine-quick-mask", ["-p", "photocraft-engine-core", "--lib", "quick_mask"]),
+        ("engine-quick-mask-paint", ["-p", "photocraft-engine", "--test", "it", "quick_mask"]),
         ("ui-quick-mask", ["-p", "photocraft-ui-egui", "--lib", "quick_mask"]),
         ("engine-local-erase", ["-p", "photocraft-engine-core", "--lib", "erase_external"]),
         ("io-memory-policy", ["-p", "photocraft-io", "--lib", "memory::tests"]),

@@ -248,7 +248,7 @@ fn frame_from_layers(s: &mut Session, p: &Value) -> Result<Value> {
         let background = st.doc.is_background(*id);
         let empty = matches!(&layer.content, LayerContent::Raster(surface) if surface.format().alpha
             && surface.content_bounds().is_empty() && surface.default_pixel().last() == Some(&0.0))
-            && !(layer.effects.enabled && !layer.effects.items.is_empty());
+            && (!layer.effects.enabled || layer.effects.items.is_empty());
         if background || empty {
             let id = *id;
             let (width, height) = if background { (st.doc.size.width, st.doc.size.height) } else { (1920, 1080) };

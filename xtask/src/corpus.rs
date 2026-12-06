@@ -474,9 +474,10 @@ pub fn test_cmd(args: &[&str]) -> Result<(), String> {
     }
     let mut features: Vec<String> = crates.iter().map(|k| format!("{k}/corpus")).collect();
     features.extend(crates.iter().filter(|k| HEIF_CRATES.contains(&k.as_str())).map(|k| format!("{k}/heif")));
-    if crates.iter().any(|k| k != "photocraft-psd") {
-        features.push("craft-image-codecs/avif-decode".into());
-        features.push("craft-image-codecs/avif".into());
+    // The image corpus packages use the codec through its workspace alias. The standalone raw corpus processes sensor data.
+    if crates.iter().any(|k| CORPUS_CRATES.contains(&k.as_str())) {
+        features.push("photocraft-codecs/avif-decode".into());
+        features.push("photocraft-codecs/avif".into());
     }
     c.args(["--features", &features.join(",")]);
     if !passthrough.is_empty() {

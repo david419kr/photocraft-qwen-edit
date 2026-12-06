@@ -252,11 +252,9 @@ pub(crate) fn take(app: &mut PhotocraftApp, ctx: &egui::Context) {
                 // Choosing Custom (again) clears the sampling area and asks for the Sampling Brush (#14249).
                 FillEvent::Reset(craft::imaging::ui::fill::FillReset::Sampling) if custom => (replan, custom_chosen) = (true, true),
                 FillEvent::FillArea(_) | FillEvent::Reset(_) => replan = true,
-                FillEvent::SettingsChanged(settings) => {
-                    if settings.sample_all_layers != c.sample_all {
-                        c.sample_all = settings.sample_all_layers;
-                        (replan, rebased) = (true, true);
-                    }
+                FillEvent::SettingsChanged(settings) if settings.sample_all_layers != c.sample_all => {
+                    c.sample_all = settings.sample_all_layers;
+                    (replan, rebased) = (true, true);
                 }
                 FillEvent::Apply(command) => applies.push(command),
                 FillEvent::PickColor(request) => picks.push(request),

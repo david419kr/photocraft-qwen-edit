@@ -32,6 +32,8 @@ jobs:
     if: github.repository == 'david419kr/photocraft-qwen-edit' && (github.ref == 'refs/heads/update/0.24.1' || github.ref == 'refs/heads/update/0.23.1' || github.ref == 'refs/heads/update/0.23.0' || github.ref == 'refs/heads/update/0.22.0' || github.ref == 'refs/heads/update/0.21.0' || github.ref == 'refs/heads/update/0.20.2' || github.ref == 'refs/heads/update/0.20.1' || github.ref == 'refs/heads/fix/cmyk-adjustment-fill' || github.ref == 'refs/heads/fix/psd-import-20gib') && !inputs.build_only
     name: early Clippy
     runs-on: ubuntu-latest
+    env:
+      RUSTUP_TOOLCHAIN: stable
     steps:
       - uses: actions/checkout@v4
       - name: Install Linux system dependencies (egui/winit/rfd)
@@ -57,6 +59,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     env:
+      RUSTUP_TOOLCHAIN: 1.95.0
       CRAFT_FONTS_DIR: ${{ github.workspace }}/craft-fonts
       CRAFT_FONTS_REQUIRED: "1"
     steps:

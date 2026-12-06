@@ -195,7 +195,7 @@ fn several_layers_block(doc: &Document, selected: &[LayerId], id: &str) -> bool 
 fn free_transform_targets_one_artboard(app: &crate::PhotocraftApp) -> bool {
     let Some(st) = app.session.active() else { return false };
     let Some(id) = st.active_layer else { return false };
-    if app.ui.transform.is_some() || st.doc.selection.is_some() || !st.doc.layer(id).is_some_and(|layer| layer.artboard().is_some()) {
+    if app.ui.transform.is_some() || st.doc.selection.is_some() || st.doc.layer(id).is_none_or(|layer| layer.artboard().is_none()) {
         return false;
     }
     if crate::canvas::paint_target(app) != "pixels" || crate::vector_ui::free_transform_path(app).is_some() {
@@ -250,7 +250,7 @@ pub fn disabled(app: &crate::PhotocraftApp, id: &str) -> bool {
     if matches!(
         id,
         "edit.transform.splitWarpCrosswise" | "edit.transform.splitWarpHorizontally" | "edit.transform.splitWarpVertically" | "edit.transform.removeWarpSplit"
-    ) && !app.ui.transform.as_ref().is_some_and(|t| t.session.warp().is_some())
+    ) && app.ui.transform.as_ref().is_none_or(|t| t.session.warp().is_none())
     {
         return true;
     }

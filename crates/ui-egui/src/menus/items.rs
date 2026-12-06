@@ -87,10 +87,8 @@ struct Built {
 fn with_english(mut shown: Node, english: &Node) -> Node {
     fn name(node: &mut Node, english: &Node) {
         match (node, english) {
-            (Node::Item(item), Node::Item(en)) => {
-                if item.label != en.label {
-                    item.english = Some(en.label.clone());
-                }
+            (Node::Item(item), Node::Item(en)) if item.label != en.label => {
+                item.english = Some(en.label.clone());
             }
             (Node::Submenu { label, english, children, .. }, Node::Submenu { label: en_label, children: en_children, .. }) => {
                 if label != en_label {

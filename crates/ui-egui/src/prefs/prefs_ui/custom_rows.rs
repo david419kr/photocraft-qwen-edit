@@ -127,10 +127,8 @@ impl CustomSettings<PrefPages> for PrefsCustom {
                     }
                 });
             }
-            RESET_WARNING_DIALOGS_ROW => {
-                if Button::new(tl!("Reset All Warning Dialogs")).show(ui).clicked() {
-                    ui.data_mut(|data| data.insert_temp(reset_warning_dialogs_id(), true));
-                }
+            RESET_WARNING_DIALOGS_ROW if Button::new(tl!("Reset All Warning Dialogs")).show(ui).clicked() => {
+                ui.data_mut(|data| data.insert_temp(reset_warning_dialogs_id(), true));
             }
             artboard_guides::SHOW_INACTIVE => artboard_guides::rows(ui, draft, &self.pending_color),
             MEMORY_PERCENT => memory_percent_row(ui, draft),

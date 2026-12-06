@@ -7472,7 +7472,6 @@ name = "photocraft-raw"
 version = "0.24.1"
 dependencies = [
  "craft-develop",
- "craft-image-codecs",
  "craft-raw",
  "flate2",
  "image",

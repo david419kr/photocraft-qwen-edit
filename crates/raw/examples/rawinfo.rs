@@ -236,13 +236,11 @@ fn write_png(path: &str, dev: &photocraft_raw::Developed) {
             }
         }
     }
-    let img = photocraft_codecs::Image::from_u8(ow as u32, oh as u32, photocraft_codecs::ChannelLayout::Rgb, out).unwrap();
-    match photocraft_codecs::encode(&img, photocraft_codecs::Format::Png, &Default::default()) {
-        Ok(png) => {
-            if let Err(e) = std::fs::write(path, png) {
-                eprintln!("{path}: {e}");
-            }
-        }
-        Err(e) => eprintln!("{path}: {e}"),
+    use image::ImageEncoder as _;
+    let mut png = Vec::new();
+    if let Err(error) = image::codecs::png::PngEncoder::new(&mut png).write_image(&out, ow as u32, oh as u32, image::ExtendedColorType::Rgb8) {
+        eprintln!("{path}: {error}");
+    } else if let Err(error) = std::fs::write(path, png) {
+        eprintln!("{path}: {error}");
     }
 }

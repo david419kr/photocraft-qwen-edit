@@ -364,7 +364,7 @@ fn diagonal_gradient_mesh(rect: Rect, colors: &[(f32, Srgba)]) -> Option<egui::M
     use craft::ui::primitives::ramp;
     use craft::ui::style::DataColor;
 
-    if !rect.is_finite() || !(rect.width() > 0.0 && rect.height() > 0.0) {
+    if !(rect.is_finite() && rect.width() > 0.0 && rect.height() > 0.0) {
         return None;
     }
     let stops: Vec<_> = colors.iter().map(|&(at, color)| (at, DataColor::new(Color32::from(color)))).collect();
@@ -1005,7 +1005,7 @@ pub(crate) fn act(panel: PresetPanel, event: &PresetEvent<PresetKey>, rows: &[Pr
                     if matches!(key, PresetKey::Group(_)) {
                         moving_folder = moved;
                     }
-                    !moved && !(moving_folder && matches!(key, PresetKey::Item(_)))
+                    !(moved || moving_folder && matches!(key, PresetKey::Item(_)))
                 })
                 .collect();
             match &mv.key {

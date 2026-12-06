@@ -116,29 +116,25 @@ pub(crate) fn apply_edit(app: &mut PhotocraftApp, edit: SwatchEdit) {
         // PhotoCraft's swatches hold colours: the panel offers no gradient, pattern or None swatch to add.
         SwatchEdit::Add { group, name, paint: SwatchPaint::Color(color), .. } => new_swatch(app, group, name, &color),
         SwatchEdit::NewGroup { name, .. } => new_group(app, name),
-        SwatchEdit::Rename { swatch, name, .. } => {
-            if run(app, "swatches.rename", json!({"swatch": swatch, "name": name})).is_some() {
-                // The renamed swatch stays selected under its new name.
-                let (old, new) = (SwatchKey::Swatch(swatch), SwatchKey::Swatch(name));
-                let selection = &mut app.ui.swatches.selection;
-                for key in selection.items.iter_mut().chain(selection.lead.as_mut()).chain(selection.anchor.as_mut()) {
-                    if *key == old {
-                        *key = new.clone();
-                    }
+        SwatchEdit::Rename { swatch, name, .. } if run(app, "swatches.rename", json!({"swatch": swatch, "name": name})).is_some() => {
+            // The renamed swatch stays selected under its new name.
+            let (old, new) = (SwatchKey::Swatch(swatch), SwatchKey::Swatch(name));
+            let selection = &mut app.ui.swatches.selection;
+            for key in selection.items.iter_mut().chain(selection.lead.as_mut()).chain(selection.anchor.as_mut()) {
+                if *key == old {
+                    *key = new.clone();
                 }
             }
         }
         SwatchEdit::RenameGroup { group, name, .. } => {
             run(app, "swatches.renameGroup", json!({"group": group, "name": name}));
         }
-        SwatchEdit::Delete { swatch, .. } => {
-            if run(app, "swatches.delete", json!({"swatch": swatch})).is_some() {
-                let gone = SwatchKey::Swatch(swatch);
-                let selection = &mut app.ui.swatches.selection;
-                selection.items.retain(|key| *key != gone);
-                selection.lead = selection.lead.take().filter(|key| *key != gone);
-                selection.anchor = selection.anchor.take().filter(|key| *key != gone);
-            }
+        SwatchEdit::Delete { swatch, .. } if run(app, "swatches.delete", json!({"swatch": swatch})).is_some() => {
+            let gone = SwatchKey::Swatch(swatch);
+            let selection = &mut app.ui.swatches.selection;
+            selection.items.retain(|key| *key != gone);
+            selection.lead = selection.lead.take().filter(|key| *key != gone);
+            selection.anchor = selection.anchor.take().filter(|key| *key != gone);
         }
         SwatchEdit::DeleteGroup { group, .. } => {
             run(app, "swatches.deleteGroup", json!({"group": group}));

@@ -79,7 +79,7 @@ impl Params {
         let t2 = if preset[2] == 0 { d2 } else { preset[2] };
         let t3 = if preset[3] == 0 { d3 } else { preset[3] };
         let reset = if preset[4] == 0 { RESET_DEFAULT } else { preset[4] };
-        if !(near < t1 && t1 <= t2 && t2 <= t3 && t3 <= maxval) || !(3..=255).contains(&reset) {
+        if !(near < t1 && t1 <= t2 && t2 <= t3 && t3 <= maxval && (3..=255).contains(&reset)) {
             return Err(bad("invalid threshold or RESET preset"));
         }
         let range = (maxval + 2 * near) / (2 * near + 1) + 1;

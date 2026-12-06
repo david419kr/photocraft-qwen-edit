@@ -143,7 +143,7 @@ fn invalid_angle_entry<T>(ui: &egui::Ui, app: &mut PhotocraftApp, edit: &EditRes
     if entered {
         ui.memory_mut(|m| m.surrender_focus(edit.response.id));
     }
-    if !entered && !(was_unparsed && edit.text_lost_focus) {
+    if !(entered || was_unparsed && edit.text_lost_focus) {
         return;
     }
     let env = Env::of(ui);

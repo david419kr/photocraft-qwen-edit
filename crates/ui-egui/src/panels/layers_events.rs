@@ -103,14 +103,12 @@ fn toggle_actions(doc: &photocraft_doc::Document, toggle: LayerToggle<LayerId>, 
     let Some(on) = value else { return };
     for row in &toggle.rows {
         match (toggle.column, row) {
-            (LayerColumn::Visibility, LayerRowKey::Layer(id)) => {
-                if layer(id).is_some_and(|l| l.visible != on) {
-                    let mut p = json!({"layer": id.0, "visible": on});
-                    if let Some(key) = &coalesce {
-                        p["coalesce"] = json!(key);
-                    }
-                    actions.push(("layer.setProps".into(), p));
+            (LayerColumn::Visibility, LayerRowKey::Layer(id)) if layer(id).is_some_and(|l| l.visible != on) => {
+                let mut p = json!({"layer": id.0, "visible": on});
+                if let Some(key) = &coalesce {
+                    p["coalesce"] = json!(key);
                 }
+                actions.push(("layer.setProps".into(), p));
             }
             (LayerColumn::Visibility, LayerRowKey::Effects(id, index)) => {
                 let mut p = json!({"layer": id.0, "visible": on});
@@ -254,10 +252,9 @@ fn map_event(app: &mut PhotocraftApp, ctx: &egui::Context, event: LayersEvent<La
         LayersEvent::Activate { row, on, .. } => activate(app, ctx, &doc, row, on, actions),
         // A vector mask has no mask view: Alt and Alt+Shift on its thumbnail click it plainly (#19600). With several
         // rows selected it keeps doing nothing.
+        LayersEvent::ThumbClick { part: LayerPart::VectorMask, mods, .. } if mods.alt && !(mods.cmd || mods.ctrl) && selection.len() > 1 => {}
         LayersEvent::ThumbClick { layer: id, part: LayerPart::VectorMask, mods, .. } if mods.alt && !(mods.cmd || mods.ctrl) => {
-            if selection.len() <= 1 {
-                map_event(app, ctx, LayersEvent::Select(LayerSelect::new(SelectionChange::Set(vec![id]), Some(LayerPart::VectorMask))), actions);
-            }
+            map_event(app, ctx, LayersEvent::Select(LayerSelect::new(SelectionChange::Set(vec![id]), Some(LayerPart::VectorMask))), actions);
         }
         LayersEvent::ThumbClick { layer: id, part, mods, .. } => thumb_click_actions(&doc, id, part, mods, actions),
         LayersEvent::MaskLink { layer: id, part, linked, .. } => {

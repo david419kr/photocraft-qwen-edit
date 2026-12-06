@@ -660,7 +660,7 @@ fn batch_errors_row(carried: &[String]) -> Param {
     .companions(carried.iter().cloned())
     .on_set(|fields, key, value| {
         if matches!(key, "stopOnError" | "includeNonImages") || key == BATCH_RECORDED_ERRORS {
-            if !value.is_boolean() && !(key != BATCH_RECORDED_ERRORS && value.is_null()) {
+            if !(value.is_boolean() || key != BATCH_RECORDED_ERRORS && value.is_null()) {
                 return Err(format!("{key} must be true or false"));
             }
             fields.set(key, FieldValue::Json(value.clone()));

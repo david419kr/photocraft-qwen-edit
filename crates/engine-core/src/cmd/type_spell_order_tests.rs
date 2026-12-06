@@ -70,7 +70,7 @@ fn check_from(s: &mut Session, start: &str) -> Vec<(String, String)> {
 /// English dictionary flags it, and checking T7 in German is #14189.
 fn words(list: &[(String, String)]) -> Vec<String> {
     list.iter()
-        .filter(|(l, w)| !HIDDEN.contains(&l.as_str()) && !l.contains("locked") && !(l == "T7 german" && w == "Hallo"))
+        .filter(|(l, w)| !(HIDDEN.contains(&l.as_str()) || l.contains("locked") || (l == "T7 german" && w == "Hallo")))
         .map(|(l, w)| format!("{l}: {w}"))
         .collect()
 }

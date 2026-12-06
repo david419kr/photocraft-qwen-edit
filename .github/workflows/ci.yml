@@ -106,6 +106,8 @@ jobs:
     if: ${{ !cancelled() && (needs.provenance.result != 'success' || needs.provenance.outputs.skip != 'true') }}
     name: early Clippy
     runs-on: ubuntu-latest
+    env:
+      RUSTUP_TOOLCHAIN: stable
     steps:
       - uses: actions/checkout@v4
       - name: Install Linux system dependencies (egui/winit/rfd)
