@@ -4989,3 +4989,165 @@ shape	Appearance	Ulkoasu
 	Delete the currently selected count group	Poista valittu laskuriryhmä
 	Toggle Character and Paragraph panels	Näytä tai piilota Merkki- ja Kappale-paneelit
 	Toggle visibility of count group	Vaihda laskuriryhmän näkyvyyttä
+	24 bit	24 bittiä
+	Actual Size	Todellinen koko
+	Add Guide	Lisää apuviiva
+	Align center	Tasaa keskelle
+	Align left	Tasaa vasemmalle
+	Align right	Tasaa oikealle
+	Align to Selection	Tasaa valintaan
+	Alignment:	Tasaus:
+	All Categories	Kaikki luokat
+theme	Appearance	Ulkoasu
+	Apply Character Style	Käytä merkkityyliä
+	Arrow	Nuoli
+	ArtCraft website	ArtCraftin verkkosivusto
+	Assign	Määritä
+	Automatically	Automaattisesti
+	Backspace	Askelpalautin
+	Bar	Palkki
+	Both sides	Molemmat puolet
+	Break Link	Katkaise linkki
+	Brown	Ruskea
+	Bullet	Luettelomerkki
+	Chamfer	Viiste
+	Change Case	Vaihda kirjainkoko
+	Collate	Lajittele
+	Color Space	Väriavaruus
+	Colors:	Värit:
+	Columns:	Sarakkeet:
+	Community	Yhteisö
+	Composite	Yhdistelmä
+	Copies:	Kopiot:
+	Curvature	Kaarevuus
+	Customize…	Mukauta…
+	Dates	Päivämäärät
+	Decrease Font Size	Pienennä fonttikokoa
+	Delete Style	Poista tyyli
+	Description:	Kuvaus:
+	Destination:	Kohde:
+	Dimensions	Mitat
+	Direction:	Suunta:
+	Discard	Hylkää
+	Double-click	Kaksoisnapsauta
+	Download	Lataa
+	Draw	Piirrä
+	Dutch	Hollanti
+	Edit Original	Muokkaa alkuperäistä
+	Ellipsis	Kolme pistettä
+	Em Dash	Pitkä ajatusviiva
+	Em Space	Em-välilyönti
+	Embed	Upota
+	En Dash	Lyhyt ajatusviiva
+	En Space	En-välilyönti
+	Enter	Enter
+	Envelope DL	Kirjekuori DL
+	Export PDF	Vie PDF
+	Favorites	Suosikit
+	Find Next	Etsi seuraava
+	Flatten	Litistä
+	Font Size	Fonttikoko
+	Font:	Fontti:
+	Fonts	Fontit
+	Format:	Muoto:
+	French	Ranska
+	German	Saksa
+	Graphic	Grafiikka
+	High Resolution	Korkea tarkkuus
+	High resolution	Korkea tarkkuus
+	Hindi	Hindi
+	Hollow	Ontto
+	Hue Shift	Sävynsiirto
+	Hyphenation	Tavutus
+	Images	Kuvat
+	Increase Font Size	Suurenna fonttikokoa
+	Insert	Lisää
+	Inspect Document	Tarkastele asiakirjaa
+	Interface Language	Käyttöliittymän kieli
+	Intersect	Leikkaa
+	Isolate	Eristä
+	Italian	Italia
+	Japanese	Japani
+	Join	Liitä
+	Join our Discord	Liity Discordiimme
+	Keep:	Säilytä:
+	Language:	Kieli:
+	Layout:	Asettelu:
+	Left to Right	Vasemmalta oikealle
+	Links	Linkit
+	List View	Luettelonäkymä
+	lowercase	pienet kirjaimet
+	Merge	Yhdistä
+	Method:	Menetelmä:
+	Missing	Puuttuu
+	Modified	Muokattu
+	Mono	Mono
+	New from Template	Uusi mallista
+	Next Page	Seuraava sivu
+	Next page	Seuraava sivu
+	No matches.	Ei osumia.
+	No results	Ei tuloksia
+	Nonbreaking Space	Sitova välilyönti
+	Object	Objekti
+	Offset:	Siirtymä:
+	Omit	Jätä pois
+	Options…	Asetukset…
+	Orientation:	Suunta:
+	Outline	Ääriviiva
+	Overlap:	Limitys:
+	Page	Sivu
+	Pages	Sivut
+	Password	Salasana
+	Pink	Vaaleanpunainen
+	Polygon	Monikulmio
+	Portuguese	Portugali
+	Previous Page	Edellinen sivu
+	Previous page	Edellinen sivu
+	Printer:	Tulostin:
+	PRs	PR:t
+	Rays	Säteet
+	Recent Colors	Viimeisimmät värit
+	Refresh	Päivitä
+	Rename Style	Nimeä tyyli uudelleen
+	Rotation:	Kierto:
+	Rounded Rectangle	Pyöristetty suorakulmio
+	Save as Template	Tallenna mallina
+	Save as Template…	Tallenna mallipohjana…
+	Security	Suojaus
+	Segments	Segmentit
+	Select Objects	Valitse objektit
+	Selection Tool	Valintatyökalu
+	Set as Default	Aseta oletukseksi
+	Shape Effects	Muototehosteet
+	Show Tool Tips	Näytä työkaluvihjeet
+	Simplify	Yksinkertaista
+	Slice	Siivu
+	Source code on GitHub	Lähdekoodi GitHubissa
+	Spaces	Välilyönnit
+	Spanish	Espanja
+	Spelling	Oikeinkirjoitus
+	Stacked	Pinottu
+	Start at:	Aloita luvusta:
+	Status	Tila
+	Style:	Tyyli:
+	Subset	Osajoukko
+	Summary	Yhteenveto
+	Symbol	Symboli
+	Tab	Sarkain
+	Tabs	Sarkaimet
+	Templates	Mallipohjat
+	Text:	Teksti:
+	Type Tool	Tekstityökalu
+	Typing	Kirjoitus
+	UPPERCASE	ISOT KIRJAIMET
+	Warnings	Varoitukset
+	Your changes will be lost if you don't save them.	Muutokset menetetään, jos niitä ei tallenneta.
+	● Recording	● Tallennetaan
+@msg	Couldn't open {name}: {e}	Tiedostoa {name} ei voitu avata: {e}
+@plural	{n} byte|{n} bytes	{n} tavu|{n} tavua
+@plural	{n} commit|{n} commits	{n} commit|{n} commitia
+	Extra bold	Erittäin lihava
+	Open as Smart Object	Avaa älykkäänä objektina
+	Sharpen amount	Terävöityksen määrä
+	New Document from State	Luo uusi asiakirja nykyisestä tilasta
+	Resize for AI editing	Muuta kokoa tekoälymuokkausta varten

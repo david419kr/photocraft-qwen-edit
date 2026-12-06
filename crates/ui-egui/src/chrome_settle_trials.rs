@@ -457,6 +457,7 @@ fn an_opacity_change_replays_the_properties_transform_section() {
 #[test]
 fn an_opacity_change_replays_the_align_bar() {
     let mut h = harness();
+    h.state_mut().ui.tool = crate::state::Tool::Move;
     for _ in 0..3 {
         h.state_mut().run("layer.duplicate", json!({})).unwrap();
     }

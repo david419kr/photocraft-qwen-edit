@@ -117,6 +117,7 @@ fn invoke_set_tool(h: &mut AppHarness, tool: &str) {
 #[test]
 fn tab_in_standard_hides_only_the_editor_chrome_and_keeps_the_window_chrome() {
     let mut h = app_window();
+    invoke_set_tool(&mut h, "move");
     invoke(&mut h, "view.screenMode.standard");
     h.run_steps(2);
     assert_eq!(inspect(&mut h)["view"]["screen_mode"], json!("standard"), "the command puts the window in standard mode");
@@ -176,6 +177,7 @@ fn tab_in_standard_hides_the_contextual_task_bar_and_tab_again_shows_it() {
 #[test]
 fn tab_in_full_screen_with_menu_bar_keeps_todays_behaviour() {
     let mut h = app_window();
+    invoke_set_tool(&mut h, "move");
     invoke(&mut h, "view.screenMode.fullScreenWithMenuBar");
     h.run_steps(3);
     let kept = kept_visible(&h);

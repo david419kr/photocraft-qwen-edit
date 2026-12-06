@@ -4363,3 +4363,340 @@ smartSvg	Updates wait while another document or an editing dialog is active.	Cá
 	Toggle visibility of count group	Bật/tắt hiển thị nhóm đếm
 	Rotate View Left	Xoay chế độ xem sang trái
 	Rotate View Right	Xoay chế độ xem sang phải
+	(Custom)	(Tự tạo)
+	1 file	1 tệp
+	Accessibility	Trợ năng
+	Actual Size	Kích thước thực
+	Add a comment	Thêm bình luận
+	Add Guide	Thêm đường căn
+	Adjust	Điều chỉnh
+	Align center	Căn giữa
+	Align Left	Căn trái
+	Align left	Căn trái
+	Align Right	Căn phải
+	Align right	Căn phải
+	Align Text	Căn chữ
+	Align to Selection	Căn theo vùng chọn
+	Alignment:	Căn lề:
+	All Categories	Tất cả danh mục
+	All files	Tất cả tệp
+	All pages	Tất cả các trang
+	Angular	Góc
+	Animation	Hiệu ứng động
+	Animation effects	Hiệu ứng hoạt họa
+	Any	Bất kỳ
+theme	Appearance	Giao diện
+	Application	Ứng dụng
+	Apply Character Style	Áp dụng kiểu ký tự
+	Apply to:	Áp dụng cho:
+	Arrow	Mũi tên
+	ArtCraft website	Trang web ArtCraft
+	Ascending	Tăng dần
+	Assign	Gán
+	Auto ({percent}%)	Tự động ({percent}%)
+	Automatically	Tự động
+	Available	Có sẵn
+	Backspace	Backspace
+	Bar	Vạch dọc
+	Black and white	Đen trắng
+	Blending Mode	Chế độ hòa trộn
+	Borders	Đường viền
+	Both sides	Cả hai mặt
+	Break Link	Ngắt liên kết
+	Bullet	Dấu đầu dòng
+	Calculate	Tính toán
+	Category:	Danh mục:
+	Centered	Căn giữa
+	Chamfer	Vát góc
+	Change Case	Thay đổi kiểu chữ
+	Characters	Ký tự
+	Check for updates	Kiểm tra bản cập nhật
+	Choose…	Chọn…
+	City	Thành phố
+	Clipping Mask	Mặt nạ cắt
+	Close (Esc)	Đóng (Esc)
+	CMYK:	CMYK:
+	Collate	Đối chiếu
+	Color Space	Không gian màu
+	Color Swatches	Mẫu màu
+	Colors:	Màu sắc:
+	Colour	Màu
+	Columns:	Cột:
+	Combine	Kết hợp
+	Commands:	Lệnh:
+	Comment	Bình luận
+	Comments	Bình luận
+	Community	Cộng đồng
+	Comparison	Phép so sánh
+	Contains	Chứa
+	Copies:	Bản sao:
+	Couldn't open {name}: {e}	Không thể mở {name}: {e}
+	Country	Quốc gia
+	Current page	Trang hiện tại
+	Curvature	Độ cong
+	Customize…	Tùy chỉnh…
+	Dark Gray	Xám đậm
+	Date	Ngày
+	Date format	Định dạng ngày
+	Dates	Ngày tháng
+	Decrease Font Size	Giảm cỡ chữ
+	Delete Style	Xóa kiểu
+	Deleted	Đã xóa
+	Descending	Giảm dần
+	Description:	Mô tả:
+	Destination:	Đích đến:
+	Dimensions	Kích thước
+	Direction:	Hướng:
+	Discard	Loại bỏ
+	Documents	Tài liệu
+	Double-click	Bấm đúp
+	Download	Tải xuống
+	Draw	Vẽ
+	Dutch	Tiếng Hà Lan
+	Dynamic	Động
+	Edit Original	Chỉnh sửa bản gốc
+	Edit Toolbar	Chỉnh sửa thanh công cụ
+	Editing	Chỉnh sửa
+	Edit…	Chỉnh sửa…
+	Ellipsis	Dấu chấm lửng
+	Em Dash	Gạch ngang dài
+	Em Space	Khoảng trắng em
+	Embed	Nhúng
+	En Dash	Gạch ngang ngắn
+	En Space	Khoảng trắng en
+	Endpoint	Điểm cuối
+	Enter	Enter
+	Envelope DL	Phong bì DL
+	Even pages only	Chỉ các trang chẵn
+	Example: {sample}	Ví dụ: {sample}
+	Export PDF	Xuất PDF
+	Export to	Xuất ra
+	Exported to {path}	Đã xuất ra {path}
+	Exported {path}	Đã xuất {path}
+	Expression	Biểu thức
+	Extract	Trích xuất
+	Favorites	Yêu thích
+	Field	Trường
+	Field properties	Thuộc tính trường
+	Fields	Các trường
+	Fields:	Các trường:
+	Find	Tìm
+	Find and Replace	Tìm và Thay thế
+	Find Next	Tìm tiếp
+	Find:	Tìm:
+	Find…	Tìm…
+	Finish	Hoàn tất
+	Flatten	Làm phẳng
+	Font Size	Cỡ chữ
+	Font:	Phông chữ:
+	Fonts	Phông chữ
+	Format:	Định dạng:
+	French	Tiếng Pháp
+	Geometry	Hình học
+	German	Tiếng Đức
+	Graphic	Đồ họa
+	Groups	Nhóm
+	Headings	Đề mục
+	Hidden	Đã ẩn
+	Hidden text	Văn bản ẩn
+	Hide Grid	Ẩn lưới
+	Hide Others	Ẩn các mục khác
+	High Resolution	Độ phân giải cao
+	High resolution	Độ phân giải cao
+	Hindi	Hindi
+	Hollow	Rỗng
+	Hue Shift	Dịch chuyển sắc độ
+	Hyphenation	Gạch nối từ
+	Icon	Biểu tượng
+	Images	Hình ảnh
+	Import…	Nhập…
+	Increase Font Size	Tăng cỡ chữ
+	Index	Chỉ mục
+	Insert	Chèn
+	Inspect Document	Kiểm tra tài liệu
+	Install Plug-in	Cài đặt plug-in
+	Interface Language	Ngôn ngữ giao diện
+	Interface language	Ngôn ngữ giao diện
+	Interface Theme	Chủ đề giao diện
+	Intersect	Giao nhau
+	Intersection	Giao điểm
+	Isolate	Tách biệt
+	Italian	Tiếng Ý
+	Japanese	Tiếng Nhật
+	Join	Nối
+	Join our Discord	Tham gia Discord của chúng tôi
+	Join the ArtCraft Discord	Tham gia Discord của ArtCraft
+	just now	vừa xong
+	Keep:	Giữ:
+	Korean	Tiếng Hàn
+	Language:	Ngôn ngữ:
+	Later	Để sau
+	Layout:	Bố cục:
+	Left to Right	Trái sang phải
+	Less	Ít hơn
+	Level 1	Cấp 1
+	Level 2	Cấp 2
+	Level 3	Cấp 3
+	Level 4	Cấp 4
+	Library	Thư viện
+	Line spacing	Giãn dòng
+	Links	Liên kết
+	List View	Chế độ danh sách
+	lowercase	chữ thường
+	Magnification	Độ phóng đại
+	Margins	Lề
+	Medium Gray	Xám vừa
+	Merge	Hợp nhất
+	Merge Cells	Gộp ô
+	Method:	Phương pháp:
+	Middle	Giữa
+	Missing	Thiếu
+	Modified	Đã sửa đổi
+	Mono	Đơn sắc
+	More	Thêm
+	Navigation	Điều hướng
+	New from Template	Mới từ mẫu
+	Next Change	Thay đổi tiếp theo
+	Next Page	Trang tiếp theo
+	Next page	Trang tiếp theo
+	No Document	Không có tài liệu
+	No limit	Không giới hạn
+	No matches.	Không có kết quả.
+	No results	Không có kết quả
+	No Selection	Không có vùng chọn
+	No selection	Không có vùng chọn
+	Nonbreaking Space	Khoảng trắng không ngắt
+	Object	Đối tượng
+	Odd pages only	Chỉ các trang lẻ
+	Offset:	Độ lệch:
+	Omit	Bỏ qua
+	On	Bật
+	Open link	Mở liên kết
+	Options…	Tùy chọn…
+	Orientation:	Hướng:
+	Outline	Đường bao
+	Overlap:	Chồng lấp:
+	Page	Trang
+	Page {page} of {pages}	Trang {page} trên {pages}
+	Pages	Trang
+	Password	Mật khẩu
+	Path:	Đường dẫn:
+	Percentage	Phần trăm
+	Pink	Hồng
+	Polygon	Đa giác
+	Polyline	Đa tuyến
+	Portuguese	Tiếng Bồ Đào Nha
+	Position:	Vị trí:
+	Preferences…	Tùy chọn…
+	Prefix	Tiền tố
+	Previous Change	Thay đổi trước đó
+	Previous Page	Trang trước
+	Previous page	Trang trước
+	Printer:	Máy in:
+	Printing	In ấn
+	Protect	Bảo vệ
+	PRs	PR
+	Pyramid	Kim tự tháp
+	Rays	Tia sáng
+	Ready	Sẵn sàng
+	Recent Colors	Màu gần đây
+	Recent Files	Các tệp gần đây
+	Recover	Khôi phục
+	Refresh	Làm mới
+	Relaxed	Giãn rộng
+	Reload	Tải lại
+	Rename Style	Đổi tên kiểu
+	Replace:	Thay thế:
+	Reply	Trả lời
+	Report	Báo cáo
+	Reset Preferences	Đặt lại tùy chọn
+	Reset…	Đặt lại…
+	Review	Duyệt
+	RGB:	RGB:
+	Rotation:	Xoay:
+	Rounded Rectangle	Hình chữ nhật bo góc
+	Russian	Tiếng Nga
+	Save a Copy	Lưu bản sao
+	Save as Template	Lưu thành mẫu
+	Save as Template…	Lưu thành mẫu…
+	Security	Bảo mật
+	Segments	Đoạn
+	Select Objects	Chọn đối tượng
+	Selected pages	Các trang đã chọn
+	Selection Tool	Công cụ Chọn
+	Sensitivity	Độ nhạy
+	Services	Dịch vụ
+	Set	Đặt
+	Set as Default	Đặt làm mặc định
+	Shape Effects	Hiệu ứng hình dạng
+	Share	Chia sẻ
+	Shortcut	Phím tắt
+	Shortcuts	Phím tắt
+	Show All	Hiện tất cả
+	Show Rulers	Hiện thước
+	Show Tool Tips	Hiện chú thích công cụ
+	Simplify	Đơn giản hóa
+	Slice	Lát cắt
+	Snap to Grid	Hút vào lưới
+	Sort by	Sắp xếp theo
+	Source code on GitHub	Mã nguồn trên GitHub
+	Spaces	Khoảng trắng
+	Spacing:	Khoảng cách:
+	Spanish	Tiếng Tây Ban Nha
+	Special	Đặc biệt
+	Spelling	Chính tả
+	Split	Tách
+	Stacked	Xếp chồng
+	Start at:	Bắt đầu từ:
+	Status	Trạng thái
+	Status Bar	Thanh trạng thái
+	Style:	Kiểu:
+	Subscript	Chỉ số dưới
+	Subset	Tập con
+	Subtitle	Tiêu đề phụ
+	Summary	Tóm tắt
+	Superscript	Chỉ số trên
+	Symbol	Ký hiệu
+	Tab	Tab
+	Table style	Kiểu bảng
+	Tables	Bảng
+	Tabs	Tab
+	Templates	Mẫu
+	Text:	Văn bản:
+	The passwords don't match.	Các mật khẩu không khớp.
+	This document has no bookmarks.	Tài liệu này không có dấu trang.
+	Thumbnails	Hình thu nhỏ
+	Total	Tổng
+	Translate	Dịch
+	Type Tool	Công cụ Chữ
+	Typewriter	Máy đánh chữ
+	Typing	Nhập chữ
+	Undo {action}	Hoàn tác {action}
+	Ungroup	Bỏ nhóm
+	Union	Phép hợp
+	Unlock	Mở khóa
+	Update	Cập nhật
+	UPPERCASE	CHỮ HOA
+	Value	Giá trị
+	Value:	Giá trị:
+	Vertical Alignment	Căn dọc
+	Voice	Giọng nói
+	W:	W:
+	Warnings	Cảnh báo
+	Watermark	Hình mờ
+	Width and Height	Chiều rộng và chiều cao
+	Words	Từ
+	yesterday	hôm qua
+	Your changes will be lost if you don't save them.	Các thay đổi sẽ bị mất nếu bạn không lưu.
+	{n} files	{n} tệp
+	{n} h ago	{n} giờ trước
+	{n} min ago	{n} phút trước
+	−Bin	−Bin
+	● Recording	● Đang ghi
+@msg	Couldn't open {name}: {e}	Không thể mở {name}: {e}
+@plural	{n} byte|{n} bytes	{n} byte
+@plural	{n} commit|{n} commits	{n} commit
+	Extra bold	Rất đậm
+	Open as Smart Object	Mở dưới dạng đối tượng thông minh
+	Sharpen amount	Mức tăng nét
+	New Document from State	Tạo tài liệu mới từ trạng thái hiện tại

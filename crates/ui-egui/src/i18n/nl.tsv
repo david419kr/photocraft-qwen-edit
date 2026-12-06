@@ -4681,3 +4681,170 @@ smartSvg	AI/PDF/EPS contents will be edited as SVG. Saving replaces the embedded
 	Toggle visibility of count group	Zichtbaarheid van telgroep wisselen
 	Rotate View Left	Weergave naar links draaien
 	Rotate View Right	Weergave naar rechts draaien
+	24 bit	24 bit
+	Actual Size	Werkelijke grootte
+	Add Guide	Hulplijn toevoegen
+	Align center	Centreren
+	Align left	Links uitlijnen
+	Align right	Rechts uitlijnen
+	Align to Selection	Uitlijnen op selectie
+	Alignment:	Uitlijning:
+	All Categories	Alle categorieën
+	Angular	Hoek
+theme	Appearance	Vormgeving
+	Apply Character Style	Tekenstijl toepassen
+	Arrow	Pijl
+	ArtCraft website	Website van ArtCraft
+	Assign	Toewijzen
+	Automatically	Automatisch
+	Backspace	Backspace
+	Bar	Balk
+	Basic Latin	Basic Latin
+	Both sides	Beide zijden
+	Break Link	Koppeling verbreken
+	Brown	Bruin
+	Bullet	Opsommingsteken
+	Chamfer	Afkanting
+	Change Case	Hoofdlettergebruik wijzigen
+	Collate	Sorteren
+	Color Space	Kleurruimte
+	Colors:	Kleuren:
+	Columns:	Kolommen:
+	Community	Community
+	Composite	Composiet
+	Convert	Converteren
+	Copies:	Kopieën:
+	Curvature	Kromming
+	Customize…	Aanpassen…
+	Dark Gray	Donkergrijs
+	Dates	Datums
+	Decrease Font Size	Tekengrootte verkleinen
+	Delete Style	Stijl verwijderen
+	Description:	Beschrijving:
+	Destination:	Bestemming:
+	Dimensions	Afmetingen
+	Direction:	Richting:
+	Discard	Negeren
+	Double-click	Dubbelklik
+	Download	Downloaden
+	Draw	Tekenen
+	Dutch	Nederlands
+	Edit Original	Origineel bewerken
+	Ellipsis	Beletselteken
+	Em Dash	Gedachtestreep
+	Em Space	Em-spatie
+	Embed	Insluiten
+	En Dash	Halve gedachtestreep
+	En Space	En-spatie
+	Enter	Enter
+	Envelope DL	Envelop DL
+	Export PDF	PDF exporteren
+	Exported {path}	{path} geëxporteerd
+	Favorites	Favorieten
+	Find Next	Volgende zoeken
+	Flatten	Platmaken
+	Font Size	Lettertypegrootte
+	Font:	Lettertype:
+	Fonts	Lettertypen
+	Format:	Indeling:
+	French	Frans
+	German	Duits
+	Graphic	Illustratie
+	High Resolution	Hoge resolutie
+	High resolution	Hoge resolutie
+	Hindi	Hindi
+	Hollow	Hol
+	Hue Shift	Tintverschuiving
+	Hyphenation	Afbreking
+	Images	Afbeeldingen
+	Increase Font Size	Tekengrootte vergroten
+	Insert	Invoegen
+	Inspect Document	Document inspecteren
+	Interface Language	Interfacetaal
+	Intersect	Doorsnede
+	Isolate	Isoleren
+	Italian	Italiaans
+	Japanese	Japans
+	Join	Verbinden
+	Join our Discord	Word lid van onze Discord
+	Keep:	Behouden:
+	Language:	Taal:
+	Layout:	Indeling:
+	Left to Right	Links naar rechts
+	Links	Koppelingen
+	List View	Lijstweergave
+	lowercase	kleine letters
+	Medium Gray	Middelgrijs
+	Merge	Samenvoegen
+	Method:	Methode:
+	Missing	Ontbreekt
+	Modified	Gewijzigd
+	Mono	Mono
+	New from Template	Nieuw uit sjabloon
+	Next Page	Volgende pagina
+	Next page	Volgende pagina
+	No matches.	Geen overeenkomsten.
+	No results	Geen resultaten
+	Nonbreaking Space	Vaste spatie
+	Object	Object
+	Offset:	Offset:
+	Omit	Weglaten
+	Options…	Opties…
+	Orientation:	Oriëntatie:
+	Outline	Omtrek
+	Overlap:	Overlap:
+	Page	Pagina
+	Pages	Pagina's
+	Password	Wachtwoord
+	Pink	Roze
+	Polygon	Polygoon
+	Portuguese	Portugees
+	Previous Page	Vorige pagina
+	Previous page	Vorige pagina
+	Printer:	Printer:
+	PRs	PR's
+	Rays	Stralen
+	Recent Colors	Recente kleuren
+	Refresh	Vernieuwen
+	Rename Style	Stijl hernoemen
+	Rotation:	Rotatie:
+	Rounded Rectangle	Afgeronde rechthoek
+	Save as Template	Opslaan als sjabloon
+	Save as Template…	Opslaan als sjabloon…
+	Security	Beveiliging
+	Segments	Segmenten
+	Select Objects	Objecten selecteren
+	Selection Tool	Selectie-gereedschap
+	Set as Default	Als standaard instellen
+	Shape Effects	Vormeffecten
+	Show Tool Tips	Tooltips tonen
+	Simplify	Vereenvoudigen
+	Slice	Slice
+	Source code on GitHub	Broncode op GitHub
+	Spaces	Spaties
+	Spanish	Spaans
+	Spelling	Spelling
+	Stacked	Gestapeld
+	Start at:	Beginnen bij:
+	Status	Status
+	Style:	Stijl:
+	Subset	Subset
+	Summary	Samenvatting
+	Symbol	Symbool
+	Tab	Tab
+	Tabs	Tabs
+	Templates	Sjablonen
+	Text:	Tekst:
+	Type Tool	Type-gereedschap
+	Typing	Typen
+	UPPERCASE	HOOFDLETTERS
+	W:	W:
+	Warnings	Waarschuwingen
+	Your changes will be lost if you don't save them.	Je wijzigingen gaan verloren als je ze niet opslaat.
+	● Recording	● Opnemen
+@msg	Couldn't open {name}: {e}	Kon {name} niet openen: {e}
+@plural	{n} commit|{n} commits	{n} commit|{n} commits
+	Extra bold	Extra vet
+	Open as Smart Object	Openen als slim object
+	Sharpen amount	Hoeveelheid verscherping
+	New Document from State	Nieuw document maken op basis van huidige staat

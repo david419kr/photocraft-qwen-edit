@@ -5075,3 +5075,7 @@ smartSvg	Updates wait while another document or an editing dialog is active.	გ
 	Delete the currently selected count group	ამჟამად არჩეული დათვლის ჯგუფის წაშლა
 	Toggle Character and Paragraph panels	სიმბოლოსა და აბზაცის პანელების ჩვენება/დამალვა
 	Toggle visibility of count group	დათვლის ჯგუფის ხილვადობის გადართვა
+	Extra bold	ძალიან მუქი
+	Open as Smart Object	ჭკვიან ობიექტად გახსნა
+	Sharpen amount	გამკვეთრების ოდენობა
+	New Document from State	ახალი დოკუმენტის შექმნა მიმდინარე მდგომარეობიდან

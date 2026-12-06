@@ -4890,3 +4890,164 @@ smartSvg	Updates wait while another document or an editing dialog is active.	Až
 	Toggle visibility of count group	Prikaži/sakrij grupu brojanja
 	Rotate View Left	Rotiraj prikaz ulevo
 	Rotate View Right	Rotiraj prikaz udesno
+	(Custom)	(Prilagođeno)
+	Accessibility	Pristupačnost
+	Add a comment	Dodaj komentar
+	Adjust	Podesi
+	Align Left	Levo poravnanje
+	Align Right	Desno poravnanje
+	Align Text	Poravnaj tekst
+	Alignment:	Poravnanje:
+	All files	Sve datoteke
+	All pages	Sve stranice
+	Animation	Animacija
+	Apply Character Style	Primeni stil znakova
+	Apply to:	Primeni na:
+	Arrow	Strelica
+	Ascending	Rastuće
+	Assign	Dodeli
+	Auto ({percent}%)	Automatski ({percent}%)
+	Backspace	Backspace
+	Bar	Linija
+	Borders	Ivice
+	Break Link	Prekini vezu
+	Bullet	Oznaka
+	Centered	Centrirano
+	Change Case	Promeni veličinu slova
+	Characters	Znakovi
+	Colors:	Boje:
+	Columns:	Kolone:
+	Combine	Spoji
+	Commands:	Komande:
+	Comment	Komentar
+	Comments	Komentari
+	Comparison	Poređenje
+	Contains	Sadrži
+	Current page	Trenutna stranica
+	Customize…	Prilagodi…
+	Date format	Format datuma
+	Decrease Font Size	Smanji veličinu fonta
+	Delete Style	Obriši stil
+	Deleted	Izbrisano
+	Descending	Opadajuće
+	Description:	Opis:
+	Direction:	Smer:
+	Draw	Crtanje
+	Dutch	Holandski
+	Editing	Uređivanje
+	Ellipsis	Tri tačke
+	Em Dash	Duga crta
+	Em Space	Em razmak
+	En Dash	Srednja crta
+	En Space	En razmak
+	Envelope DL	Koverta DL
+	Even pages only	Samo parne stranice
+	Example: {sample}	Primer: {sample}
+	Export PDF	Izvezi PDF
+	Expression	Izraz
+	Field	Polje
+	Field properties	Svojstva polja
+	Fields	Polja
+	Fields:	Polja:
+	Find and Replace	Pronađi i zameni
+	Find Next	Pronađi sledeće
+	Find:	Pronađi:
+	Font Size	Veličina fonta
+	Font:	Font:
+	Fonts	Fontovi
+	Format:	Format:
+	Graphic	Grafika
+	Headings	Naslovi
+	Hidden text	Skriveni tekst
+	Hindi	Hindi
+	Hollow	Šuplje
+	Hyphenation	Deljenje reči
+	Increase Font Size	Povećaj veličinu fonta
+	Index	Indeks
+	Insert	Umetanje
+	Inspect Document	Pregledaj dokument
+	Interface language	Jezik interfejsa
+	Interface Theme	Tema interfejsa
+	Italian	Italijanski
+	Japanese	Japanski
+	Korean	Korejski
+	Line spacing	Proređenost
+	Links	Veze
+	lowercase	malim slovima
+	Margins	Margine
+	Merge	Spoji
+	Merge Cells	Spoji ćelije
+	Navigation	Navigacija
+	New from Template	Novo iz šablona
+	Next Change	Sledeća izmena
+	Next Page	Sledeća strana
+	No limit	Bez ograničenja
+	Nonbreaking Space	Nedeljivi razmak
+	Object	Objekat
+	Odd pages only	Samo neparne stranice
+	Omit	Izostavi
+	Options…	Opcije…
+	Outline	Kontura
+	Page	Strana
+	Page {page} of {pages}	Strana {page} od {pages}
+	Pages	Strane
+	Password	Lozinka
+	Position:	Položaj:
+	Previous Change	Prethodna izmena
+	Previous Page	Prethodna stranica
+	Printing	Štampanje
+	Protect	Zaštiti
+	PRs	PR-ovi
+	Pyramid	Piramida
+	Recent Colors	Nedavne boje
+	Recover	Oporavi
+	Refresh	Osveži
+	Relaxed	Opušteno
+	Rename Style	Preimenuj stil
+	Replace:	Zameni:
+	Reply	Odgovori
+	Report	Izveštaj
+	Reset…	Resetuj…
+	Review	Pregled
+	Rotation:	Rotacija:
+	Rounded Rectangle	Zaokružen pravougaonik
+	Russian	Ruski
+	Save as Template	Sačuvaj kao šablon
+	Select Objects	Izaberi objekte
+	Selected pages	Izabrane stranice
+	Set	Postavi
+	Set as Default	Postavi kao podrazumevano
+	Shape Effects	Efekti oblika
+	Share	Deli
+	Sort by	Sortiraj po
+	Spaces	Razmaci
+	Special	Posebno
+	Spelling	Pravopis
+	Split	Podeli
+	Stacked	Naslagano
+	Start at:	Počni od:
+	Status Bar	Statusna traka
+	Style:	Stil:
+	Symbol	Simbol
+	Tab	Tab
+	Table style	Stil tabele
+	Tables	Tabele
+	Tabs	Tabulatori
+	Templates	Šabloni
+	Text:	Tekst:
+	The passwords don't match.	Lozinke se ne podudaraju.
+	Total	Ukupno
+	Translate	Prevedi
+	Undo {action}	Opozovi {action}
+	UPPERCASE	VELIKA SLOVA
+	Value	Vrednost
+	Vertical Alignment	Uspravno poravnanje
+	Voice	Glas
+	W:	Š:
+	Watermark	Vodeni žig
+	Words	Reči
+	Your changes will be lost if you don't save them.	Vaše izmene će biti izgubljene ako ih ne sačuvate.
+	Extra bold	Ekstra podebljano
+	Open as Smart Object	Otvori kao pametni objekat
+	Sharpen amount	Količina izoštravanja
+	New Document from State	Napravi novi dokument od tekućeg stanja

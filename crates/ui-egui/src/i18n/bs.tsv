@@ -5008,3 +5008,289 @@ smartSvg	Updates wait while another document or an editing dialog is active.	Až
 	Delete the currently selected count group	Izbriši trenutno odabranu grupu brojanja
 	Toggle Character and Paragraph panels	Prikaži/sakrij panele Znak i Pasus
 	Toggle visibility of count group	Prikaži/sakrij grupu brojanja
+	(Custom)	(Prilagođeno)
+	1 file	1 datoteka
+	24 bit	24-bitno
+	Accessibility	Pristupačnost
+	Actual Size	Stvarna veličina
+	Add a comment	Dodaj komentar
+	Add Guide	Dodaj vodilicu
+	Adjust	Podesi
+	Align center	Poravnaj po sredini
+	Align Left	Poravnaj lijevo
+	Align left	Poravnaj lijevo
+	Align Right	Poravnaj desno
+	Align right	Poravnaj desno
+	Align Text	Poravnaj tekst
+	Align to Selection	Poravnaj prema odabiru
+	Alignment:	Poravnanje:
+	All Categories	Sve kategorije
+	All files	Sve datoteke
+	All pages	Sve stranice
+	Angular	Ugaono
+	Animation	Animacija
+	Animation effects	Animacijski efekti
+theme	Appearance	Izgled
+	Application	Aplikacija
+	Apply Character Style	Primijeni stil znakova
+	Apply to:	Primijeni na:
+	Arrow	Strelica
+	ArtCraft website	Web stranica ArtCrafta
+	Ascending	Uzlazno
+	Assign	Dodijeli
+	Auto ({percent}%)	Automatski ({percent}%)
+	Automatically	Automatski
+	Available	Dostupno
+	Backspace	Backspace
+	Bar	Traka
+	Black and white	Crno-bijelo
+	Borders	Okviri
+	Both sides	Obje strane
+	Break Link	Prekini vezu
+	Brown	Smeđa
+	Bullet	Oznaka nabrajanja
+	Calculate	Izračunaj
+	Category:	Kategorija:
+	Centered	Centrirano
+	Chamfer	Zakošenje
+	Change Case	Promijeni veličinu slova
+	Characters	Znakovi
+	Check for updates	Provjeri ažuriranja
+	Close (Esc)	Zatvori (Esc)
+	Collate	Složi po kopijama
+	Color Space	Prostor boja
+	Colors:	Boje:
+	Colour	Boja
+	Columns:	Kolone:
+	Combine	Kombinuj
+	Commands:	Naredbe:
+	Comment	Komentar
+	Comments	Komentari
+	Community	Zajednica
+	Comparison	Poređenje
+	Composite	Kompozit
+	Contains	Sadrži
+	Copies:	Kopije:
+	Couldn't open {name}: {e}	Nije moguće otvoriti {name}: {e}
+	Current page	Trenutna stranica
+	Curvature	Zakrivljenost
+	Customize…	Prilagodi…
+	Date format	Format datuma
+	Dates	Datumi
+	Decrease Font Size	Smanji veličinu fonta
+	Delete Style	Izbriši stil
+	Deleted	Izbrisano
+	Descending	Silazno
+	Description:	Opis:
+	Destination:	Odredište:
+	Dimensions	Dimenzije
+	Direction:	Smjer:
+	Discard	Odbaci
+	Double-click	Dvostruki klik
+	Download	Preuzmi
+	Draw	Crtaj
+	Dutch	Holandski
+	Dynamic	Dinamično
+	Edit Original	Uredi original
+	Editing	Uređivanje
+	Ellipsis	Tri tačke
+	Em Dash	Duga crtica
+	Em Space	Široki razmak (em)
+	Embed	Ugradi
+	En Dash	Srednja crtica
+	En Space	Polu-široki razmak (en)
+	Endpoint	Krajnja tačka
+	Enter	Enter
+	Envelope DL	Koverta DL
+	Even pages only	Samo parne stranice
+	Example: {sample}	Primjer: {sample}
+	Export PDF	Izvezi PDF
+	Exported to {path}	Izvezeno u {path}
+	Expression	Izraz
+	Extract	Izdvoji
+	Favorites	Omiljeno
+	Field	Polje
+	Field properties	Svojstva polja
+	Fields	Polja
+	Fields:	Polja:
+	Find and Replace	Pronađi i zamijeni
+	Find Next	Pronađi sljedeće
+	Find:	Pronađi:
+	Find…	Pronađi…
+	Flatten	Spljošti
+	Font Size	Veličina fonta
+	Font:	Font:
+	Fonts	Fontovi
+	Format:	Format:
+	French	Francuski
+	Geometry	Geometrija
+	German	Njemački
+	Graphic	Grafika
+	Headings	Naslovi
+	Hidden text	Skriveni tekst
+	High Resolution	Visoka rezolucija
+	High resolution	Visoka rezolucija
+	Hindi	Hindi
+	Hollow	Šuplje
+	Hue Shift	Pomak nijanse
+	Hyphenation	Rastavljanje riječi
+	Icon	Ikona
+	Images	Slike
+	Increase Font Size	Povećaj veličinu fonta
+	Index	Indeks
+	Insert	Umetni
+	Inspect Document	Pregledaj dokument
+	Interface Language	Jezik interfejsa
+	Interface language	Jezik interfejsa
+	Interface Theme	Tema interfejsa
+	Intersect	Presijeci
+	Intersection	Presjek
+	Isolate	Izoliraj
+	Italian	Italijanski
+	Japanese	Japanski
+	Join	Spoji
+	Join our Discord	Pridružite nam se na Discordu
+	just now	upravo sada
+	Keep:	Zadrži:
+	Korean	Korejski
+	Language:	Jezik:
+	Later	Kasnije
+	Layout:	Raspored:
+	Left to Right	S lijeva nadesno
+	Level 1	Nivo 1
+	Level 2	Nivo 2
+	Level 3	Nivo 3
+	Level 4	Nivo 4
+	Line spacing	Prored
+	Links	Veze
+	List View	Prikaz liste
+	lowercase	mala slova
+	Magnification	Uvećanje
+	Margins	Margine
+	Merge	Spoji
+	Merge Cells	Spoji ćelije
+	Method:	Metoda:
+	Missing	Nedostaje
+	Modified	Izmijenjeno
+	Mono	Mono
+	Navigation	Navigacija
+	New from Template	Novo iz predloška
+	Next Change	Sljedeća promjena
+	Next Page	Sljedeća stranica
+	Next page	Sljedeća stranica
+	No limit	Bez ograničenja
+	No matches.	Nema podudaranja.
+	No results	Nema rezultata
+	Nonbreaking Space	Neprelomivi razmak
+	Not available	Nije dostupno
+	Object	Objekat
+	Odd pages only	Samo neparne stranice
+	Offline	Van mreže
+	Offset:	Pomak:
+	Omit	Izostavi
+	Open link	Otvori vezu
+	Options…	Opcije…
+	Orientation:	Orijentacija:
+	Outline	Obris
+	Overlap:	Preklapanje:
+	Page	Stranica
+	Page {page} of {pages}	Stranica {page} od {pages}
+	Pages	Stranice
+	Password	Lozinka
+	Pink	Ružičasta
+	Polygon	Mnogougao
+	Polyline	Izlomljena linija
+	Portuguese	Portugalski
+	Position:	Položaj:
+	Prefix	Prefiks
+	Previous Change	Prethodna promjena
+	Previous Page	Prethodna stranica
+	Previous page	Prethodna stranica
+	Printer:	Štampač:
+	Printing	Štampanje
+	Protect	Zaštiti
+	PRs	PR-ovi
+	Pyramid	Piramida
+	Rays	Zrake
+	Recent Colors	Nedavne boje
+	Recover	Oporavi
+	Refresh	Osvježi
+	Relaxed	Opušteno
+	Reload	Ponovo učitaj
+	Rename Style	Preimenuj stil
+	Replace:	Zamijeni:
+	Reply	Odgovori
+	Report	Izvještaj
+	Reset…	Vrati na početno…
+	Review	Pregled izmjena
+	Rotation:	Rotacija:
+	Rounded Rectangle	Zaobljeni pravougaonik
+	Russian	Ruski
+	Save as Template	Sačuvaj kao predložak
+	Save as Template…	Sačuvaj kao predložak…
+	Security	Sigurnost
+	Segments	Segmenti
+	Select Objects	Odaberi objekte
+	Selected pages	Odabrane stranice
+	Selection Tool	Alat za odabir
+	Set	Postavi
+	Set as Default	Postavi kao zadano
+	Shape Effects	Efekti oblika
+	Share	Podijeli
+	Show Tool Tips	Prikaži opise alata
+	Simplify	Pojednostavi
+	Slice	Isječak
+	Sort by	Sortiraj po
+	Source code on GitHub	Izvorni kod na GitHubu
+	Spaces	Razmaci
+	Spanish	Španski
+	Special	Posebno
+	Spelling	Pravopis
+	Split	Razdvoji
+	Stacked	Naslagano
+	Start at:	Počni od:
+	Status	Status
+	Style:	Stil:
+	Subset	Podskup
+	Subtitle	Podnaslov
+	Summary	Sažetak
+	Symbol	Simbol
+	Tab	Tab
+	Table style	Stil tabele
+	Tables	Tabele
+	Tabs	Tabulatori
+	Templates	Predlošci
+	Text:	Tekst:
+	The passwords don't match.	Lozinke se ne podudaraju.
+	This document has no bookmarks.	Ovaj dokument nema zabilješki.
+	Thumbnails	Sličice
+	Total	Ukupno
+	Translate	Prevedi
+	Type Tool	Alat za tekst
+	Typewriter	Pisaća mašina
+	Typing	Kucanje
+	Undo {action}	Poništi: {action}
+	Union	Unija
+	UPPERCASE	VELIKA SLOVA
+	User	Korisnik
+	Value	Vrijednost
+	Value:	Vrijednost:
+	Vertical Alignment	Okomito poravnanje
+	Voice	Glas
+	Warnings	Upozorenja
+	Watermark	Vodeni žig
+	Words	Riječi
+	yesterday	jučer
+	Your changes will be lost if you don't save them.	Vaše promjene će biti izgubljene ako ih ne sačuvate.
+	{n} files	{n} datoteka
+	{n} h ago	prije {n} h
+	{n} min ago	prije {n} min
+	−Bin	−Bin
+	● Recording	● Snimanje
+@msg	Couldn't open {name}: {e}	Nije moguće otvoriti {name}: {e}
+@plural	{n} byte|{n} bytes	{n} bajt|{n} bajta|{n} bajtova
+@plural	{n} commit|{n} commits	{n} commit|{n} commita|{n} commitova
+	Extra bold	Ekstra podebljano
+	Open as Smart Object	Otvori kao pametni objekat
+	Sharpen amount	Količina izoštravanja
+	New Document from State	Kreiraj novi dokument iz trenutnog stanja

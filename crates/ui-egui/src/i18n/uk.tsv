@@ -4530,3 +4530,334 @@ smartSvg	AI/PDF/EPS contents will be edited as SVG. Saving replaces the embedded
 	Toggle visibility of count group	Перемкнути видимість групи підрахунку
 	Rotate View Left	Повернути вигляд ліворуч
 	Rotate View Right	Повернути вигляд праворуч
+	(Custom)	(Користувацька)
+	1 file	1 файл
+	Accessibility	Доступність
+	Actual Size	Реальний розмір
+	Add a comment	Додати коментар
+	Add Guide	Додати напрямну
+	Adjust	Налаштувати
+	Align center	Вирівняти по центру
+	Align Left	Вирівняти ліворуч
+	Align left	Вирівняти по лівому краю
+	Align Right	Вирівняти праворуч
+	Align right	Вирівняти з правого краю
+	Align Text	Вирівняти текст
+	Align to Selection	Вирівняти за виділенням
+	Alignment:	Вирівнювання:
+	All Categories	Усі категорії
+	All files	Усі файли
+	All pages	Усі сторінки
+	Angular	Кутовий
+	Animation	Анімація
+	Animation effects	Ефекти анімації
+	Any	Будь-яке
+	Application	Застосунок
+	Apply Character Style	Застосувати стиль символу
+	Apply to:	Застосувати до:
+	Arrow	Стрілка
+	Arrows	Стрілки
+	ArtCraft website	Веб-сайт ArtCraft
+	Ascending	За зростанням
+	Assign	Призначити
+	Auto ({percent}%)	Автоматично ({percent}%)
+	Automatically	Автоматично
+	Available	Доступно
+	Backspace	Backspace
+	Bar	Риска
+	Basic Latin	Основна латиниця
+	Black and white	Чорно-білий
+	Blending Mode	Режим накладання
+	Borders	Межі
+	Both sides	З обох боків
+	Break Link	Розірвати зв’язок
+	Brown	Коричневий
+	Bullet	Маркер
+	Calculate	Обчислення
+	Category:	Категорія:
+	Centered	По центру
+	Chamfer	Фаска
+	Change Case	Змінити регістр
+	Characters	Символи
+	Check for updates	Перевірити оновлення
+	Clipping Mask	Відсічна маска
+	Close (Esc)	Закрити (Esc)
+	Collate	Розібрати за копіями
+	Color Space	Колірний простір
+	Color Swatches	Колірні зразки
+	Colors:	Кольори:
+	Colour	Колір
+	Columns:	Стовпці:
+	Combine	Об’єднати
+	Commands:	Команди:
+	Comment	Коментар
+	Comments	Коментарі
+	Community	Спільнота
+	Comparison	Порівняння
+	Contains	Містить
+	Copies:	Копії:
+	Couldn't open {name}: {e}	Не вдалося відкрити {name}: {e}
+	Current page	Поточна сторінка
+	Curvature	Кривизна
+	Customize…	Налаштувати…
+	Dark Gray	Темно-сірий
+	Date	Дата
+	Date format	Формат дати
+	Dates	Дати
+	Decrease Font Size	Зменшити розмір шрифту
+	Delete Style	Видалити стиль
+	Deleted	Видалено
+	Descending	За спаданням
+	Description:	Опис:
+	Destination:	Призначення:
+	Diameter	Діаметр
+	Dimensions	Розміри
+	Direction:	Напрямок:
+	Discard	Відкинути
+	Documents	Документи
+	Double-click	Подвійне клацання
+	Download	Завантажити
+	Draw	Малювати
+	Dutch	Нідерландська
+	Dynamic	Динамічні
+	Edit Original	Редагувати оригінал
+	Editing	Редагування
+	Edit…	Редагувати…
+	Ellipsis	Трикрапка
+	Em Dash	Довге тире
+	Em Space	Кругла шпація
+	Embed	Вбудувати
+	En Dash	Середнє тире
+	En Space	Напівкругла шпація
+	Enable	Увімкнути
+	Endpoint	Кінцева точка
+	Enter	Enter
+	Envelope DL	Конверт DL
+	Even pages only	Лише парні сторінки
+	Example: {sample}	Приклад: {sample}
+	Export PDF	Експортувати PDF
+	Export to	Експортувати в
+	Exported to {path}	Експортовано до {path}
+	Exported {path}	Експортовано: {path}
+	Expression	Вираз
+	Extract	Видобути
+	Favorites	Вибране
+	Field	Поле
+	Field properties	Властивості поля
+	Fields	Поля
+	Fields:	Поля:
+	Find	Знайти
+	Find and Replace	Знайти й замінити
+	Find Next	Знайти далі
+	Find:	Знайти:
+	Find…	Знайти…
+	Finish	Завершити
+	Flatten	Звести
+	Font Size	Розмір шрифту
+	Font:	Шрифт:
+	Fonts	Шрифти
+	Format:	Формат:
+	French	Французька
+	Geometry	Геометрія
+	German	Німецька
+	Graphic	Графіка
+	Groups	Групи
+	Headings	Заголовки
+	Hidden	Приховані
+	Hidden text	Прихований текст
+	Hide Grid	Приховати сітку
+	High Resolution	Висока роздільна здатність
+	High resolution	Висока роздільна здатність
+	Hindi	Гінді
+	Hollow	Порожній
+	Hue Shift	Зсув тону
+	Hyphenation	Розміщення переносів
+	Icon	Піктограма
+	Images	Зображення
+	Increase Font Size	Збільшити розмір шрифту
+	Index	Індекс
+	Insert	Вставити
+	Inspect Document	Перевірити документ
+	Interface Language	Мова інтерфейсу
+	Interface language	Мова інтерфейсу
+	Interface Theme	Тема інтерфейсу
+	Intersect	Перетин
+	Intersection	Перетин
+	Invert Mask	Інвертувати маску
+	Isolate	Ізолювати
+	Italian	Італійська
+	Japanese	Японська
+	Join	З’єднати
+	Join our Discord	Приєднуйтесь до нашого Discord
+	just now	щойно
+	Keep:	Зберігати:
+	Korean	Корейська
+	Language:	Мова:
+	Later	Пізніше
+	Layout:	Макет:
+	Left to Right	Зліва направо
+	Less	Менше
+	Library	Бібліотека
+	Line spacing	Міжрядковий інтервал
+	Links	Зв’язки
+	List View	Список
+	lowercase	малі
+	Magnification	Масштаб
+	Margins	Поля
+	Medium Gray	Середньо-сірий
+	Merge	Об’єднати
+	Merge Cells	Об'єднати клітинки
+	Method:	Метод:
+	Middle	Посередині
+	Missing	Відсутній
+	Modified	Змінено
+	Mono	Моно
+	More	Більше
+	Navigation	Навігація
+	New from Template	Створити із шаблону
+	Next Change	Наступна зміна
+	Next Page	Наступна сторінка
+	Next page	Наступна сторінка
+	No Document	Немає документа
+	No limit	Без обмежень
+	No matches.	Збігів немає.
+	No results	Нічого не знайдено
+	No Selection	Немає виділення
+	No selection	Немає виділення
+	Nonbreaking Space	Нерозривна прогалина
+	Not available	Недоступно
+	Object	Об'єкт
+	Odd pages only	Лише непарні сторінки
+	Offset:	Зміщення:
+	Omit	Пропустити
+	On	Увімкнено
+	Open link	Відкрити посилання
+	Options…	Параметри…
+	Orientation:	Орієнтація:
+	Outline	Контур
+	Overlap:	Перекриття:
+	Page	Сторінка
+	Page {page} of {pages}	Сторінка {page} із {pages}
+	Pages	Сторінки
+	Password	Пароль
+	Percentage	Відсоток
+	Pink	Рожевий
+	Polygon	Багатокутник
+	Polyline	Ламана лінія
+	Portuguese	Португальська
+	Position:	Розташування:
+	Preferences…	Налаштування…
+	Prefix	Префікс
+	Previous Change	Попередня зміна
+	Previous Page	Попередня сторінка
+	Previous page	Попередня сторінка
+	Printer:	Принтер:
+	Printing	Друк
+	Protect	Захистити
+	PRs	PR
+	Pyramid	Піраміда
+	Rays	Промені
+	Ready	Готово
+	Recent Colors	Останні кольори
+	Recent Files	Останні файли
+	Recover	Відновити
+	Refresh	Оновити
+	Relaxed	Вільний
+	Reload	Перезавантажити
+	Rename Style	Перейменувати стиль
+	Replace:	Замінити:
+	Reply	Відповісти
+	Report	Звіт
+	Reset Preferences	Скинути налаштування
+	Reset…	Скинути…
+	Review	Рецензування
+	Rotation:	Поворот:
+	Rounded Rectangle	Округлений прямокутник
+	Russian	Російська
+	Save as Template	Зберегти як шаблон
+	Save as Template…	Зберегти як шаблон…
+	Security	Безпека
+	Segments	Сегменти
+	Select Objects	Виділити об’єкти
+	Selected pages	Вибрані сторінки
+	Selection Tool	Інструмент «Виділення»
+	Sensitivity	Чутливість
+	Set	Встановити
+	Set as Default	Встановити за замовчуванням
+	Shape Effects	Ефекти форми
+	Share	Поділитися
+	Shortcut	Сполучення клавіш
+	Shortcuts	Сполучення клавіш
+	Show Rulers	Показати лінійки
+	Show Tool Tips	Показувати підказки
+	Simplify	Спростити
+	Slice	Фрагмент
+	Snap to Grid	Прив’язати до сітки
+	Sort by	Сортувати за
+	Source code on GitHub	Вихідний код GitHub
+	Spaces	Пробіли
+	Spanish	Іспанська
+	Special	Спеціальний
+	Spelling	Орфографія
+	Split	Розділити
+	Stacked	Стосом
+	Start at:	Почати з:
+	Status	Стан
+	Status Bar	Рядок стану
+	Style:	Стиль:
+	Subset	Підмножина
+	Summary	Зведення
+	Symbol	Символ
+	Tab	Табуляція
+	Table style	Стиль таблиці
+	Tables	Таблиці
+	Tabs	Табуляції
+	Templates	Шаблони
+	Text:	Текст:
+	The passwords don't match.	Паролі не збігаються.
+	This document has no bookmarks.	Цей документ не має закладок.
+	Thumbnails	Мініатюри
+	To	До
+	Total	Усього
+	Translate	Перекласти
+	Type Tool	Інструмент «Текст»
+	Typewriter	Друкований текст
+	Typing	Введення тексту
+	Undo {action}	Скасувати: {action}
+	Union	Об'єднання
+	Unlock	Розблокувати
+	Up	Угору
+	Update	Оновити
+	UPPERCASE	ВЕЛИКІ ЛІТЕРИ
+	User	Користувач
+	Value	Значення
+	Value:	Значення:
+	Vertical Alignment	Вертикальне вирівнювання
+	Voice	Голос
+	W:	Ш:
+	Warnings	Попередження
+	Watermark	Водяний знак
+	Words	Слова
+	Workspaces	Робочі середовища
+	yesterday	учора
+	Your changes will be lost if you don't save them.	Якщо не зберегти зміни, їх буде втрачено.
+unit	{n} B	{n} Б
+	{n} files	Файлів: {n}
+unit	{n} GB	{n} ГБ
+unit	{n} GiB	{n} ГіБ
+	{n} h ago	{n} год тому
+unit	{n} KB	{n} КБ
+unit	{n} KiB	{n} КіБ
+unit	{n} MB	{n} МБ
+unit	{n} MiB	{n} МіБ
+	{n} min ago	{n} хв тому
+unit	{n} TB	{n} ТБ
+unit	{n} TiB	{n} ТіБ
+	−Bin	−Bin
+	● Recording	● Запис
+@msg	Couldn't open {name}: {e}	Не вдалося відкрити {name}: {e}
+@plural	{n} commit|{n} commits	{n} коміт|{n} коміти|{n} комітів
+	Extra bold	Екстражирний
+	Open as Smart Object	Відкривати як смартоб'єкт
+	Sharpen amount	Величина різкості
+	New Document from State	Створити новий документ із поточного стану

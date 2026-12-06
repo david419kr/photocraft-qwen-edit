@@ -312,10 +312,22 @@ impl Default for Framework {
     }
 }
 
+/// Give framework controls the same command labels as the menus. Recorded action names
+/// belong to the user and must stay verbatim even when they coincide with a catalog key.
+impl craft::host::Commands for i18n::Lang {
+    fn label(&self, id: &str, english: &str) -> String {
+        if id.starts_with(crate::actions::SHORTCUT_PREFIX) {
+            return english.to_owned();
+        }
+        crate::menus::translated_menu_label(*self, id, english)
+    }
+}
+
 fn build_host(sections: &Arc<PrefSections>, lang: &str, files: Option<&Arc<dyn Files>>) -> Host {
     let i18n = i18n::framework_i18n();
     let mut builder = Host::builder(AppInfo { id: "photocraft", name: "PhotoCraft", version: env!("CARGO_PKG_VERSION") })
         .i18n(Arc::clone(i18n))
+        .commands(Arc::new(i18n::Lang::from_pref(lang)))
         .settings(Arc::clone(sections) as Arc<dyn SectionStore>)
         .jobs(craft::host::default_jobs());
     if let Some(files) = files {

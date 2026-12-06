@@ -4828,3 +4828,8 @@ navigator	Zoom	Zoom
 	Delete the currently selected count group	Șterge grupul de numărare selectat în prezent
 	Toggle Character and Paragraph panels	Afișează/ascunde panourile Caracter și Paragraf
 	Toggle visibility of count group	Comută vizibilitatea grupului de numărare
+@plural	{n} byte|{n} bytes	{n} octet|{n} octeți|{n} de octeți
+	Open as Smart Object	Deschidere ca obiect inteligent
+	Sharpen amount	Cantitate clarificare
+	New Document from State	Creare document nou din starea curentă
+	Resize for AI editing	Redimensionare pentru editare AI

@@ -339,7 +339,7 @@ pub(crate) fn reveal_label() -> &'static str {
 
 /// Translate the fixed command label and substitute the currently configured export format.
 /// Reuse the existing translated PNG sentence, so dynamic formats work in every UI language.
-pub(super) fn translated_menu_label(lang: crate::i18n::Lang, id: &str, label: &str) -> String {
+pub(crate) fn translated_menu_label(lang: crate::i18n::Lang, id: &str, label: &str) -> String {
     // A document's name is shown as it is.
     if id.starts_with(DOCUMENT_ITEM) {
         return label.to_string();

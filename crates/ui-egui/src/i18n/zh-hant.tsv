@@ -3579,3 +3579,458 @@ smartSvg	AI/PDF/EPS contents will be edited as SVG. Saving replaces the embedded
 	Toggle visibility of count group	切換計數群組可見性
 	Rotate View Left	向左旋轉檢視
 	Rotate View Right	向右旋轉檢視
+	(Custom)	(自訂)
+	1 file	1 個檔案
+	Accented Edges	強調邊緣
+	Accessibility	無障礙支援
+	Accurate	精確
+	Actual Size	實際尺寸
+	Add a comment	新增註解
+	Add Guide	新增參考線
+	Adjust	調整
+	Align center	置中對齊
+	Align Left	靠左對齊
+	Align left	靠左對齊
+	Align Right	靠右對齊
+	Align right	靠右對齊
+	Align Text	對齊文字
+	Align to Selection	對齊選取範圍
+	Alignment:	對齊：
+	All Categories	所有類別
+	All files	所有檔案
+	All pages	所有頁面
+	Angular	角度
+	Animation	動畫
+	Animation effects	動畫效果
+	Any	任何
+	Application	應用程式
+	Apply Character Style	套用字元樣式
+	Apply Data Set	套用資料集
+	Apply to:	套用至：
+	Arc	弧形
+	Arrow	箭頭
+	Arrows	箭頭
+	ArtCraft website	ArtCraft 網站
+	Artistic	藝術效果
+	Ascending	遞增
+	Assign	指定
+	Auto ({percent}%)	自動 ({percent}%)
+	Automatically	自動
+	Available	可使用
+	Backspace	Backspace
+	Bar	豎線
+	Baseline Shift	基線位移
+	Basic Latin	基本拉丁文
+	Black and white	黑白
+	Black Intensity	黑色強度
+	Blending Mode	混合模式
+	Blocks	塊狀
+	Border Thickness	邊框粗細
+	Borders	框線
+	Both sides	雙面
+	Break Link	中斷連結
+	Brick	磚塊
+	Brush Strokes	筆刷筆畫
+	Bullet	項目符號
+	Burlap	粗麻布
+	Calculate	計算
+	Caption	標號
+	Category:	類別：
+	Cell Size	單元大小
+	Centered	置中
+	Chamfer	倒角
+	Change Case	變更大小寫
+	Characters	字元數
+	Check for updates	檢驗更新
+	Choose…	選擇…
+	Circle	圓形
+	City	城市
+	Clipping Mask	剪裁遮色片
+	Close (Esc)	關閉 (Esc)
+	CMYK:	CMYK：
+	Coarse Dots	粗點
+	Collate	逐份列印
+	Color Settings	色彩設定
+	Color Space	色彩空間
+	Color Swatches	色票
+	Colors:	顏色：
+	Colour	顏色
+	Columns:	欄數：
+	Combine	合併
+	Commands:	命令：
+	Comment	註解
+	Comments	註解
+	Community	社群
+	Comparison	比較
+	Compatibility	相容性
+	Contains	包含
+	Convert	轉換
+	Copies:	份數：
+	Couldn't open {name}: {e}	無法開啟{name}：{e}
+	Country	國家/地區
+	Crack Brightness	裂紋亮度
+	Crack Depth	裂紋深度
+	Crack Spacing	裂紋間距
+	Crosshatch	交叉影線
+	Crystallize	結晶化
+	Current	目前
+	Current page	目前頁
+	Curvature	曲率
+	Customize…	自訂…
+	Dark Gray	深灰色
+	Dark Strokes	深色筆觸
+	Darkness	暗度
+	Data	資料
+	Date	日期
+	Date and Time	日期和時間
+	Date format	日期格式
+	Dates	日期
+	De-Interlace	反交錯
+	Decrease Font Size	縮小字體大小
+	Delete Style	刪除樣式
+	Deleted	刪除
+	Descending	遞減
+	Description:	描述：
+	Destination:	目的地：
+	Diffuse Glow	擴散光暈
+	Digits	數字
+	Dimensions	尺寸
+	Direction Balance	方向平衡
+	Direction:	方向：
+	Discard	捨棄
+	Distortion	扭曲
+	Documents	文件
+	Double-click	按兩下
+	Download	下載
+	Draft	草稿
+	Draw	繪製
+	Duplication	複製
+	Dutch	荷蘭文
+	Dynamic	動態
+	Edge Brightness	邊緣亮度
+	Edge Intensity	邊緣強度
+	Edge Only	僅邊緣
+	Edge Simplicity	邊緣簡化度
+	Edge Thickness	邊緣厚度
+	Edge Width	邊緣寬度
+	Edit Original	編輯原稿
+	Edit Toolbar	編輯工具列
+	Editing	編輯
+	Edit…	編輯…
+	Eliminate	消除
+	Ellipsis	刪節號
+	Em Dash	長破折號
+	Em Space	全形空格
+	Embed	嵌入
+	En Dash	短破折號
+	En Space	半形空格
+	Endpoint	端點
+	Enlarged	放大
+	Enter	Enter
+	Envelope DL	DL 信封
+	Even Fields	偶數圖場
+	Even pages only	僅偶數頁
+	Example: {sample}	範例：{sample}
+	Export As	匯出為
+	Export PDF	匯出 PDF
+	Export to	匯出為
+	Exported to {path}	已匯出到{path}
+	Exported {path}	已匯出 {path}
+	Expression	運算式
+	Extract	擷取
+	Favorites	我的最愛
+	Field	欄位
+	Field properties	欄位內容
+	Fields	欄位
+	Fields:	欄位：
+	Find	尋找
+	Find and Replace	尋找及取代
+	Find Next	尋找下一個
+	Find:	尋找：
+	Find…	尋找…
+	Fine Dots	細點
+	Finish	完成
+	Flatten	平面化
+	Font Size	字體大小
+	Font:	字型：
+	Fonts	字型
+	Format:	格式：
+	French	法文
+	Frosted	磨砂
+	Gaussian Blur	高斯模糊
+	German	德文
+	Glass	玻璃
+	Glow Brightness	光暈亮度
+	Glow Size	光暈大小
+	Good	良好
+	Grain Type	顆粒類型
+	Graininess	顆粒
+	Grainy Dots	顆粒點
+	Graphic	圖形
+	Groups	群組
+	Grout Width	縫隙寬度
+	Halftone Pattern	半色調圖樣
+	Headings	標題
+	Hidden	已隱藏
+	Hidden text	隱藏文字
+	Hide	隱藏
+	Hide Grid	隱藏格點
+	Hide Others	隱藏其他
+	High Resolution	高解析度
+	High resolution	高解析度
+	Highlight Area	亮部範圍
+	Hindi	印地數字
+	Hollow	空心
+	Hue Shift	色相偏移
+	Hyphenation	連字號
+	Icon	圖示
+	Images	影像
+	Import…	匯入…
+	Increase Font Size	放大字體大小
+	Index	索引
+	Inflate	膨脹
+	Insert	插入
+	Inspect Document	檢查文件
+	Install Plug-in	安裝增效模組
+	Intensity	強度
+	Interface Language	介面語言
+	Interface language	介面語言
+	Interface Theme	介面主題
+	Intersect	交集
+	Intersection	交點
+	Invert Mask	反轉遮色片
+	Isolate	隔離
+	Italian	義大利文
+	Japanese	日文
+	Join	連接
+	Join our Discord	加入我們的 Discord
+	Join the ArtCraft Discord	加入 ArtCraft Discord
+	just now	剛剛
+	Justification	對齊設定
+	Keep:	保留：
+	Korean	韓文
+	Label	標籤
+	Language:	語言：
+	Later	稍後
+	Layout:	版面配置：
+	Left Diagonal	左對角線
+	Left to Right	由左至右
+	Less	較少
+	Libraries	資料庫
+	Library	資料庫
+	Light Direction	光源方向
+	Lighting	照明
+	Line spacing	行距
+	Links	連結
+	List View	清單檢視
+	Long Lines	長線
+	Long Strokes	長筆畫
+	lowercase	全部小寫
+	Magnification	縮放
+	Margins	邊距
+	Measure	測量
+	Medium Dots	中等點
+	Medium Gray	中灰色
+	Medium Lines	中等線
+	Merge	合併
+	Merge Cells	合併儲存格
+	Method:	方法：
+	Mezzotint	網線銅版
+	Middle	中間
+	Missing	遺失
+	Modified	已修改
+	Mono	單色
+	More	更多
+	Mosaic Tiles	馬賽克拼貼
+	Navigation	導覽
+	Neon Glow	霓虹光
+	New document	新文件
+	New from Template	從範本新增
+	New Guide	新增參考線
+	Next Change	下一個變更
+	Next Page	下一頁
+	Next page	下一頁
+	No Document	無文件
+	No limit	無限制
+	No matches.	沒有相符項目。
+	No results	沒有結果
+	No Selection	未選取
+	No selection	未選取
+	Nonbreaking Space	不斷行空格
+	Object	物件
+	Odd Fields	奇數圖場
+	Odd pages only	僅奇數頁
+	Offset:	位移：
+	Omit	略過
+	On	開
+	Open link	開啟連結
+	Options…	選項…
+	Orientation:	方向：
+	Outline	外框
+	Overlap:	重疊：
+	Page	頁面
+	Page {page} of {pages}	第 {page} 頁，共 {pages} 頁
+	Pages	頁面
+	Password	密碼
+	Patchwork	拼綴圖
+	Path:	路徑：
+	Pattern Type	圖樣類型
+	Pen	筆型
+	Pencil Tool	鉛筆工具
+	Percentage	百分比
+	Perimeter	周長
+	Pink	粉紅色
+	Pointillize	點描
+	Polygon	多邊形
+	Polyline	多段線
+	Portuguese	葡萄牙文
+	Position:	位置：
+	Poster Edges	海報邊緣
+	Posterization	海報化
+	Preferences…	偏好設定…
+	Prefix	字首
+	Previous Change	上一個變更
+	Previous Page	上一頁
+	Previous page	上一頁
+	Printer:	印表機：
+	Printing	列印
+	Protect	保護
+	PRs	PR
+	Punctuation	標點符號
+	Pyramid	金字塔圖
+	Rays	射線
+	Ready	就緒
+	Recent Colors	最近使用的顏色
+	Recent Files	最近使用的檔案
+	Recover	恢復
+	Rectangle	矩形
+	Refresh	重新整理
+	Relaxed	寬鬆
+	Relief	浮雕
+	Reload	重新載入
+	Rename Style	重新命名樣式
+	Repeat	重複
+	Replace:	取代:
+	Reply	回覆
+	Report	報告
+	Reset Preferences	重設偏好設定
+	Reset…	重設…
+	Review	審閱
+	RGB:	RGB：
+	Right Diagonal	右對角線
+	Rotation:	旋轉：
+	Rounded Rectangle	圓角矩形
+	Ruler	尺規
+	Russian	俄文
+	Sandstone	砂岩
+	Save a Copy	儲存拷貝
+	Save As	另存新檔
+	Save as Template	另存範本
+	Save as Template…	另存範本…
+	Save Selection	儲存選取範圍
+	Scaling	縮放
+	Security	安全性
+	Segments	分段數
+	Select Objects	選取物件
+	Selected pages	選取的頁面
+	Selection Tool	選取工具
+	Sensitivity	靈敏度
+	Services	服務
+	Set	設定
+	Set as Default	設為預設
+	Settings	設定
+	Shadow	陰影
+	Shape Effects	形狀效果
+	Share	共用
+	Sharpness	銳利度
+	Short Lines	短線
+	Short Strokes	短筆畫
+	Shortcut	快速鍵
+	Shortcuts	快速鍵
+	Show All	全部顯示
+	Show Rulers	顯示尺標
+	Show Tool Tips	顯示工具提示
+	Simplify	簡化
+	Sketch	素描
+	Slice	切片
+	Slice Options	切片選項
+	Smart Blur	智慧型模糊
+	Snap to Grid	靠齊格點
+	Softness	柔和度
+	Sort by	排序方式
+	Source code on GitHub	GitHub 上的原始碼
+	Spaces	空格
+	Spacing:	間距：
+	Spanish	西班牙文
+	Spatter	噴濺
+	Special	特殊
+	Speckle	斑點
+	Speed	速度
+	Spelling	拼字
+	Split	分割
+	Spray Radius	噴灑半徑
+	Square Size	方塊大小
+	Stacked	堆疊
+	Stained Glass	彩色玻璃
+	Star	星形
+	Start at:	起始編號：
+	Statistics	統計資料
+	Status	狀態
+	Status Bar	狀態列
+	Stippled	點刻
+	Strength	力度
+	Stroke Length	筆觸長度
+	Style:	樣式：
+	Subscript	下標
+	Subset	子集
+	Sumi-e	水墨畫
+	Summary	摘要
+	Superscript	上標
+	Symbol	符號
+	Symbols	符號
+	Tab	定位字元
+	Table style	表格樣式
+	Tables	表格
+	Tabs	定位點
+	Taper	錐化
+	Templates	範本
+	Text:	文字：
+	The passwords don't match.	兩次輸入的密碼不一致。
+	This document has no bookmarks.	本文件沒有書籤。
+	Thumbnails	縮圖
+	Tile Size	拼貼大小
+	Time	時間
+	Toolbars	工具列
+	Total	總計
+	Translate	翻譯
+	Twirl	旋轉扭曲
+	Type Tool	文字工具
+	Typewriter	打字機
+	Typing	輸入文字
+	Undo {action}	復原{action}
+	Ungroup	解散群組
+	Uniform	等比例
+	Unlock	解除鎖定
+	Update	更新
+	UPPERCASE	全部大寫
+	Value	值
+	Value:	值：
+	Vertical Alignment	垂直對齊方式
+	Vertical Type Tool	垂直文字工具
+	Voice	語音
+	W:	寬：
+	Warnings	警告
+	Watermark	浮水印
+	White Intensity	白色強度
+	Width and Height	寬度與高度
+	Words	詞數
+	yesterday	昨天
+	Your changes will be lost if you don't save them.	若不儲存，您的變更將會遺失。
+	{n} files	{n} 個檔案
+	{n} h ago	{n} 小時前
+	{n} min ago	{n} 分鐘前
+	−Bin	移除二進位
+	● Recording	● 錄製中
+@plural	{n} commit|{n} commits	{n} 次提交
+	Open as Smart Object	以智慧型物件開啟
+	New Document from State	從目前狀態建立新文件

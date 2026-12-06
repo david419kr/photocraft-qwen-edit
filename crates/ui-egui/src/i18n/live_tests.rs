@@ -188,13 +188,14 @@ fn ukrainian_rasterize_prompts_explain_the_loss_of_editable_content() {
     with_language(Lang::EN, || {
         let mut h = harness();
         h.state_mut().run("prefs.set", json!({"path": "interface.language", "value": "uk"})).unwrap();
+        h.step();
         h.state_mut().run("type.create", json!({"text": "Editable text"})).unwrap();
         let layer = h.state().session.active().unwrap().active_layer.unwrap();
         crate::rasterize_prompt::open(h.state_mut(), Kind::Type, layer, crate::state::Tool::Brush, [10.0, 10.0, 1.0]);
         h.run_steps(4);
         let expected = tr(lang("uk"), Kind::Type.message());
         let text = drawn_text(&h);
-        assert!(text.iter().any(|text| text == expected), "the actual dialog draws the Ukrainian warning");
+        assert!(text.iter().any(|text| text == expected), "the actual dialog draws the Ukrainian warning: {text:?}");
         assert!(!text.iter().any(|text| text == Kind::Type.message()));
     });
 }
@@ -275,12 +276,13 @@ fn fill_dialog_and_contour_choices_have_translations_and_draw_in_the_selected_la
     with_language(Lang::EN, || {
         let mut h = harness();
         h.state_mut().run("prefs.set", json!({"path": "interface.language", "value": "pt-br"})).expect("language");
+        h.step();
         let ctx = h.ctx.clone();
         crate::menus::invoke(h.state_mut(), &ctx, crate::fill_ui::COMMAND, json!({})).expect("fill dialog");
         h.run_steps(4);
         let text = drawn_text(&h);
         for want in ["Conteúdo:", "Cor de primeiro plano", "Modo:", "Opacidade:"] {
-            assert!(text.iter().any(|text| text == want), "missing {want}");
+            assert!(text.iter().any(|text| text == want), "missing {want}: {text:?}");
         }
         assert!(!text.iter().any(|text| text == "Contents:" || text == "Foreground Color"));
     });
@@ -598,10 +600,15 @@ fn czech_shortcut_conflicts_keep_warning_state_and_shortcut_codes() {
     with_language(Lang::EN, || {
         let mut h = harness();
         h.state_mut().run("prefs.set", json!({"path": "interface.language", "value": "cs"})).expect("language");
+        h.step();
         let ctx = h.ctx.clone();
         use egui_kittest::kittest::Queryable;
         crate::menus::invoke(h.state_mut(), &ctx, "edit.keyboardShortcuts", json!({})).unwrap();
         h.run_steps(4);
+        // The shortcut list virtualizes rows; search for the command before recording its key.
+        h.get_by_role(egui::accesskit::Role::TextInput).click();
+        h.event(egui::Event::Text("Nový".to_owned()));
+        h.run_steps(3);
         h.get_by_label_contains("Nový…:").click();
         h.run_steps(2);
         let mods = egui::Modifiers { ctrl: true, command: true, ..Default::default() };

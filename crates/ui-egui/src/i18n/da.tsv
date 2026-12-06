@@ -4989,3 +4989,165 @@ shape	Appearance	Udseende
 	Delete the currently selected count group	Slet den aktuelt valgte optællingsgruppe
 	Toggle Character and Paragraph panels	Vis/skjul panelerne Tegn og Afsnit
 	Toggle visibility of count group	Skift optællingsgruppens synlighed
+	24 bit	24 bit
+	Actual Size	Faktisk størrelse
+	Add Guide	Tilføj hjælpelinje
+	Align center	Justér mod midten
+	Align left	Justér mod venstre
+	Align right	Justér mod højre
+	Align to Selection	Juster til markering
+	Alignment:	Justering:
+	All Categories	Alle kategorier
+	Angular	Vinklet
+theme	Appearance	Udseende
+	Apply Character Style	Anvend tegnstil
+	Arrow	Pil
+	ArtCraft website	ArtCraft-websted
+	Assign	Tildel
+	Automatically	Automatisk
+	Backspace	Backspace
+	Bar	Bjælke
+	Both sides	Begge sider
+	Break Link	Bryd sammenkædning
+	Brown	Brun
+	Bullet	Kugletegn
+	Chamfer	Skrå
+	Change Case	Ændr store/små bogstaver
+	Collate	Sortér
+	Color Space	Farverum
+	Colors:	Farver:
+	Columns:	Kolonner:
+	Community	Fællesskab
+	Composite	Samlet
+	Copies:	Kopier:
+	Curvature	Krumning
+	Customize…	Tilpas…
+	Dates	Datoer
+	Decrease Font Size	Formindsk skriftstørrelse
+	Delete Style	Slet typografi
+	Description:	Beskrivelse:
+	Destination:	Destination:
+	Dimensions	Dimensioner
+	Direction:	Retning:
+	Discard	Kassér
+	Double-click	Dobbeltklik
+	Download	Download
+	Draw	Tegn
+	Dutch	Hollandsk
+	Edit Original	Redigér original
+	Ellipsis	Udeladelsesprikker
+	Em Dash	Lang tankestreg
+	Em Space	Em-mellemrum
+	Embed	Integrér
+	En Dash	Kort tankestreg
+	En Space	En-mellemrum
+	Enter	Enter
+	Envelope DL	Konvolut DL
+	Export PDF	Eksportér PDF
+	Favorites	Favoritter
+	Find Next	Find næste
+	Flatten	Fladgør
+	Font Size	Skriftstørrelse
+	Font:	Skrifttype:
+	Fonts	Skrifttyper
+	Format:	Format:
+	French	Fransk
+	German	Tysk
+	Graphic	Grafik
+	High Resolution	Høj opløsning
+	High resolution	Høj opløsning
+	Hindi	Hindi
+	Hollow	Hul
+	Hue Shift	Farvetoneskift
+	Hyphenation	Orddeling
+	Images	Billeder
+	Increase Font Size	Forøg skriftstørrelse
+	Insert	Indsæt
+	Inspect Document	Inspicér dokument
+	Interface Language	Grænsefladesprog
+	Intersect	Skæring
+	Isolate	Isolér
+	Italian	Italiensk
+	Japanese	Japansk
+	Join	Forbind
+	Join our Discord	Deltag i vores Discord
+	Keep:	Behold:
+	Language:	Sprog:
+	Layout:	Layout:
+	Left to Right	Venstre til højre
+	Links	Links
+	List View	Listevisning
+	lowercase	små bogstaver
+	Merge	Flet
+	Method:	Metode:
+	Missing	Mangler
+	Modified	Ændret
+	Mono	Mono
+	New from Template	Nyt fra skabelon
+	Next Page	Næste side
+	Next page	Næste side
+	No matches.	Ingen match.
+	No results	Ingen resultater
+	Nonbreaking Space	Fast mellemrum
+	Object	Objekt
+	Offset:	Forskydning:
+	Omit	Udelad
+	Options…	Indstillinger…
+	Orientation:	Orientering:
+	Outline	Kontur
+	Overlap:	Overlap:
+	Page	Side
+	Pages	Sider
+	Password	Adgangskode
+	Pink	Lyserød
+	Polygon	Polygon
+	Portuguese	Portugisisk
+	Previous Page	Forrige side
+	Previous page	Forrige side
+	Printer:	Printer:
+	PRs	PR'er
+	Rays	Stråler
+	Recent Colors	Seneste farver
+	Refresh	Opdatér
+	Rename Style	Omdøb typografi
+	Rotation:	Rotation:
+	Rounded Rectangle	Afrundet rektangel
+	Save as Template	Gem som skabelon
+	Save as Template…	Gem som skabelon…
+	Security	Sikkerhed
+	Segments	Segmenter
+	Select Objects	Markér objekter
+	Selection Tool	Markeringsværktøj
+	Set as Default	Angiv som standard
+	Shape Effects	Formeffekter
+	Show Tool Tips	Vis værktøjstips
+	Simplify	Forenkl
+	Slice	Udsnit
+	Source code on GitHub	Kildekode på GitHub
+	Spaces	Mellemrum
+	Spanish	Spansk
+	Spelling	Stavekontrol
+	Stacked	Stablet
+	Start at:	Start ved:
+	Status	Status
+	Style:	Typografi:
+	Subset	Delmængde
+	Summary	Oversigt
+	Symbol	Symbol
+	Tab	Tabulator
+	Tabs	Tabulatorer
+	Templates	Skabeloner
+	Text:	Tekst:
+	Type Tool	Tekstværktøj
+	Typing	Indtastning
+	UPPERCASE	STORE BOGSTAVER
+	Warnings	Advarsler
+	Your changes will be lost if you don't save them.	Dine ændringer går tabt, hvis du ikke gemmer dem.
+	● Recording	● Optager
+@msg	Couldn't open {name}: {e}	Kunne ikke åbne {name}: {e}
+@plural	{n} commit|{n} commits	{n} commit|{n} commits
+	Extra bold	Ekstra fed
+	Open as Smart Object	Åbn som smartobjekt
+	Sharpen amount	Skærpningsmængde
+	New Document from State	Opret nyt dokument fra den aktuelle tilstand
+	Resize for AI editing	Tilpas størrelsen til AI-redigering

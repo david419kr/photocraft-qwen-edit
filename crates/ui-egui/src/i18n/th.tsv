@@ -4954,3 +4954,9 @@ shape	Appearance	ลักษณะที่ปรากฏ
 	Delete the currently selected count group	ลบกลุ่มการนับที่เลือกอยู่
 	Toggle Character and Paragraph panels	แสดงหรือซ่อนแผงอักขระและย่อหน้า
 	Toggle visibility of count group	สลับการแสดงกลุ่มการนับ
+@plural	{n} byte|{n} bytes	{n} ไบต์
+	Extra bold	ตัวหนาเป็นพิเศษ
+	Open as Smart Object	เปิดเป็นวัตถุอัจฉริยะ
+	Sharpen amount	เพิ่มความคมชัด
+	New Document from State	สร้างเอกสารใหม่จากสถานะปัจจุบัน
+	Resize for AI editing	ปรับขนาดเพื่อแก้ไขด้วย AI

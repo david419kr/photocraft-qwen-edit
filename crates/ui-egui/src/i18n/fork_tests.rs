@@ -10,6 +10,15 @@ const HI: fn() -> Lang = || Lang::from_code("hi").expect("hi registered");
 const KA: fn() -> Lang = || Lang::from_code("ka").expect("ka registered");
 
 #[test]
+fn shared_catalog_terms_reach_the_japanese_and_korean_interfaces() {
+    let ko = Lang::from_code("ko").expect("ko registered");
+    assert_eq!(tr(JA(), "Convert"), "変換");
+    assert_eq!(tr(ko, "Convert"), "변환");
+    assert_eq!(tr(JA(), "Documents"), "ドキュメント");
+    assert_eq!(tr(ko, "Documents"), "문서");
+}
+
+#[test]
 fn hindi_has_the_reveal_and_camera_raw_rows() {
     assert_eq!(tr(HI(), "Reveal in Explorer"), "Explorer में दिखाएँ");
     assert_eq!(tr(HI(), "Reveal in Finder"), "Finder में दिखाएँ");

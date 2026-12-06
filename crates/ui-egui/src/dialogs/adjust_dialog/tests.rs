@@ -522,14 +522,14 @@ fn curves_channel_popup_keeps_custom_names_verbatim_in_italian() {
     let mut app = app_with_image();
     app.run("channel.new", json!({"name": "Green", "fill": "white"})).unwrap();
     app.run("channel.target", json!({"channel": 0})).unwrap();
-    let mut h = open_in_harness(app, "image.adjustments.curves").0;
+    let mut h = italian_channel_dialog(app, "image.adjustments.curves");
     let names = popup_channels(&mut h);
     assert!(names.iter().any(|n| n == "Green"), "custom names stay as entered: {names:?}");
     assert!(!names.iter().any(|n| n == "Verde"), "not translated: {names:?}");
     // A targeted colour component keeps its translated built-in label.
     let mut colour = app_with_image();
     colour.run("channel.target", json!({"channel": {"color": 1}})).unwrap();
-    let mut h = open_in_harness(colour, "image.adjustments.curves").0;
+    let mut h = italian_channel_dialog(colour, "image.adjustments.curves");
     let names = popup_channels(&mut h);
     assert!(names.iter().any(|n| n == "Verde"), "built-in labels follow the language: {names:?}");
 }
@@ -540,7 +540,7 @@ fn levels_channel_popup_keeps_custom_names_verbatim_in_italian() {
     let it = crate::i18n::Lang::from_code("it").expect("it registered");
     let green = crate::i18n::tr(it, "Green");
     let _lang = crate::i18n::language_scope(it);
-    let make = |app| open_in_harness(app, "image.adjustments.levels").0;
+    let make = |app| italian_channel_dialog(app, "image.adjustments.levels");
     let mut app = app_with_image();
     app.run("channel.new", json!({"name": "Green", "fill": "white"})).unwrap();
     app.run("channel.target", json!({"channel": 0})).unwrap();
@@ -551,6 +551,14 @@ fn levels_channel_popup_keeps_custom_names_verbatim_in_italian() {
     app.run("channel.target", json!({"channel": {"color": 1}})).unwrap();
     let mut h = make(app);
     assert_eq!(popup_channels(&mut h), [green], "built-in names translate");
+}
+
+/// Install the same localized framework host that a full application frame supplies.
+fn italian_channel_dialog(mut app: Box<PhotocraftApp>, command: &str) -> Harness<'static, Box<PhotocraftApp>> {
+    app.run("prefs.set", json!({"path": "interface.language", "value": "it"})).unwrap();
+    let ctx = app.ctx().clone();
+    app.framework_before_input(&ctx);
+    open_in_harness(app, command).0
 }
 
 /// The Channel popup's selected value (its option labels are what it shows).
