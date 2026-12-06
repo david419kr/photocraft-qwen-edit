@@ -459,7 +459,7 @@ pub fn specs() -> Vec<CommandSpec> {
         label: "Remove Background",
         menu: &[],
         shortcut: None,
-        params: "{\"steps\":u32?,\"seed\":u64?,\"name\":str?,\"cfg\":number?,\"negativePrompt\":str?,\"experimentalRefine\":bool=false} → {layer,mode,seed,steps,workingSize,workingRect,contentSize} or {layer,backend} for an external backend; alpha-only layer mask. experimentalRefine opts into unvalidated multi-pass research; not used by the UI",
+        params: "{\"backend\":\"qwen|external|builtin\"?,\"steps\":u32?,\"seed\":u64?,\"name\":str?,\"cfg\":number?,\"negativePrompt\":str?,\"experimentalRefine\":bool=false} → {layer,mode,seed,steps,workingSize,workingRect,contentSize} or {layer,backend} for an external backend; alpha-only layer mask. experimentalRefine opts into unvalidated multi-pass research; not used by the UI",
         enabled: cutout::enabled,
         run: remove_background,
         journal: true,

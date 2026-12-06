@@ -673,9 +673,8 @@ fn canvas_controls(
         }
         drawn |= crate::frame_tool::task_bar::show(ui, app, bar_area);
         // The image bar is the fallback: a pass where another bar drew (one that ended in it, say) shows none.
-        if !drawn {
-            crate::tools::place_action_bar::draw(app, ui, bar_area);
-        }
+        // Image quick actions are provided by the unified AI bar.
+        let _ = drawn;
     }
     crate::vector_ui::shapes::show_preview(app, ui, rect, &space.view);
     crate::tools::brush_feedback::show(ui, app, rect, pointer);

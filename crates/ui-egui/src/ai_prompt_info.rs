@@ -21,26 +21,6 @@ pub(crate) fn button(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
     }
 }
 
-pub(crate) fn only_bar(app: &mut PhotocraftApp, ctx: &Context, document: u64, canvas: egui::Rect, image: egui::Rect) {
-    if canvas.width() < 56.0 || canvas.height() < 56.0 {
-        return;
-    }
-    let x = (image.center().x - 20.0).clamp(canvas.left() + 4.0, canvas.right() - 44.0);
-    let y = (image.bottom() + 10.0).clamp(canvas.top() + 4.0, canvas.bottom() - 44.0);
-    let tokens = crate::theme::Tokens::get(ctx);
-    let area =
-        egui::Area::new(egui::Id::unique(("ai-prompt-information", document))).order(egui::Order::Foreground).fixed_pos(egui::pos2(x, y)).show(ctx, |ui| {
-            egui::Frame::new()
-                .fill(tokens.card)
-                .stroke(egui::Stroke::new(1.0, tokens.card_border))
-                .corner_radius(tokens.radius_sm)
-                .inner_margin(8)
-                .show(ui, |ui| button(app, ui));
-        });
-    let rect = area.response.rect;
-    app.ui.ai.rect = Some([rect.min.x, rect.min.y, rect.max.x, rect.max.y]);
-}
-
 fn text(ui: &mut egui::Ui, value: &str) {
     ui.add(egui::Label::new(value).wrap().selectable(true));
 }

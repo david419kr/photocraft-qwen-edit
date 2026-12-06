@@ -912,7 +912,7 @@ pub fn specs() -> Vec<CommandSpec> {
             "select.subject",
             "Subject",
             ["Select"],
-            r##"{"backend":"builtin|qwen|external"="builtin","sampleAllLayers":bool=false,"mode":"replace|add|subtract|intersect"="replace"} (model backends replace the selection; builtin samples the selected layer; the composite when no pixel layer is selected)"##,
+            r##"{"backend":"builtin|qwen|external"="builtin","steps":u32?,"cfg":number?,"sampleAllLayers":bool=false,"mode":"replace|add|subtract|intersect"="replace"} (model backends replace the selection; builtin samples the selected layer; the composite when no pixel layer is selected)"##,
             has_doc,
             select_subject
         ),

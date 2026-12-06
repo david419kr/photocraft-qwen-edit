@@ -28,6 +28,10 @@ impl std::fmt::Debug for ReferencePreview {
 #[serde(default)]
 pub struct AiUi {
     pub open: bool,
+    pub cutout_backend: Option<String>,
+    pub bar_pinned: bool,
+    pub bar_at: Option<[f32; 2]>,
+    pub bar_offset: [f32; 2],
     pub prompt: String,
     #[serde(rename = "negativePrompt")]
     pub negative_prompt: String,
@@ -97,7 +101,11 @@ pub struct AiUi {
 
 impl PartialEq for AiUi {
     fn eq(&self, other: &Self) -> bool {
-        self.open == other.open
+        self.cutout_backend == other.cutout_backend
+            && self.bar_pinned == other.bar_pinned
+            && self.bar_at == other.bar_at
+            && self.bar_offset == other.bar_offset
+            && self.open == other.open
             && self.reference == other.reference
             && self.prompt == other.prompt
             && self.negative_prompt == other.negative_prompt
@@ -292,6 +300,7 @@ pub(crate) fn poll_service(app: &mut PhotocraftApp, ctx: &egui::Context) {
 }
 
 pub(crate) fn clear_document(state: &mut AiUi) {
+    let placement = (state.cutout_backend.clone(), state.bar_pinned, state.bar_at, state.bar_offset);
     let (available, checking) = (state.available, state.checking);
     let error = state.availability_error.take();
     let available_models = std::mem::take(&mut state.available_models);
@@ -300,6 +309,10 @@ pub(crate) fn clear_document(state: &mut AiUi) {
     let custom_models = std::mem::take(&mut state.custom_models);
     let translation_models = std::mem::take(&mut state.translation_models);
     *state = AiUi {
+        cutout_backend: placement.0,
+        bar_pinned: placement.1,
+        bar_at: placement.2,
+        bar_offset: if placement.1 { placement.3 } else { [0.0; 2] },
         available,
         checking,
         availability_error: error,
@@ -335,21 +348,137 @@ fn external_toggle(app: &mut PhotocraftApp, ui: &mut egui::Ui, label: &str, heig
     }
 }
 
-fn external_only_controls(app: &mut PhotocraftApp, ui: &mut egui::Ui, mode: EditMode, label: &str, busy: bool, has_history: bool) -> bool {
-    let enabled =
-        if mode == EditMode::GenerativeFill { app.session.prefs().integrations.external_erase } else { app.session.prefs().integrations.external_cutout };
-    ui.add_enabled_ui(!busy, |ui| {
-        ui.horizontal(|ui| {
-            model_settings_button(app, ui);
-            upscale_button(app, ui);
-            let quick = ui.add_enabled(enabled, egui::Button::new(quick_label(mode))).clicked();
-            external_toggle(app, ui, label, 24.0, mode == EditMode::GenerativeFill);
-            if has_history {
-                crate::ai_prompt_info::button(app, ui);
+fn cutout_backend(app: &PhotocraftApp, external: bool) -> &'static str {
+    match app.ui.ai.cutout_backend.as_deref() {
+        Some("qwen") if app.ui.ai.available => "qwen",
+        Some("external") if external => "external",
+        Some("builtin") => "builtin",
+        _ if app.ui.ai.available => "qwen",
+        _ if external => "external",
+        _ => "builtin",
+    }
+}
+
+fn subject_controls(app: &mut PhotocraftApp, ui: &mut egui::Ui, external: Option<&str>) {
+    let backend = cutout_backend(app, external.is_some());
+    let enabled = if backend == "builtin" {
+        app.session.is_enabled("select.subject")
+    } else {
+        app.session.is_enabled(photocraft_engine::ai_cmds::REMOVE_BACKGROUND_COMMAND)
+    };
+    if crate::tools::place_action_bar::subject_button(ui, enabled).clicked() {
+        let params =
+            json!({"backend":backend,"cfg":current_cfg(app),"steps":app.ui.ai.steps.unwrap_or(app.session.prefs().integrations.selected_settings().steps)});
+        if let Err(error) = app.run("select.subject", params) {
+            crate::notices::error(app, error);
+        }
+    }
+    let mut entries = Vec::new();
+    if app.ui.ai.available {
+        entries.push(Entry::new("qwen", "Qwen"));
+    }
+    if let Some(label) = external {
+        entries.push(Entry::new("external", label.to_owned()));
+    }
+    entries.push(Entry::new("builtin", tl!("Basic")));
+    let response = Select::new(tl!("Background removal backend"), Bind::given(backend), &entries).id_salt("cutout-backend").show(ui);
+    if let Some(value) = response.events.committed() {
+        app.ui.ai.cutout_backend = Some((*value).to_owned());
+    }
+}
+
+fn bar_position(app: &PhotocraftApp, default: egui::Pos2) -> egui::Pos2 {
+    if app.ui.ai.bar_pinned
+        && let Some([x, y]) = app.ui.ai.bar_at.filter(|p| p.iter().all(|v| v.is_finite()))
+    {
+        return pos2(x, y);
+    }
+    default + vec2(app.ui.ai.bar_offset[0], app.ui.ai.bar_offset[1])
+}
+
+fn bar_handle(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
+    let (rect, response) = ui.allocate_exact_size(vec2(24.0, 24.0), egui::Sense::click_and_drag());
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, ui.is_enabled(), tl!("Move bar")));
+    if response.clicked() {
+        response.request_focus();
+    }
+    let color = crate::theme::Tokens::get(ui.ctx()).text;
+    for row in [-1.0, 0.0, 1.0] {
+        for column in [-0.5, 0.5] {
+            ui.painter().circle_filled(rect.center() + vec2(column * 5.0, row * 5.0), 1.2, color);
+        }
+    }
+    let response = response.on_hover_cursor(egui::CursorIcon::Grab);
+    let mut d = if response.dragged() { ui.input(|i| i.pointer.delta()) } else { egui::Vec2::ZERO };
+    if response.has_focus() {
+        ui.input(|i| {
+            if i.key_pressed(egui::Key::ArrowLeft) {
+                d.x -= 8.0;
             }
-            quick
-        })
-        .inner
+            if i.key_pressed(egui::Key::ArrowRight) {
+                d.x += 8.0;
+            }
+            if i.key_pressed(egui::Key::ArrowUp) {
+                d.y -= 8.0;
+            }
+            if i.key_pressed(egui::Key::ArrowDown) {
+                d.y += 8.0;
+            }
+        });
+    }
+    if d != egui::Vec2::ZERO {
+        if app.ui.ai.bar_pinned {
+            let at = app.ui.ai.bar_at.get_or_insert([response.rect.min.x, response.rect.min.y]);
+            at[0] += d.x;
+            at[1] += d.y;
+        } else {
+            app.ui.ai.bar_offset[0] += d.x;
+            app.ui.ai.bar_offset[1] += d.y;
+        }
+    }
+}
+
+fn bar_menu(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
+    ui.menu_button("...", |ui| {
+        if ui.checkbox(&mut app.ui.ai.bar_pinned, tl!("Pin bar position")).changed() {
+            app.ui.ai.bar_at = app.ui.ai.rect.map(|r| [r[0], r[1]]);
+            if !app.ui.ai.bar_pinned {
+                app.ui.ai.bar_offset = [0.0; 2];
+            }
+        }
+        if ui.button(tl!("Reset bar position")).clicked() {
+            app.ui.ai.bar_pinned = false;
+            app.ui.ai.bar_at = None;
+            app.ui.ai.bar_offset = [0.0; 2];
+            ui.close();
+        }
+    })
+    .response
+    .widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, ui.is_enabled(), tl!("Bar options")));
+}
+
+fn external_only_controls(app: &mut PhotocraftApp, ui: &mut egui::Ui, mode: EditMode, label: &str, busy: bool, has_history: bool) -> bool {
+    ui.horizontal(|ui| {
+        bar_handle(app, ui);
+        let quick = ui
+            .add_enabled_ui(!busy, |ui| {
+                model_settings_button(app, ui);
+                upscale_button(app, ui);
+                let enabled = mode != EditMode::GenerativeFill || app.session.prefs().integrations.external_erase;
+                let quick = ui.add_enabled(enabled, egui::Button::new(quick_label(mode))).clicked();
+                if mode == EditMode::GenerativeFill {
+                    external_toggle(app, ui, label, 24.0, true);
+                } else {
+                    subject_controls(app, ui, (!label.is_empty()).then_some(label));
+                }
+                if has_history {
+                    crate::ai_prompt_info::button(app, ui);
+                }
+                quick
+            })
+            .inner;
+        bar_menu(app, ui);
+        quick
     })
     .inner
 }
@@ -894,11 +1023,16 @@ fn quick_label(mode: EditMode) -> &'static str {
 }
 
 fn quick_action(app: &mut PhotocraftApp, mode: EditMode) -> Result<(), String> {
+    if mode == EditMode::PromptEdit && cutout_backend(app, photocraft_engine::ai_cmds::external_cutout_label().is_some()) == "builtin" {
+        app.run("layer.removeBackground", json!({"backend":"builtin"}))?;
+        app.ui.ai.open = false;
+        return Ok(());
+    }
     let result = match mode {
         EditMode::PromptGenerate => Err("enter a prompt to generate an image".into()),
         EditMode::PromptEdit => app.run(
-            photocraft_engine::ai_cmds::REMOVE_BACKGROUND_COMMAND,
-            json!({"name":quick_label(mode),"cfg":current_cfg(app),"negativePrompt":app.ui.ai.negative_prompt,"steps":app.ui.ai.steps.unwrap_or(app.session.prefs().integrations.selected_settings().steps)}),
+            if cutout_backend(app, photocraft_engine::ai_cmds::external_cutout_label().is_some()) == "builtin" { "layer.removeBackground" } else { photocraft_engine::ai_cmds::REMOVE_BACKGROUND_COMMAND },
+            json!({"backend":cutout_backend(app, photocraft_engine::ai_cmds::external_cutout_label().is_some()),"name":quick_label(mode),"cfg":current_cfg(app),"negativePrompt":app.ui.ai.negative_prompt,"steps":app.ui.ai.steps.unwrap_or(app.session.prefs().integrations.selected_settings().steps)}),
         ),
         EditMode::GenerativeFill if app.session.prefs().integrations.external_erase && photocraft_engine::ai_cmds::external_erase_label().is_some() => app.run(photocraft_engine::ai_cmds::REMOVE_SELECTION_COMMAND, json!({})),
         EditMode::GenerativeFill => app.run(
@@ -960,57 +1094,29 @@ fn show_with_backends(app: &mut PhotocraftApp, ui: &egui::Ui, index: usize, canv
     }
     let has_history = crate::ai_prompt_info::has_history(app, &doc, revision);
     let [cutout_label, erase_label] = backends;
-    let has_local_backend = cutout_label.is_some() || erase_label.is_some() || !photocraft_engine::upscale::catalog().is_empty();
-    let external_label = if offline_mode == Some(EditMode::GenerativeFill) { erase_label.clone() } else { cutout_label.clone() };
-    if !app.ui.ai.available
-        && supported_document(&doc).is_ok()
-        && external_label.is_some()
-        && matches!(offline_mode, Some(EditMode::PromptEdit | EditMode::GenerativeFill))
-        && app.framework.dialogs.is_empty()
-    {
+    if !app.ui.ai.available || supported_document(&doc).is_err() {
+        let mode = if offline_mode == Some(EditMode::GenerativeFill) && erase_label.is_some() { EditMode::GenerativeFill } else { EditMode::PromptEdit };
+        let external = if mode == EditMode::GenerativeFill { erase_label.as_deref() } else { cutout_label.as_deref() };
         let busy = app.session.job_on(doc.id).is_some();
-        let mode = offline_mode.unwrap_or(EditMode::PromptEdit);
         let mut quick = false;
+        let at = bar_position(
+            app,
+            pos2(image.center().x - app.ui.ai.rect.map_or(180.0, |r| (r[2] - r[0]) * 0.5), (image.bottom() + 10.0).min(canvas.bottom() - 40.0)),
+        );
         let area = egui::Area::new(egui::Id::unique(("ai-external-only", doc.id.0)))
             .order(egui::Order::Foreground)
-            .pivot(egui::Align2::CENTER_TOP)
-            .fixed_pos(pos2(image.center().x, (image.bottom() + 10.0).min(canvas.bottom() - 40.0)))
+            .pivot(egui::Align2::LEFT_TOP)
+            .fixed_pos(at)
             .constrain_to(canvas)
             .show(ui.ctx(), |ui| {
                 offline_bar_frame(ui.ctx()).show(ui, |ui| {
-                    quick = external_only_controls(app, ui, mode, external_label.as_deref().unwrap_or(""), busy, has_history);
+                    quick = external_only_controls(app, ui, mode, external.unwrap_or(""), busy, has_history);
                 });
             });
-        let rect = area.response.rect;
-        app.ui.ai.rect = Some([rect.min.x, rect.min.y, rect.max.x, rect.max.y]);
-        if quick {
-            let _ = quick_action(app, mode);
-        }
-        return;
-    }
-    if !app.ui.ai.available || supported_document(&doc).is_err() {
-        app.ui.ai.rect = None;
-        if app.ui.ai.service_available || has_local_backend {
-            let area = egui::Area::new(egui::Id::unique(("ai-settings-only", doc.id.0)))
-                .order(egui::Order::Foreground)
-                .pivot(egui::Align2::CENTER_TOP)
-                .fixed_pos(pos2(image.center().x, (image.bottom() + 10.0).min(canvas.bottom() - 40.0)))
-                .constrain_to(canvas)
-                .show(ui.ctx(), |ui| {
-                    offline_bar_frame(ui.ctx()).show(ui, |ui| {
-                        ui.horizontal(|ui| {
-                            model_settings_button(app, ui);
-                            upscale_button(app, ui);
-                            if has_history {
-                                crate::ai_prompt_info::button(app, ui);
-                            }
-                        });
-                    });
-                });
-            let rect = area.response.rect;
-            app.ui.ai.rect = Some([rect.min.x, rect.min.y, rect.max.x, rect.max.y]);
-        } else if has_history {
-            crate::ai_prompt_info::only_bar(app, ui.ctx(), doc.id.0, canvas, image);
+        let r = area.response.rect;
+        app.ui.ai.rect = Some([r.min.x, r.min.y, r.max.x, r.max.y]);
+        if quick && let Err(error) = quick_action(app, mode) {
+            crate::notices::error(app, error);
         }
         return;
     }
@@ -1048,7 +1154,7 @@ fn show_with_backends(app: &mut PhotocraftApp, ui: &egui::Ui, index: usize, canv
     let external_available = !harmonize && mode != EditMode::PromptGenerate && external_label.is_some();
     let local_enabled =
         if mode == EditMode::GenerativeFill { app.session.prefs().integrations.external_erase } else { app.session.prefs().integrations.external_cutout };
-    let controls_width = 208.0
+    let controls_width = 320.0
         + model_width
         + 80.0
         + if repeat.is_some() { 32.0 } else { 0.0 }
@@ -1077,119 +1183,135 @@ fn show_with_backends(app: &mut PhotocraftApp, ui: &egui::Ui, index: usize, canv
     let mut close = false;
     let mut reroll = false;
     let mut match_colors = false;
-    let area = egui::Area::new(egui::Id::unique(("photocraft-ai-bar", doc.id.0))).order(egui::Order::Foreground).fixed_pos(pos2(x, y)).show(ui.ctx(), |ui| {
-        egui::Frame::new()
-            .fill(tokens.card)
-            .stroke(Stroke::new(1.0, tokens.card_border))
-            .corner_radius(tokens.radius_sm)
-            .inner_margin(egui::Margin::symmetric(8, if app.ui.ai.open { 8 } else { 0 }))
-            .show(ui, |ui| {
-                ui.set_width(width - 16.0);
-                if !app.ui.ai.open {
-                    ui.add_enabled_ui(!busy, |ui| {
-                        ui.horizontal(|ui| {
+    let area = egui::Area::new(egui::Id::unique(("photocraft-ai-bar", doc.id.0)))
+        .order(egui::Order::Foreground)
+        .fixed_pos(bar_position(app, pos2(x, y)))
+        .constrain_to(canvas)
+        .show(ui.ctx(), |ui| {
+            egui::Frame::new()
+                .fill(tokens.card)
+                .stroke(Stroke::new(1.0, tokens.card_border))
+                .corner_radius(tokens.radius_sm)
+                .inner_margin(egui::Margin::symmetric(8, if app.ui.ai.open { 8 } else { 0 }))
+                .show(ui, |ui| {
+                    ui.set_width(width - 16.0);
+                    if !app.ui.ai.open {
+                        ui.add_enabled_ui(!busy, |ui| {
+                            ui.horizontal(|ui| {
+                                bar_handle(app, ui);
+                                model_settings_button(app, ui);
+                                upscale_button(app, ui);
+                                model_selector(app, ui, doc.id.0);
+                                cfg_controls(app, ui);
+                                step_controls(app, ui);
+                                if ui
+                                    .add_sized(vec2(button_width, button_height), egui::Button::new(label(mode)).truncate())
+                                    .on_hover_text(label(mode))
+                                    .clicked()
+                                {
+                                    app.ui.ai.open = true;
+                                    app.ui.ai.focus = true;
+                                }
+                                if mode != EditMode::PromptGenerate {
+                                    let clicked = ui
+                                        .add_enabled_ui(mode == EditMode::PromptEdit || ready || harmonize || (external_available && local_enabled), |ui| {
+                                            ui.add_sized(vec2(button_width, button_height), egui::Button::new(quick_caption).truncate())
+                                                .on_hover_text(if harmonize { tl!("Adjust colors with Poisson blending") } else { quick_caption })
+                                        })
+                                        .inner
+                                        .clicked();
+                                    match_colors = clicked && harmonize;
+                                    quick = clicked && !harmonize;
+                                }
+                                if mode == EditMode::PromptEdit {
+                                    subject_controls(app, ui, external_label.as_deref());
+                                } else if external_available && let Some(label) = &external_label {
+                                    external_toggle(app, ui, label, button_height, true);
+                                }
+                                if let Some((_, model)) = repeat {
+                                    ui.add_enabled_ui(model_ready(app, model), |ui| {
+                                        reroll =
+                                            crate::icons::button(ui, "rotate_cw", 24.0, false, &format!("{} · {}", tl!("Regenerate"), model.label())).clicked();
+                                    });
+                                }
+                                crate::ai_prompt_info::button(app, ui);
+                                bar_menu(app, ui);
+                            });
+                        });
+                        return;
+                    }
+                    let hint = match mode {
+                        EditMode::PromptGenerate => tl!("Describe the image to generate"),
+                        EditMode::PromptEdit => tl!("Describe changes to the whole image"),
+                        EditMode::GenerativeFill => tl!("Describe changes, or leave blank to remove"),
+                    };
+                    let response = ui
+                        .horizontal(|ui| {
+                            if mode == EditMode::PromptEdit {
+                                ui.add_enabled_ui(!busy, |ui| crate::ai_edit_ui::reference_controls(app, ui));
+                            }
+                            egui::ScrollArea::vertical()
+                                .max_height(60.0)
+                                .show(ui, |ui| {
+                                    ui.add_enabled(
+                                        !busy,
+                                        egui::TextEdit::multiline(&mut app.ui.ai.prompt)
+                                            .id(prompt_id(doc.id.0))
+                                            .hint_text(hint)
+                                            .desired_rows(2)
+                                            .desired_width(ui.available_width())
+                                            .char_limit(MAX_PROMPT_BYTES),
+                                    )
+                                })
+                                .inner
+                        })
+                        .inner;
+                    if app.ui.ai.focus {
+                        response.request_focus();
+                        app.ui.ai.focus = false;
+                    }
+                    if cfg > 1.0 {
+                        egui::ScrollArea::vertical().id_salt("ai-negative-scroll").max_height(60.0).show(ui, |ui| {
+                            ui.add_enabled(
+                                !busy,
+                                egui::TextEdit::multiline(&mut app.ui.ai.negative_prompt)
+                                    .id(negative_id(doc.id.0))
+                                    .hint_text(tl!("Negative prompt"))
+                                    .desired_rows(1)
+                                    .desired_width(f32::INFINITY)
+                                    .char_limit(MAX_PROMPT_BYTES),
+                            );
+                        });
+                    }
+                    let valid = mode == EditMode::GenerativeFill || !app.ui.ai.prompt.trim().is_empty();
+                    let can_generate =
+                        !busy && ready && valid && app.ui.ai.prompt.len() <= MAX_PROMPT_BYTES && app.ui.ai.negative_prompt.len() <= MAX_PROMPT_BYTES;
+                    generate = submitted == Some(doc.id.0) && can_generate;
+                    ui.horizontal(|ui| {
+                        bar_handle(app, ui);
+                        ui.add_enabled_ui(!busy, |ui| {
                             model_settings_button(app, ui);
                             upscale_button(app, ui);
-                            model_selector(app, ui, doc.id.0);
-                            cfg_controls(app, ui);
-                            step_controls(app, ui);
-                            if ui.add_sized(vec2(button_width, button_height), egui::Button::new(label(mode)).truncate()).on_hover_text(label(mode)).clicked() {
-                                app.ui.ai.open = true;
-                                app.ui.ai.focus = true;
-                            }
-                            if mode != EditMode::PromptGenerate {
-                                let clicked = ui
-                                    .add_enabled_ui(ready || harmonize || (external_available && local_enabled), |ui| {
-                                        ui.add_sized(vec2(button_width, button_height), egui::Button::new(quick_caption).truncate())
-                                            .on_hover_text(if harmonize { tl!("Adjust colors with Poisson blending") } else { quick_caption })
-                                    })
-                                    .inner
-                                    .clicked();
-                                match_colors = clicked && harmonize;
-                                quick = clicked && !harmonize;
-                            }
-                            if external_available && let Some(label) = &external_label {
-                                external_toggle(app, ui, label, button_height, mode == EditMode::GenerativeFill);
-                            }
+                        });
+                        ui.add_enabled_ui(!busy, |ui| model_selector(app, ui, doc.id.0));
+                        ui.add_enabled_ui(!busy, |ui| cfg_controls(app, ui));
+                        ui.add_enabled_ui(!busy, |ui| step_controls(app, ui));
+                        ui.add_enabled_ui(!busy, |ui| translation_controls(app, ui, doc.id.0));
+                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                            bar_menu(app, ui);
+                            crate::ai_prompt_info::button(app, ui);
+                            generate |= ui.add_enabled(can_generate, egui::Button::new(tl!("Generate"))).clicked();
+                            close = ui.add_enabled(!busy, egui::Button::new(tl!("Cancel"))).clicked();
                             if let Some((_, model)) = repeat {
-                                ui.add_enabled_ui(model_ready(app, model), |ui| {
+                                ui.add_enabled_ui(!busy && model_ready(app, model), |ui| {
                                     reroll =
                                         crate::icons::button(ui, "rotate_cw", 24.0, false, &format!("{} · {}", tl!("Regenerate"), model.label())).clicked();
                                 });
                             }
-                            crate::ai_prompt_info::button(app, ui);
                         });
                     });
-                    return;
-                }
-                let hint = match mode {
-                    EditMode::PromptGenerate => tl!("Describe the image to generate"),
-                    EditMode::PromptEdit => tl!("Describe changes to the whole image"),
-                    EditMode::GenerativeFill => tl!("Describe changes, or leave blank to remove"),
-                };
-                let response = ui
-                    .horizontal(|ui| {
-                        if mode == EditMode::PromptEdit {
-                            ui.add_enabled_ui(!busy, |ui| crate::ai_edit_ui::reference_controls(app, ui));
-                        }
-                        egui::ScrollArea::vertical()
-                            .max_height(60.0)
-                            .show(ui, |ui| {
-                                ui.add_enabled(
-                                    !busy,
-                                    egui::TextEdit::multiline(&mut app.ui.ai.prompt)
-                                        .id(prompt_id(doc.id.0))
-                                        .hint_text(hint)
-                                        .desired_rows(2)
-                                        .desired_width(ui.available_width())
-                                        .char_limit(MAX_PROMPT_BYTES),
-                                )
-                            })
-                            .inner
-                    })
-                    .inner;
-                if app.ui.ai.focus {
-                    response.request_focus();
-                    app.ui.ai.focus = false;
-                }
-                if cfg > 1.0 {
-                    egui::ScrollArea::vertical().id_salt("ai-negative-scroll").max_height(60.0).show(ui, |ui| {
-                        ui.add_enabled(
-                            !busy,
-                            egui::TextEdit::multiline(&mut app.ui.ai.negative_prompt)
-                                .id(negative_id(doc.id.0))
-                                .hint_text(tl!("Negative prompt"))
-                                .desired_rows(1)
-                                .desired_width(f32::INFINITY)
-                                .char_limit(MAX_PROMPT_BYTES),
-                        );
-                    });
-                }
-                let valid = mode == EditMode::GenerativeFill || !app.ui.ai.prompt.trim().is_empty();
-                let can_generate = !busy && ready && valid && app.ui.ai.prompt.len() <= MAX_PROMPT_BYTES && app.ui.ai.negative_prompt.len() <= MAX_PROMPT_BYTES;
-                generate = submitted == Some(doc.id.0) && can_generate;
-                ui.horizontal(|ui| {
-                    ui.add_enabled_ui(!busy, |ui| {
-                        model_settings_button(app, ui);
-                        upscale_button(app, ui);
-                    });
-                    ui.add_enabled_ui(!busy, |ui| model_selector(app, ui, doc.id.0));
-                    ui.add_enabled_ui(!busy, |ui| cfg_controls(app, ui));
-                    ui.add_enabled_ui(!busy, |ui| step_controls(app, ui));
-                    ui.add_enabled_ui(!busy, |ui| translation_controls(app, ui, doc.id.0));
-                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        crate::ai_prompt_info::button(app, ui);
-                        generate |= ui.add_enabled(can_generate, egui::Button::new(tl!("Generate"))).clicked();
-                        close = ui.add_enabled(!busy, egui::Button::new(tl!("Cancel"))).clicked();
-                        if let Some((_, model)) = repeat {
-                            ui.add_enabled_ui(!busy && model_ready(app, model), |ui| {
-                                reroll = crate::icons::button(ui, "rotate_cw", 24.0, false, &format!("{} · {}", tl!("Regenerate"), model.label())).clicked();
-                            });
-                        }
-                    });
                 });
-            });
-    });
+        });
     let r = area.response.rect;
     app.ui.ai.rect = Some([r.min.x, r.min.y, r.max.x, r.max.y]);
     if close {
@@ -1276,6 +1398,57 @@ mod tests {
     }
 
     #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn builtin_bar_is_visible_and_position_menu_has_no_hide_action() {
+        use egui_kittest::{Harness, kittest::Queryable};
+        for (name, theme) in [("dark", crate::theme::AppTheme::pro()), ("light", crate::theme::AppTheme::light_row()[0].clone())] {
+            let mut app = PhotocraftApp::new(Session::new(), Services::default());
+            app.run("file.new", json!({"width":20,"height":20,"background":"white"})).unwrap();
+            let mut h = Harness::builder().with_size(vec2(800.0, 600.0)).build_ui_state(
+                |ui, app| {
+                    let canvas = Rect::from_min_size(egui::Pos2::ZERO, vec2(800.0, 600.0));
+                    let image = Rect::from_min_size(pos2(100.0, 100.0), vec2(400.0, 300.0));
+                    show_with_backends(app, ui, 0, canvas, image, None, [None, None]);
+                },
+                app,
+            );
+            PhotocraftApp::setup_context(&h.ctx, theme);
+            h.run_steps(4);
+            assert!(h.state().ui.ai.rect.is_some());
+            assert!(h.query_by_label("Remove Background").is_some());
+            assert!(h.query_by_label("Select Subject").is_some());
+            if let Some(root) = std::env::var_os("PHOTOCRAFT_AI_BAR_SCREENSHOT") {
+                h.render().unwrap().save(std::path::Path::new(&root).with_file_name(format!("ai-bar-{name}.png"))).unwrap();
+            }
+            h.get_by_label("Bar options").click();
+            h.run();
+            assert!(h.query_by_label("Hide bar").is_none());
+            assert!(h.query_by_label("window.panel.properties").is_none());
+            h.get_by_label("Pin bar position").click();
+            h.run();
+            assert!(h.state().ui.ai.bar_pinned);
+            h.get_by_label("Bar options").click();
+            h.run();
+            h.get_by_label("Reset bar position").click();
+            h.run();
+            assert!(!h.state().ui.ai.bar_pinned);
+        }
+    }
+
+    #[test]
+    fn background_backend_defaults_to_available_models_and_respects_choice() {
+        let mut app = PhotocraftApp::new(Session::new(), Services::default());
+        assert_eq!(cutout_backend(&app, false), "builtin");
+        assert_eq!(cutout_backend(&app, true), "external");
+        app.ui.ai.available = true;
+        assert_eq!(cutout_backend(&app, true), "qwen");
+        app.ui.ai.cutout_backend = Some("builtin".into());
+        assert_eq!(cutout_backend(&app, true), "builtin");
+        app.ui.ai.cutout_backend = Some("external".into());
+        assert_eq!(cutout_backend(&app, true), "external");
+        assert_eq!(cutout_backend(&app, false), "qwen");
+    }
+
     #[test]
     fn comfy_port_updates_preserve_host_path_and_default_and_reject_invalid_ports() {
         assert_eq!(endpoint_port("http://127.0.0.1:8188"), 8188);
@@ -1503,6 +1676,7 @@ mod tests {
         session.ai_backend = Some(Arc::new(CaptureGenerate(calls.clone())));
         let mut app = PhotocraftApp::new(session, Services::default());
         app.run("file.new", json!({"width":20,"height":20})).unwrap();
+        app.ui.ai.available = true;
         app.ui.ai.prompt = "saved draft".into();
         quick_action(&mut app, EditMode::PromptEdit).unwrap();
         assert_eq!(app.session.journal.last().unwrap().0, photocraft_engine::ai_cmds::REMOVE_BACKGROUND_COMMAND);
@@ -1669,7 +1843,7 @@ mod tests {
     }
 
     #[test]
-    fn readiness_survives_document_changes_and_hides_the_bar_on_failure() {
+    fn readiness_survives_document_changes_and_falls_back_to_builtin_bar_on_failure() {
         let backend = Arc::new(FakeAvailability(std::sync::atomic::AtomicBool::new(true)));
         let mut session = Session::new();
         session.ai_backend = Some(backend.clone());
@@ -1700,7 +1874,7 @@ mod tests {
             show(&mut app, ui, 0, rect, rect, None);
         });
         output.textures_delta.clear();
-        assert!(app.ui.ai.rect.is_none());
+        assert!(app.ui.ai.rect.is_some(), "the built-in bar remains available without Qwen");
         backend.0.store(true, std::sync::atomic::Ordering::Relaxed);
         app.session.edit_prefs(|p| p.integrations.comfyui_url = "http://127.0.0.1:8189".into());
         poll_service(&mut app, &ctx);
@@ -1779,6 +1953,15 @@ mod tests {
                     h.run_steps(4);
                     let rect = h.state().ui.ai.rect.unwrap();
                     assert!(rect[3] - rect[1] <= 44.0, "{lang:?} {mode:?} width {width}: {rect:?}");
+                    if lang == crate::i18n::Lang::EN && mode == EditMode::PromptEdit && width == 800.0 {
+                        if let Some(path) = std::env::var_os("PHOTOCRAFT_AI_BAR_SCREENSHOT") {
+                            h.render().unwrap().save(path).unwrap();
+                        }
+                        assert!(h.query_by_label("Select Subject").is_some());
+                        let field = h.get_by_label("Sampling steps").rect();
+                        let settings = h.get_by_label("AI model settings").rect();
+                        assert!((field.center().y - settings.center().y).abs() < 2.0, "{field:?} {settings:?}");
+                    }
                     let primary = h.get_by_label(crate::i18n::with_language(lang, || label(mode))).rect();
                     assert!(primary.height() <= 28.0, "{lang:?} {mode:?}: {primary:?}");
                     if mode != EditMode::PromptGenerate {
