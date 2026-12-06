@@ -5,22 +5,21 @@ use std::ops::RangeInclusive;
 
 pub fn integer_value_field(ui: &mut egui::Ui, value: &mut u32, range: RangeInclusive<u32>, width: f32) -> egui::Response {
     let old = *value;
-    let mut number = Some(f64::from(old));
-    let mut response = ui
+    let field = ui
         .allocate_ui_with_layout(egui::vec2(width, 0.0), *ui.layout(), |ui| {
-            NumberField::new("", Bind::bound(&mut number))
+            NumberField::new("", Bind::given(Some(f64::from(old))))
                 .range(f64::from(*range.start())..=f64::from(*range.end()))
                 .whole_only(true)
                 .commit_decimals(0)
                 .step(1.0)
                 .show(ui)
                 .edit
-                .response
         })
         .inner;
-    if let Some(number) = number {
+    if let Some(number) = field.events.landed().copied().flatten() {
         *value = (number.round() as u32).clamp(*range.start(), *range.end());
     }
+    let mut response = field.response;
     if old != *value {
         response.mark_changed();
     }
