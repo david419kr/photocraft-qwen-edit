@@ -1082,7 +1082,7 @@ fn show_with_backends(app: &mut PhotocraftApp, ui: &egui::Ui, index: usize, canv
             .fill(tokens.card)
             .stroke(Stroke::new(1.0, tokens.card_border))
             .corner_radius(tokens.radius_sm)
-            .inner_margin(egui::Margin::same(8))
+            .inner_margin(egui::Margin::symmetric(8, if harmonize { 0 } else { 8 }))
             .show(ui, |ui| {
                 ui.set_width(width - 16.0);
                 if !app.ui.ai.open {

@@ -307,6 +307,7 @@ fn document_derived(command: &str, key: &str) -> bool {
             | ("layer.new.artboardFromLayers", "name" | "width" | "height")
     ) || command == "type.warpText"
         || command == "view.proofSetup"
+        || (command == photocraft_engine::ai_cmds::harmonize::COMMAND && key == "strength")
 }
 
 /// The rows of `command`'s dialog for the parameter notation `spec`: the framework's parse of it,
@@ -438,7 +439,7 @@ pub(crate) fn params(app: &mut PhotocraftApp, command: &str, spec: &str) -> Vec<
             "",
             tl!("Match colors to the surroundings captured at generation. Strength 0 restores the original generated result."),
         ));
-        list.push(Param::new("__compareOriginal", tl!("Compare with Original Generation"), ParamKind::bool(false)));
+        list.push(Param::new("__compareOriginal", tl!("Compare with Original Generation"), ParamKind::bool(false)).not_remembered());
     }
     rows::custom_rows(app, command, &mut list);
     if command == CONVERT_PROFILE && convert_profile_option_state(app).is_some() {
