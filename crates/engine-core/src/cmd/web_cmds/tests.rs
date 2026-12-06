@@ -1884,7 +1884,7 @@ fn quick_webp_without_conversion_embeds_the_untagged_working_rgb() {
     assert_ne!(expected, craft_cms::Builtin::Srgb.profile().to_bytes());
     let original = s.active().unwrap().doc.clone();
     let samples = photocraft_compose::flatten(&original).px.to_vec();
-    s.execute("file.export.exportPreferences", json!({"quickExportFormat": "png", "convertToSrgb": false, "webpLossless": true, "metadata": "none"})).unwrap();
+    s.execute("file.export.exportPreferences", json!({"quickExportFormat": "png", "convertToSrgb": false, "webpLossless": true, "metadata": "all"})).unwrap();
     let path = format!("{}/working.webp", tmp("quick-working-profile-17199"));
     s.execute("file.export.quickExport", json!({"path": path})).unwrap();
     assert_eq!(decode(&path).icc.as_deref(), Some(expected.as_slice()));

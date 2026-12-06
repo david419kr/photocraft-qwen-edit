@@ -1135,7 +1135,7 @@ fn opening_export_uses_upstream_png_and_metadata_defaults() {
     let id = open(&mut app).unwrap();
     let fields = app.framework.dialogs.open_dialogs().into_iter().find(|d| d.id == id).unwrap().fields.unwrap();
     assert_eq!(fields.get("format"), Some(&json!("png")));
-    assert_eq!(fields.get("metadata"), Some(&json!("none")));
+    assert_eq!(fields.get("metadata"), Some(&json!(ExportMetadata::None)));
 }
 
 #[test]

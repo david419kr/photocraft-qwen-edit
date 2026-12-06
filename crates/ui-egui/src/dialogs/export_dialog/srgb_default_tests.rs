@@ -95,6 +95,10 @@ fn export_both_ways(snapshots: Option<&Path>) {
     assert_eq!(checkbox(&h, EMBED), Toggled::False);
     click(&mut h, Role::CheckBox, CONVERT);
     click(&mut h, Role::CheckBox, EMBED);
+    h.get_by_label("Metadata").click();
+    h.run_steps(3);
+    h.get_by_label("All").click();
+    h.run_steps(3);
     snapshot(&mut h, snapshots, "export-as-document-profile.png");
     click(&mut h, Role::Button, "Export…");
     verify_png(&writes.borrow()[1], [30, 30, 200], 0, true);

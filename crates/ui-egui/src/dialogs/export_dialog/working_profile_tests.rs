@@ -48,7 +48,7 @@ fn pixels(doc: &Document) -> Vec<[f32; 4]> {
 }
 
 fn replay_png(app: &mut PhotocraftApp, writes: &Writes, profile: &str, embed: bool) -> Document {
-    replay(app, &json!({"path": "out.png", "format": "png", "profile": profile, "embedProfile": embed, "transparency": true, "metadata": "none"})).unwrap();
+    replay(app, &json!({"path": "out.png", "format": "png", "profile": profile, "embedProfile": embed, "transparency": true, "metadata": "all"})).unwrap();
     let bytes = writes.borrow_mut().pop().expect("replay writes the encoded PNG");
     photocraft_io::import("out.png", &bytes).unwrap().document
 }
