@@ -140,13 +140,13 @@ mod tests {
 
     #[test]
     fn preferences_round_trip_per_model() {
-        let mut session = Session::new();
+        let mut session = crate::session();
         let mut prefs = Preferences { model: "second".into(), ..Preferences::default() };
         prefs.profiles.insert("first".into(), Settings { tile: 256, overlap: 64, ..Settings::default() });
         prefs.profiles.insert("second".into(), Settings { tile: 640, noise: 2, ..Settings::default() });
         session.execute("prefs.set", json!({"path":"integrations.upscale","value":prefs})).unwrap();
         let saved = session.prefs_to_json();
-        let mut reopened = Session::new();
+        let mut reopened = crate::session();
         reopened.load_prefs_json(&saved).unwrap();
         assert_eq!(reopened.prefs().integrations.upscale, prefs);
     }

@@ -4,13 +4,13 @@ use crate::comfyui::{ComfyUi, EngineError, Instant, endpoint_url, json};
 #[test]
 #[ignore = "manual existing-ComfyUI integration; set PHOTOCRAFT_PROGRESS_PROBE_OUTPUT"]
 fn real_progress_translation_release_and_2k_generation() {
-    use crate::{Session, prefs::ComfyUiModel};
+    use crate::prefs::ComfyUiModel;
     use std::sync::{
         Arc, Mutex,
         atomic::{AtomicBool, Ordering},
     };
     let out = std::env::var("PHOTOCRAFT_PROGRESS_PROBE_OUTPUT").expect("Explicit output directory required");
-    let mut s = Session::new();
+    let mut s = crate::session();
     s.ai_backend = Some(Arc::new(ComfyUi::default()));
     s.execute("prefs.set", json!({"path":"integrations.comfyuiModel","value":"turboInt8"})).unwrap();
     s.execute("prefs.set", json!({"path":"integrations.comfyuiTranslatePrompt","value":true})).unwrap();

@@ -321,7 +321,7 @@ mod tests {
             label: "SR".into(),
         };
         for depth in [8, 16, 32] {
-            let mut session = Session::new();
+            let mut session = crate::session();
             session.execute("file.new", json!({"width":7,"height":5,"depth":depth,"background":"white"})).unwrap();
             let before = session.active().unwrap().doc.clone();
             let model =
@@ -348,7 +348,7 @@ mod tests {
             args: vec!["--exact".into(), "upscale::native::tests::mock_worker".into(), "--nocapture".into()],
             label: "SR".into(),
         };
-        let mut session = Session::new();
+        let mut session = crate::session();
         session.execute("file.new", json!({"width":7,"height":5,"background":"white"})).unwrap();
         let before = session.active().unwrap().doc.clone();
         let model =
