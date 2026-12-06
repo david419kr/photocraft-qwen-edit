@@ -1,5 +1,7 @@
 //! Contextual, native prompt bar. Edits are dispatched through the engine registry.
 
+use craft::ui::contract::{Bind, Entry, Props as _, Show as _};
+use craft::ui::pickers::Select;
 use egui::{Rect, Stroke, pos2, vec2};
 use photocraft_engine::ai_cmds::AiBackend;
 use photocraft_engine::ai_cmds::{EditMode, MAX_PROMPT_BYTES, contextual_mode, regeneration, selection_signature, supported_document};
@@ -384,19 +386,13 @@ fn translation_controls(app: &mut PhotocraftApp, ui: &mut egui::Ui, document: u6
         change = Some(("integrations.comfyuiTranslatePrompt", json!(!enabled)));
     }
     if app.ui.ai.translation_models.len() > 1 {
-        let mut selected = app.session.prefs().integrations.comfyui_translation_model;
-        let old = selected;
-        egui::ComboBox::from_id_salt(("ai-translation-model", document))
-            .selected_text(selected.label().trim_start_matches("Hy-MT2 "))
-            .width(58.0)
-            .show_ui(ui, |ui| {
-                for model in &app.ui.ai.translation_models {
-                    ui.selectable_value(&mut selected, *model, model.label());
-                }
-            })
-            .response
-            .on_hover_text(format!("{} · {}", tl!("Prompt translation model"), selected.filename()));
-        if selected != old {
+        let old = app.session.prefs().integrations.comfyui_translation_model;
+        let entries: Vec<_> =
+            app.ui.ai.translation_models.iter().map(|m| Entry::new(*m, m.label()).closed_label(m.label().trim_start_matches("Hy-MT2 "))).collect();
+        let hint = format!("{} · {}", tl!("Prompt translation model"), old.filename());
+        let response =
+            Select::new(tl!("Prompt translation model"), Bind::given(old), &entries).id_salt(("ai-translation-model", document)).tooltip(hint).show(ui);
+        if let Some(selected) = response.events.committed().filter(|&&m| m != old) {
             change = Some(("integrations.comfyuiTranslationModel", json!(selected.name())));
         }
     }
@@ -572,16 +568,9 @@ fn model_settings_window(app: &mut PhotocraftApp, ctx: &egui::Context) {
                             }
                             ui.add_sized(vec2(175.0, 24.0), egui::Label::new(&name).truncate()).on_hover_text(&name);
                         });
-                        egui::ComboBox::from_id_salt(("model-te", &name))
-                            .selected_text(config.text_encoder.as_deref().unwrap_or("Default"))
-                            .width(150.0)
-                            .truncate()
-                            .show_ui(ui, |ui| {
-                                ui.selectable_value(&mut config.text_encoder, None, "Default");
-                                for encoder in &encoders {
-                                    ui.selectable_value(&mut config.text_encoder, Some(encoder.clone()), encoder);
-                                }
-                            });
+                        let mut entries = vec![Entry::new(None, "Default")];
+                        entries.extend(encoders.iter().map(|name| Entry::new(Some(name.clone()), name.clone())));
+                        Select::new("Text encoder", Bind::bound(&mut config.text_encoder), &entries).id_salt(("model-te", &name)).show(ui);
                         let mut cfg = config.cfg as f32;
                         let fixed = pinned == Some(ComfyUiModel::TurboInt8);
                         if fixed {
@@ -678,14 +667,8 @@ fn upscale_settings_ui(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
     let mut selected = upscale::selected(prefs, &models).unwrap_or(first).id.clone();
     ui.horizontal(|ui| {
         ui.label(tl!("Model"));
-        egui::ComboBox::from_id_salt("upscale-model").selected_text(models.iter().find(|m| m.id == selected).map_or("", |m| m.name.as_str())).show_ui(
-            ui,
-            |ui| {
-                for model in &models {
-                    ui.selectable_value(&mut selected, model.id.clone(), &model.name);
-                }
-            },
-        );
+        let entries: Vec<_> = models.iter().map(|m| Entry::new(m.id.clone(), m.name.clone())).collect();
+        Select::new(tl!("Model"), Bind::bound(&mut selected), &entries).id_salt("upscale-model").show(ui);
     });
     prefs.model = selected;
     let Some(model) = upscale::selected(prefs, &models) else { return };
@@ -701,36 +684,23 @@ fn upscale_settings_ui(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
         app.ui.ai.upscale_devices.as_ref().and_then(|s| s.lock().unwrap_or_else(PoisonError::into_inner).clone()).and_then(Result::ok).unwrap_or_default();
     ui.horizontal(|ui| {
         ui.label("GPU");
-        let label = devices
-            .as_array()
-            .and_then(|v| v.iter().find(|v| v.get("id").and_then(|x| x.as_i64()) == Some(i64::from(settings.gpu))))
-            .and_then(|v| v.get("name"))
-            .and_then(|v| v.as_str())
-            .map(str::to_owned)
-            .unwrap_or_else(|| if settings.gpu == -1 { tl!("Auto").to_owned() } else { format!("GPU {}", settings.gpu) });
-        egui::ComboBox::from_id_salt("upscale-gpu").selected_text(label).show_ui(ui, |ui| {
-            ui.selectable_value(&mut settings.gpu, -1, tl!("Auto"));
-            if let Some(devices) = devices.as_array() {
-                for device in devices {
-                    if let (Some(id), Some(name)) =
-                        (device.get("id").and_then(|v| v.as_i64()).and_then(|v| i32::try_from(v).ok()), device.get("name").and_then(|v| v.as_str()))
-                    {
-                        ui.selectable_value(&mut settings.gpu, id, name);
-                    }
-                }
+        let mut entries = vec![Entry::new(-1, tl!("Auto"))];
+        for device in devices.as_array().into_iter().flatten() {
+            if let (Some(id), Some(name)) =
+                (device.get("id").and_then(|v| v.as_i64()).and_then(|v| i32::try_from(v).ok()), device.get("name").and_then(|v| v.as_str()))
+            {
+                entries.push(Entry::new(id, name.to_owned()));
             }
-        });
+        }
+        let fallback = format!("GPU {}", settings.gpu);
+        Select::new("GPU", Bind::bound(&mut settings.gpu), &entries).id_salt("upscale-gpu").placeholder(fallback).show(ui);
     });
     if model.restoration {
         ui.horizontal(|ui| {
             ui.label(tl!("Noise reduction"));
             let names = ["None", "Low", "Medium", "High", "Highest"];
-            let index = usize::try_from(settings.noise + 1).unwrap_or(0).min(4);
-            egui::ComboBox::from_id_salt("upscale-noise").selected_text(tl!(names.get(index).copied().unwrap_or("None"))).show_ui(ui, |ui| {
-                for (i, name) in names.iter().enumerate() {
-                    ui.selectable_value(&mut settings.noise, i as i32 - 1, tl!(name));
-                }
-            });
+            let entries: Vec<_> = names.iter().enumerate().map(|(i, name)| Entry::new(i as i32 - 1, tl!(name))).collect();
+            Select::new(tl!("Noise reduction"), Bind::bound(&mut settings.noise), &entries).id_salt("upscale-noise").placeholder(tl!("None")).show(ui);
         });
     } else {
         ui.checkbox(&mut settings.tiling, tl!("Tiling"));
@@ -739,15 +709,13 @@ fn upscale_settings_ui(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
         ui.horizontal(|ui| {
             ui.label(tl!("Tile size"));
             let sizes: &[u32] = if model.restoration { &[64, 256, 400, 640] } else { &[128, 256, 512] };
-            egui::ComboBox::from_id_salt("upscale-tile")
-                .selected_text(settings.tile.to_string())
-                .show_ui(ui, |ui| {
-                    for &size in sizes {
-                        ui.selectable_value(&mut settings.tile, size, size.to_string());
-                    }
-                })
-                .response
-                .on_hover_text(if model.restoration { "400 → 384" } else { "" });
+            let entries: Vec<_> = sizes.iter().map(|&size| Entry::new(size, size.to_string())).collect();
+            let fallback = settings.tile.to_string();
+            Select::new(tl!("Tile size"), Bind::bound(&mut settings.tile), &entries)
+                .id_salt("upscale-tile")
+                .placeholder(fallback)
+                .tooltip(if model.restoration { "400 → 384" } else { "" })
+                .show(ui);
         });
         if !model.restoration {
             ui.horizontal(|ui| {
@@ -759,19 +727,14 @@ fn upscale_settings_ui(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
     if model.restoration {
         ui.horizontal(|ui| {
             ui.label(tl!("Alpha channel"));
-            egui::ComboBox::from_id_salt("upscale-alpha").selected_text(if settings.alpha { tl!("Auto") } else { tl!("Disable") }).show_ui(ui, |ui| {
-                ui.selectable_value(&mut settings.alpha, true, tl!("Auto"));
-                ui.selectable_value(&mut settings.alpha, false, tl!("Disable"));
-            });
+            let entries = [Entry::new(true, tl!("Auto")), Entry::new(false, tl!("Disable"))];
+            Select::new(tl!("Alpha channel"), Bind::bound(&mut settings.alpha), &entries).id_salt("upscale-alpha").show(ui);
         });
         ui.checkbox(&mut settings.tta, "TTA");
         ui.horizontal(|ui| {
             ui.label(tl!("Batch size"));
-            egui::ComboBox::from_id_salt("upscale-batch").selected_text(settings.batch.to_string()).show_ui(ui, |ui| {
-                for n in [1, 4, 8, 16, 32] {
-                    ui.selectable_value(&mut settings.batch, n, n.to_string());
-                }
-            });
+            let entries = [1, 4, 8, 16, 32].map(|n| Entry::new(n, n.to_string()));
+            Select::new(tl!("Batch size"), Bind::bound(&mut settings.batch), &entries).id_salt("upscale-batch").show(ui);
         });
     }
     ui.collapsing(tl!("Advanced"), |ui| {
@@ -821,39 +784,32 @@ fn model_selector(app: &mut PhotocraftApp, ui: &mut egui::Ui, document: u64) {
         return;
     }
     let selected_model = app.session.prefs().integrations.comfyui_model;
-    let mut selected =
+    let selected =
         if selected_model == ComfyUiModel::Custom { app.session.prefs().integrations.comfyui_custom_model.clone() } else { selected_model.name().to_owned() };
-    let old = selected.clone();
-    egui::ComboBox::from_id_salt(("ai-model", document))
-        .selected_text(if selected_model == ComfyUiModel::Custom { selected.trim_end_matches(".safetensors") } else { selected_model.label() })
-        .width(135.0)
-        .truncate()
-        .show_ui(ui, |ui| {
-            let models = if app.ui.ai.catalog.models.is_empty() {
-                app.ui.ai.available_models.clone()
-            } else {
-                ComfyUiModel::ALL.into_iter().filter(|model| app.ui.ai.catalog.models.contains(&model.filename().to_owned())).collect()
-            };
-            for model in models.into_iter().filter(|model| *model != ComfyUiModel::Custom) {
-                ui.add_enabled_ui(model_ready(app, model), |ui| {
-                    ui.selectable_value(&mut selected, model.name().to_owned(), model.label());
-                });
-            }
-            let custom: Vec<_> = if app.ui.ai.catalog.models.is_empty() {
-                app.ui.ai.custom_models.clone()
-            } else {
-                app.ui.ai.catalog.models.iter().filter(|name| ai_models::builtin(name).is_none()).cloned().collect()
-            };
-            for name in &custom {
-                ui.selectable_value(&mut selected, name.clone(), name.trim_end_matches(".safetensors"));
-            }
-        })
-        .response
-        .on_hover_text(if selected_model == ComfyUiModel::Custom { old.clone() } else { selected_model.filename().to_owned() });
-    if selected != old {
-        let result = match ComfyUiModel::parse(&selected) {
+    let models = if app.ui.ai.catalog.models.is_empty() {
+        app.ui.ai.available_models.clone()
+    } else {
+        ComfyUiModel::ALL.into_iter().filter(|model| app.ui.ai.catalog.models.contains(&model.filename().to_owned())).collect()
+    };
+    let mut entries: Vec<_> = models
+        .into_iter()
+        .filter(|model| *model != ComfyUiModel::Custom)
+        .map(|m| Entry::new(m.name().to_owned(), m.label()).enabled(model_ready(app, m)))
+        .collect();
+    let custom: Vec<_> = if app.ui.ai.catalog.models.is_empty() {
+        app.ui.ai.custom_models.clone()
+    } else {
+        app.ui.ai.catalog.models.iter().filter(|name| ai_models::builtin(name).is_none()).cloned().collect()
+    };
+    entries.extend(custom.iter().map(|name| Entry::new(name.clone(), name.trim_end_matches(".safetensors").to_owned())));
+    let fallback = if selected_model == ComfyUiModel::Custom { selected.trim_end_matches(".safetensors") } else { selected_model.label() }.to_owned();
+    let hint = if selected_model == ComfyUiModel::Custom { selected.clone() } else { selected_model.filename().to_owned() };
+    let response =
+        Select::new(tl!("Model"), Bind::given(selected.clone()), &entries).id_salt(("ai-model", document)).placeholder(fallback).tooltip(hint).show(ui);
+    if let Some(selected) = response.events.committed().filter(|&m| m != &selected) {
+        let result = match ComfyUiModel::parse(selected) {
             Some(model) => select_model(app, model),
-            None => select_custom_model(app, &selected),
+            None => select_custom_model(app, selected),
         };
         match result {
             Ok(()) => app.ui.ai.focus = app.ui.ai.open,

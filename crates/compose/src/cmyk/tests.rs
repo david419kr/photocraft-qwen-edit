@@ -386,7 +386,7 @@ fn opaque_clipped_type_stays_exact_white_before_vivid_light() {
     inner.blend = BlendMode::Normal;
     let mut outer = Layer::group("outer", vec![inner]);
     outer.blend = BlendMode::Normal;
-    d.layers = vec![outer];
+    d.layers = vec![outer].into();
     // Opaque white type completely replaces the fill; Vivid Light at white yields white.
     assert_eq!(render_cmyk(&d, d.bounds()).unwrap().px[0], [0.0, 0.0, 0.0, 0.0, 1.0]);
     assert_eq!(ref_stack(&d.layers, 0, 0, [0.0; 5]), [0.0, 0.0, 0.0, 0.0, 1.0]);
@@ -1276,7 +1276,7 @@ fn adjustment_fill_linear_dodge_uses_fill_inside_the_blend() {
             inner.blend = BlendMode::Normal;
             let mut outer = Layer::group("outer", vec![inner]);
             outer.blend = BlendMode::Normal;
-            d.layers = vec![outer];
+            d.layers = vec![outer].into();
             let via = split_render(&d);
             let exact = render_cmyk(&d, via.rect).unwrap();
             let at = (0 - via.rect.y0) as usize * via.rect.width() as usize + (0 - via.rect.x0) as usize;
@@ -1314,7 +1314,7 @@ fn adjustment_fill_modes_preserve_mask_opacity_and_coverage() {
                         adj.opacity = opacity;
                         adj.mask = Some(mask(&[], mask_value, 1.0, true));
                         adj.clipped = clipped;
-                        d.layers = vec![base, adj];
+                        d.layers = vec![base, adj].into();
                         let via = split_render(&d);
                         let exact = render_cmyk(&d, via.rect).unwrap();
                         for (i, (a, b)) in exact.px.iter().zip(&via.px).enumerate() {

@@ -37,6 +37,23 @@ pub fn tool_icon(t: Tool) -> IconId {
     icons.get(command_of(t).id()).map_or_else(|| IconId::new("more"), |name| IconId::from(name.clone()))
 }
 
+/// A labeled toolbar action used by the fork's AI controls.
+pub(crate) fn button(ui: &mut egui::Ui, name: &'static str, side: f32, selected: bool, label: &str) -> egui::Response {
+    use craft::ui::buttons::IconButton;
+    use craft::ui::contract::{Props as _, Show as _};
+    ui.allocate_ui(egui::vec2(side, side), |ui| {
+        IconButton::new(IconId::new(name)).selected(selected).label(label.to_owned()).tooltip(label.to_owned()).show(ui).response
+    })
+    .inner
+}
+
+pub(crate) fn lock(ui: &mut egui::Ui) {
+    use craft::ui::contract::Show as _;
+    use craft::ui::display::Icon;
+    use craft::ui::primitives::IconSpec;
+    Icon::new(IconSpec::svg(IconId::new("lock"))).show(ui);
+}
+
 #[cfg(test)]
 mod tests {
     use craft::ui::primitives::has_icon;
@@ -111,21 +128,4 @@ mod tests {
         assert!(seen > 20, "the scan found {seen} icon ids: its pattern no longer matches the sources");
         assert!(unknown.is_empty(), "icon ids that are not in the catalog:\n{}", unknown.join("\n"));
     }
-}
-
-/// A labeled toolbar action used by the fork's AI controls.
-pub(crate) fn button(ui: &mut egui::Ui, name: &'static str, side: f32, selected: bool, label: &str) -> egui::Response {
-    use craft::ui::buttons::IconButton;
-    use craft::ui::contract::{Props as _, Show as _};
-    ui.allocate_ui(egui::vec2(side, side), |ui| {
-        IconButton::new(IconId::new(name)).selected(selected).label(label.to_owned()).tooltip(label.to_owned()).show(ui).response
-    })
-    .inner
-}
-
-pub(crate) fn lock(ui: &mut egui::Ui) {
-    use craft::ui::contract::Show as _;
-    use craft::ui::display::Icon;
-    use craft::ui::primitives::IconSpec;
-    Icon::new(IconSpec::svg(IconId::new("lock"))).show(ui);
 }

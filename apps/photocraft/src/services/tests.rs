@@ -90,7 +90,8 @@ fn busy_native_clipboard_preserves_copied_shape() {
 
 #[test]
 fn native_services_provide_update_transport() {
-    let services = native(None);
+    let settings = craft::settings::SettingsStore::open_with(photocraft_engine::prefs::store_options(None));
+    let services = native(None, craft::host::Wake::none(), settings);
     assert!(services.check_updates.is_some());
 }
 
@@ -174,7 +175,6 @@ fn block_on_waits_for_a_wake_from_another_thread() {
 
 #[test]
 fn avif_is_available_for_open_and_save() {
-    assert!(OPEN_EXTS.contains(&"avif"));
     assert!(photocraft_codecs::caps(photocraft_codecs::Format::Avif).write);
     assert!(photocraft_codecs::caps(photocraft_codecs::Format::Avif).read);
 }

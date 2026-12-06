@@ -1645,6 +1645,7 @@ fn a_picked_path_that_is_not_valid_unicode_is_an_error() {
 #[test]
 fn every_open_format_has_its_own_filter() {
     let types = open_filters(PickRequest::open("document"), &[]).filters;
+    assert!(types[0].extensions.iter().any(|ext| ext == "avif"), "the desktop open picker accepts AVIF");
     assert_eq!(types[0], FileFilter::new("All Formats", filters::OPEN_EXTS), "All Formats comes first");
     let mut named: Vec<&str> = filters::OPEN_FILTERS.iter().flat_map(|(_, exts)| exts.iter().copied()).collect();
     let total = named.len();

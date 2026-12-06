@@ -1142,28 +1142,36 @@ fn metadata_modes_control_flat_exports() {
         assert!(none.meta.exif.is_none(), "{ext}: None removes EXIF");
         assert_scrubbed_image(ext, &default, &decoded(&converted_files[3]));
     }
+    assert_layered_metadata_modes(&d, &a, ancestors);
+    assert!(ancestors(&a) && note(&a), "export must not strip the source file");
+    assert_eq!(decoded(&a).icc.as_deref(), Some(&p3[..]), "the source ICC is unchanged");
+    assert_invalid_metadata_modes(&d, &input, &a, invert);
+}
+
+fn assert_layered_metadata_modes(d: &Path, a: &Path, ancestors: impl Fn(&Path) -> bool) {
     // Layered saves honor explicit None too; All still preserves the packet on reopening.
     for ext in ["psd", "pcraft"] {
         for flag in ["all", "none"] {
             let out = d.join(format!("layered-{flag}.{ext}"));
-            ok(bin().arg("convert").arg(&a).arg(&out).args(["--metadata", flag]));
+            ok(bin().arg("convert").arg(a).arg(&out).args(["--metadata", flag]));
             let back = d.join(format!("layered-{ext}-{flag}.png"));
             ok(bin().arg("convert").arg(&out).arg(&back));
             assert_eq!(ancestors(&back), flag == "all", "{ext}: {flag} metadata selection");
         }
         let scrubbed = d.join(format!("scrubbed.{ext}"));
-        let o = bin().arg("convert").arg(&a).arg(&scrubbed).args(["--metadata", "scrub"]).output().unwrap();
+        let o = bin().arg("convert").arg(a).arg(&scrubbed).args(["--metadata", "scrub"]).output().unwrap();
         assert!(!o.status.success(), "{ext}: scrub went through");
         assert!(String::from_utf8_lossy(&o.stderr).contains("EXIF removal requires a flat raster output format"));
         assert!(!scrubbed.exists(), "{ext}: scrub unexpectedly wrote a file");
     }
-    assert!(ancestors(&a) && note(&a), "export must not strip the source file");
-    assert_eq!(decoded(&a).icc.as_deref(), Some(&p3[..]), "the source ICC is unchanged");
+}
+
+fn assert_invalid_metadata_modes(d: &Path, input: &Path, a: &Path, invert: &str) {
     for bad in ["None", "exif", "0", ""] {
         let out = d.join("bad.png");
         let (mut convert, mut run) = (bin(), bin());
-        convert.arg("convert").arg(&a).arg(&out).args(["--metadata", bad]);
-        run.arg("run").arg(&a).arg("--out").arg(&out).args(["--metadata", bad]);
+        convert.arg("convert").arg(a).arg(&out).args(["--metadata", bad]);
+        run.arg("run").arg(a).arg("--out").arg(&out).args(["--metadata", bad]);
         for cmd in [&mut convert, &mut run] {
             let o = cmd.output().unwrap();
             let err = String::from_utf8_lossy(&o.stderr);
@@ -1171,7 +1179,7 @@ fn metadata_modes_control_flat_exports() {
             assert!(err.contains("--metadata") && err.contains("expected all, none or scrub"), "--metadata {bad}: {err}");
             assert!(!out.exists(), "--metadata {bad} wrote a file");
         }
-        let o = batch_with(&d, &input, "bad-batch", invert, &["--metadata", bad]);
+        let o = batch_with(d, input, "bad-batch", invert, &["--metadata", bad]);
         assert_eq!(o.status.code(), Some(2), "batch --metadata {bad}");
         assert!(!d.join("bad-batch").exists(), "batch --metadata {bad} wrote a folder");
     }
