@@ -4,7 +4,6 @@
 //! context/source key. Completeness, malformed-input and round-trip tests remain gates.
 //! Command ids, control responses and stored history labels remain English.
 
-mod casing;
 mod catalog;
 use catalog::Catalog;
 mod system;

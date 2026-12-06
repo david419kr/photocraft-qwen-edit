@@ -77,9 +77,16 @@ pub fn credits() -> Credits {
     Credits::new(people, models, TOTAL_COMMITS)
 }
 
+const PORTABLE_UPDATE_SETTINGS: &str = "photocraft:portable-update-settings";
+
 /// The About tab's contents: name, blurb, version, the community button and the project links.
 pub fn about_info(_app: &PhotocraftApp) -> AboutInfo {
-    about_info_for(crate::os_window::identity(), photocraft_engine::build_info::long_version(), photocraft_engine::build_info::git_sha())
+    use photocraft_engine::build_info;
+    let mut info = about_info_for(crate::os_window::identity(), build_info::long_version(), build_info::git_sha());
+    info.blurb = format!("{}\nPhotoCraft Local Qwen AI · {}\nUpstream PhotoCraft {}", tl!("PhotoCraft — an open-source, native image editor written in Rust."), build_info::fork_version(), build_info::VERSION).into();
+    info.links.push(AboutLink::new(build_info::FORK_REPOSITORY, "https://github.com/david419kr/photocraft-qwen-edit"));
+    info.links.push(AboutLink::new(tl!("PhotoCraft Updates"), PORTABLE_UPDATE_SETTINGS));
+    info
 }
 
 fn about_info_for(identity: crate::os_window::LaunchIdentity, version: String, commit: Option<&str>) -> AboutInfo {
@@ -121,7 +128,11 @@ pub fn open_system_info(app: &mut PhotocraftApp) -> DialogId {
 /// what the dialogs filed since the last call.
 pub(crate) fn take(app: &mut PhotocraftApp, ctx: &egui::Context) {
     if let Some(url) = app.framework.dialogs.get_mut::<HostedAbout>().and_then(HostedAbout::take_link) {
-        crate::links::open(app, ctx, &url);
+        if url == PORTABLE_UPDATE_SETTINGS {
+            app.ui.updates_open = true;
+        } else {
+            crate::links::open(app, ctx, &url);
+        }
     }
     // Issue reports take the English lines whatever the interface language, as the Copy button always has.
     if app.framework.dialogs.get_mut::<HostedReport>().and_then(HostedReport::take_copied).is_some() {

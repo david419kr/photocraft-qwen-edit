@@ -1860,7 +1860,7 @@ fn selected_tool_explicit_eraser_survives_exit_during_pen_override() {
     crate::tool_memory::select(&mut app, Tool::Eraser);
     assert_eq!(app.stylus.tool_before_eraser, None);
     crate::tool_memory::save_on_exit(&mut app).unwrap();
-    let (restored, _) = app_with_saved(store.lock().unwrap().clone());
+    let restored = app_on(&store);
     assert_eq!(restored.ui.tool, Tool::Eraser);
 }
 
@@ -1879,7 +1879,7 @@ fn selected_tool_excludes_spring_and_explicit_choice_clears_overrides() {
             assert!(app.stylus.tool_before_eraser.is_none());
         }
         crate::tool_memory::save_on_exit(&mut app).unwrap();
-        let (restored, _) = app_with_saved(store.lock().unwrap().clone());
+        let restored = app_on(&store);
         assert_eq!(restored.ui.tool, if explicit { Tool::Eraser } else { Tool::Brush });
     }
 }

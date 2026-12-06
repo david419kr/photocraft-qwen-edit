@@ -14,7 +14,7 @@ fn new_app() -> Box<PhotocraftApp> {
     PhotocraftApp::new(photocraft_engine::Session::new(), crate::Services::default())
 }
 
-fn fields_of(app: &PhotocraftApp, id: DialogId) -> DialogFields {
+pub(super) fn fields_of(app: &PhotocraftApp, id: DialogId) -> DialogFields {
     app.framework.dialogs.get_by_id::<HostedParamDialog>(id).expect("open dialog").fields().clone()
 }
 
@@ -23,7 +23,7 @@ fn params_json(fields: &DialogFields) -> Value {
     serde_json::to_value(fields).expect("fields serialize")
 }
 
-fn field_json(app: &PhotocraftApp, id: DialogId, key: &str) -> Value {
+pub(super) fn field_json(app: &PhotocraftApp, id: DialogId, key: &str) -> Value {
     params_json(&fields_of(app, id)).get(key).cloned().unwrap_or(Value::Null)
 }
 
@@ -32,7 +32,7 @@ fn try_set(app: &mut PhotocraftApp, id: DialogId, key: &str, value: Value) -> Re
     app.framework.dialogs.set_json_field(&ctx, id, key, value)
 }
 
-fn set(app: &mut PhotocraftApp, id: DialogId, key: &str, value: Value) {
+pub(super) fn set(app: &mut PhotocraftApp, id: DialogId, key: &str, value: Value) {
     try_set(app, id, key, value).unwrap_or_else(|e| panic!("{key}: {e}"));
 }
 
@@ -48,7 +48,7 @@ fn is_open(app: &PhotocraftApp, id: DialogId) -> bool {
 }
 
 /// OK, then the passes in which the family runs (or refuses, for a held OK). True when the dialog closed.
-fn ok(app: &mut PhotocraftApp, id: DialogId) -> bool {
+pub(super) fn ok(app: &mut PhotocraftApp, id: DialogId) -> bool {
     let ctx = app.ctx().clone();
     // A refusal comes back as the Err; the dialog staying open is what the callers read.
     let _ = crate::dialogs::confirm(app, &ctx, id);
@@ -56,7 +56,7 @@ fn ok(app: &mut PhotocraftApp, id: DialogId) -> bool {
     !is_open(app, id)
 }
 
-fn cancel(app: &mut PhotocraftApp, id: DialogId) {
+pub(super) fn cancel(app: &mut PhotocraftApp, id: DialogId) {
     let ctx = app.ctx().clone();
     app.framework.dialogs.cancel_by_id(&ctx, id);
     passes(app, 2);

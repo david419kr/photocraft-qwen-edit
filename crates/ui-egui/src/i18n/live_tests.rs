@@ -141,13 +141,17 @@ fn ukrainian_native_app_menu_keeps_product_and_language_names() {
         return;
     }
     with_language(Lang::EN, || {
-        let h = harness();
-        let layout = crate::native_menu::photocraft_layout(&crate::menus::menu_items(h.state()), lang("uk"), "uk");
-        for (id, label) in [("help.about", "Про PhotoCraft"), (crate::native_menu::HIDE, "Приховати PhotoCraft"), ("file.exit", "Вийти з PhotoCraft")]
-        {
-            assert_eq!(layout.bar.find(id).map(|item| item.label.as_str()), Some(label), "{id}");
+        use craft::menu::CommandRef;
+        let mut h = harness();
+        let ctx = h.ctx.clone();
+        h.state_mut().run("prefs.set", json!({"path":"interface.language","value":"uk"})).unwrap();
+        h.run_steps(3);
+        let layout = crate::native_menu::laid_out(h.state_mut(), &ctx);
+        for (id, label) in [("help.about", "Про PhotoCraft"), (craft::menu::Builtin::Hide.id(), "Приховати PhotoCraft"), ("file.exit", "Вийти з PhotoCraft")] {
+            assert_eq!(layout.bar.find(&CommandRef::new(id)).map(|item| item.label.as_str()), Some(label), "{id}");
         }
-        assert_eq!(layout.bar.find("app.language.uk").map(|item| (item.label.as_str(), item.checked)), Some(("Українська", Some(true))));
+        let ukrainian = CommandRef::with_params("app.language", json!({"lang":"uk"}));
+        assert_eq!(layout.bar.find(&ukrainian).map(|item| (item.label.as_str(), item.kind.checked())), Some(("Українська", Some(true))));
     });
 }
 
@@ -306,15 +310,18 @@ fn file_info_camera_data_has_translations_and_draws_read_only() {
             .expect("exif");
         h.state_mut().run("prefs.set", json!({"path": "interface.language", "value": "de"})).expect("language");
         let ctx = h.ctx.clone();
-        let dialog = crate::menus::invoke(h.state_mut(), &ctx, "file.fileInfo", json!({})).expect("file info")["dialog"].as_u64().expect("dialog id");
-        assert_eq!(h.state_mut().ui.dialog_mut(dialog).expect("open").fields["__camera"]["exposure"], "1/250 s");
+        let dialog = crate::file_info_ui::open(h.state_mut()).unwrap();
+        let opened = h.state().framework.dialogs.open_dialogs().into_iter().find(|d| d.id == dialog).unwrap();
+        assert_eq!(opened.fields.unwrap()["camera"]["exposure"], "1/250 s");
+        h.state_mut().framework.dialogs.set_json_field(&ctx, dialog, "category", json!("cameraData")).unwrap();
         h.run_steps(4);
         let text = drawn_text(&h);
         for want in ["Kameradaten", "Hersteller", "SONY", "Belichtungszeit", "1/250 s", "Blende", "f/8"] {
             assert!(text.iter().any(|text| text == want), "missing {want}: {text:?}");
         }
         // Read-only: confirming submits only the editable fields.
-        crate::dialogs::confirm(h.state_mut(), dialog).expect("confirm");
+        crate::dialogs::confirm(h.state_mut(), &ctx, dialog).expect("confirm");
+        h.run_steps(3);
         assert_eq!(h.state_mut().run("file.fileInfo", json!({})).expect("info")["camera"]["make"], "SONY");
     });
 }
@@ -526,10 +533,14 @@ fn keyboard_shortcuts_list_commands_in_the_selected_language() {
         h.state_mut().run("prefs.set", json!({"path": "interface.language", "value": "pt-br"})).expect("language");
         h.step();
         let ctx = h.ctx.clone();
-        let id = crate::menus::invoke(h.state_mut(), &ctx, "edit.keyboardShortcuts", json!({})).expect("dialog")["dialog"].as_u64().expect("id");
+        crate::menus::invoke(h.state_mut(), &ctx, "edit.keyboardShortcuts", json!({})).expect("dialog");
+        h.run_steps(3);
         // Search matches the translated label and the English one.
         for filter in ["salvar como", "save as"] {
-            h.state_mut().ui.dialog_mut(id).expect("shortcuts").fields.insert("filter".into(), json!(filter));
+            use egui_kittest::kittest::Queryable;
+            h.query_all_by_role(egui::accesskit::Role::TextInput).next().expect("shortcut search").click();
+            h.key_press_modifiers(egui::Modifiers::COMMAND, egui::Key::A);
+            h.event(egui::Event::Text(filter.to_owned()));
             h.run_steps(3);
             let text = drawn_text(&h);
             assert!(text.iter().any(|text| text == "Arquivo"), "{filter}: the menu heading must be translated");
@@ -641,8 +652,7 @@ fn arabic_names_are_laid_out_right_to_left() {
         let galley = h.ctx.fonts_mut(|f| f.layout_no_wrap(name.to_string(), font.clone(), egui::Color32::WHITE));
         assert!(x_in(&galley, 'ل') > x_in(&galley, 'ه'), "{name}: first word at the right");
         let title = "لاشي مكتوب.png — PhotoCraft";
-        let job = crate::panels::title_bar::title_job(title, font, egui::Color32::WHITE);
-        let galley = h.ctx.fonts_mut(|f| f.layout_job(job));
+        let galley = h.ctx.fonts_mut(|f| f.layout_no_wrap(title.to_owned(), font, egui::Color32::WHITE));
         assert!(x_in(&galley, 'ل') > x_in(&galley, 'م'), "{title}: the name's first word right of its second");
         assert!(x_in(&galley, 'P') > x_in(&galley, 'ل'), "{title}: PhotoCraft stays at the right");
     });

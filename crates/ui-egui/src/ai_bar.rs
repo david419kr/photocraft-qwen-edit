@@ -386,7 +386,7 @@ fn translation_controls(app: &mut PhotocraftApp, ui: &mut egui::Ui, document: u6
     if app.ui.ai.translation_models.len() > 1 {
         let mut selected = app.session.prefs().integrations.comfyui_translation_model;
         let old = selected;
-        craft_ui::ComboBox::from_id_salt(("ai-translation-model", document))
+        egui::ComboBox::from_id_salt(("ai-translation-model", document))
             .selected_text(selected.label().trim_start_matches("Hy-MT2 "))
             .width(58.0)
             .show_ui(ui, |ui| {
@@ -572,7 +572,7 @@ fn model_settings_window(app: &mut PhotocraftApp, ctx: &egui::Context) {
                             }
                             ui.add_sized(vec2(175.0, 24.0), egui::Label::new(&name).truncate()).on_hover_text(&name);
                         });
-                        craft_ui::ComboBox::from_id_salt(("model-te", &name))
+                        egui::ComboBox::from_id_salt(("model-te", &name))
                             .selected_text(config.text_encoder.as_deref().unwrap_or("Default"))
                             .width(150.0)
                             .truncate()
@@ -678,7 +678,7 @@ fn upscale_settings_ui(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
     let mut selected = upscale::selected(prefs, &models).unwrap_or(first).id.clone();
     ui.horizontal(|ui| {
         ui.label(tl!("Model"));
-        craft_ui::ComboBox::from_id_salt("upscale-model").selected_text(models.iter().find(|m| m.id == selected).map_or("", |m| m.name.as_str())).show_ui(
+        egui::ComboBox::from_id_salt("upscale-model").selected_text(models.iter().find(|m| m.id == selected).map_or("", |m| m.name.as_str())).show_ui(
             ui,
             |ui| {
                 for model in &models {
@@ -708,7 +708,7 @@ fn upscale_settings_ui(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
             .and_then(|v| v.as_str())
             .map(str::to_owned)
             .unwrap_or_else(|| if settings.gpu == -1 { tl!("Auto").to_owned() } else { format!("GPU {}", settings.gpu) });
-        craft_ui::ComboBox::from_id_salt("upscale-gpu").selected_text(label).show_ui(ui, |ui| {
+        egui::ComboBox::from_id_salt("upscale-gpu").selected_text(label).show_ui(ui, |ui| {
             ui.selectable_value(&mut settings.gpu, -1, tl!("Auto"));
             if let Some(devices) = devices.as_array() {
                 for device in devices {
@@ -726,7 +726,7 @@ fn upscale_settings_ui(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
             ui.label(tl!("Noise reduction"));
             let names = ["None", "Low", "Medium", "High", "Highest"];
             let index = usize::try_from(settings.noise + 1).unwrap_or(0).min(4);
-            craft_ui::ComboBox::from_id_salt("upscale-noise").selected_text(tl!(names.get(index).copied().unwrap_or("None"))).show_ui(ui, |ui| {
+            egui::ComboBox::from_id_salt("upscale-noise").selected_text(tl!(names.get(index).copied().unwrap_or("None"))).show_ui(ui, |ui| {
                 for (i, name) in names.iter().enumerate() {
                     ui.selectable_value(&mut settings.noise, i as i32 - 1, tl!(name));
                 }
@@ -739,7 +739,7 @@ fn upscale_settings_ui(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
         ui.horizontal(|ui| {
             ui.label(tl!("Tile size"));
             let sizes: &[u32] = if model.restoration { &[64, 256, 400, 640] } else { &[128, 256, 512] };
-            craft_ui::ComboBox::from_id_salt("upscale-tile")
+            egui::ComboBox::from_id_salt("upscale-tile")
                 .selected_text(settings.tile.to_string())
                 .show_ui(ui, |ui| {
                     for &size in sizes {
@@ -759,7 +759,7 @@ fn upscale_settings_ui(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
     if model.restoration {
         ui.horizontal(|ui| {
             ui.label(tl!("Alpha channel"));
-            craft_ui::ComboBox::from_id_salt("upscale-alpha").selected_text(if settings.alpha { tl!("Auto") } else { tl!("Disable") }).show_ui(ui, |ui| {
+            egui::ComboBox::from_id_salt("upscale-alpha").selected_text(if settings.alpha { tl!("Auto") } else { tl!("Disable") }).show_ui(ui, |ui| {
                 ui.selectable_value(&mut settings.alpha, true, tl!("Auto"));
                 ui.selectable_value(&mut settings.alpha, false, tl!("Disable"));
             });
@@ -767,7 +767,7 @@ fn upscale_settings_ui(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
         ui.checkbox(&mut settings.tta, "TTA");
         ui.horizontal(|ui| {
             ui.label(tl!("Batch size"));
-            craft_ui::ComboBox::from_id_salt("upscale-batch").selected_text(settings.batch.to_string()).show_ui(ui, |ui| {
+            egui::ComboBox::from_id_salt("upscale-batch").selected_text(settings.batch.to_string()).show_ui(ui, |ui| {
                 for n in [1, 4, 8, 16, 32] {
                     ui.selectable_value(&mut settings.batch, n, n.to_string());
                 }
@@ -824,7 +824,7 @@ fn model_selector(app: &mut PhotocraftApp, ui: &mut egui::Ui, document: u64) {
     let mut selected =
         if selected_model == ComfyUiModel::Custom { app.session.prefs().integrations.comfyui_custom_model.clone() } else { selected_model.name().to_owned() };
     let old = selected.clone();
-    craft_ui::ComboBox::from_id_salt(("ai-model", document))
+    egui::ComboBox::from_id_salt(("ai-model", document))
         .selected_text(if selected_model == ComfyUiModel::Custom { selected.trim_end_matches(".safetensors") } else { selected_model.label() })
         .width(135.0)
         .truncate()
@@ -965,7 +965,7 @@ pub(crate) fn keys(app: &mut PhotocraftApp, ctx: &egui::Context) -> bool {
         || !app.ui.ai.available
         || app.ui.ai.model_settings_open
         || app.ui.ai.rect.is_none()
-        || !app.ui.dialogs.is_empty()
+        || !app.framework.dialogs.is_empty()
         || app.discard.is_some()
     {
         return false;
@@ -999,7 +999,7 @@ fn show_with_backends(app: &mut PhotocraftApp, ui: &egui::Ui, index: usize, canv
     let revision = st.revision;
     let offline_mode = (!app.ui.ai.available).then(|| contextual_mode(&app.session, st));
     let fresh_fill = photocraft_engine::ai_cmds::harmonize::immediate(&app.session);
-    if fresh_fill && !app.ui.dialogs.is_empty() {
+    if fresh_fill && !app.framework.dialogs.is_empty() {
         app.session.note_action();
     }
     let has_history = crate::ai_prompt_info::has_history(app, &doc, revision);
@@ -1010,7 +1010,7 @@ fn show_with_backends(app: &mut PhotocraftApp, ui: &egui::Ui, index: usize, canv
         && supported_document(&doc).is_ok()
         && external_label.is_some()
         && matches!(offline_mode, Some(EditMode::PromptEdit | EditMode::GenerativeFill))
-        && app.ui.dialogs.is_empty()
+        && app.framework.dialogs.is_empty()
     {
         let busy = app.session.job_on(doc.id).is_some();
         let mode = offline_mode.unwrap_or(EditMode::PromptEdit);
@@ -1060,7 +1060,7 @@ fn show_with_backends(app: &mut PhotocraftApp, ui: &egui::Ui, index: usize, canv
     }
     let Some(st) = app.session.documents().get(index) else { return };
     let classified = contextual_mode(&app.session, st);
-    if !app.ui.dialogs.is_empty() || supported_document(&doc).is_err() || canvas.width() < 180.0 || canvas.height() < 100.0 {
+    if !app.framework.dialogs.is_empty() || supported_document(&doc).is_err() || canvas.width() < 180.0 || canvas.height() < 100.0 {
         app.ui.ai.rect = None;
         return;
     }

@@ -71,6 +71,7 @@ pub(crate) fn show(app: &mut PhotocraftApp, ctx: &egui::Context) {
         .resizable(false)
         .default_width(380.0)
         .show(ctx, |ui| {
+            crate::updates::about(app, ui);
             let t = crate::theme::Tokens::get(ctx);
             ui.label(crate::i18n::fmt(crate::i18n::t("Installed version: {version}"), &[("version", photocraft_engine::build_info::release_tag())]));
             ui.add_space(8.0);
