@@ -1082,7 +1082,7 @@ fn show_with_backends(app: &mut PhotocraftApp, ui: &egui::Ui, index: usize, canv
             .fill(tokens.card)
             .stroke(Stroke::new(1.0, tokens.card_border))
             .corner_radius(tokens.radius_sm)
-            .inner_margin(egui::Margin::symmetric(8, if harmonize { 0 } else { 8 }))
+            .inner_margin(egui::Margin::symmetric(8, if app.ui.ai.open { 8 } else { 0 }))
             .show(ui, |ui| {
                 ui.set_width(width - 16.0);
                 if !app.ui.ai.open {
@@ -1452,8 +1452,8 @@ mod tests {
             let saved = Arc::new(SavedSettings::default());
             let mut session = Session::new();
             session.ai_backend = Some(backend.clone());
-            session.edit_prefs(|prefs| prefs.integrations.comfyui_model = other);
             let mut app = PhotocraftApp::new(session, saved.services());
+            app.session.edit_prefs(|prefs| prefs.integrations.comfyui_model = other);
             app.run("file.new", json!({"width":20,"height":20})).unwrap();
             let revision = app.session.active().unwrap().revision;
             let ctx = egui::Context::default();

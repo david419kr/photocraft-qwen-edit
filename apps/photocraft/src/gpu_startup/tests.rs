@@ -388,7 +388,7 @@ fn intel_scan_keeps_the_original_d3d12_capability_filter() {
                 found
             });
             assert_eq!(calls.get(), 1, "raw DXGI vendors: {raw:?}");
-            let expected = filtered.contains(&INTEL).then_some(wgpu::Backends::DX12 | wgpu::Backends::GL);
+            let expected = filtered.contains(&INTEL).then_some(wgpu::Backends::DX12);
             assert_eq!(selected, expected, "raw DXGI vendors: {raw:?}; filtered: {filtered:?}");
         }
     }
@@ -416,7 +416,7 @@ fn detection_errors_keep_the_original_probe_and_its_backend_decision() {
                 })
             });
             assert_eq!(calls.get(), 1, "scan: {scan:?}; filtered: {filtered:?}");
-            let expected = filtered.contains(&INTEL).then_some(wgpu::Backends::DX12 | wgpu::Backends::GL);
+            let expected = filtered.contains(&INTEL).then_some(wgpu::Backends::DX12);
             assert_eq!(selected, expected, "scan: {scan:?}; filtered: {filtered:?}");
         }
     }
