@@ -1037,6 +1037,10 @@ edit.aiRegenerate
 document.aiPrompts
 edit.aiRemoveBackground
 edit.aiRemoveSelection
+layer.aiMatchSurroundings
+edit.aiReference.set
+edit.aiReference.clear
+edit.aiReference.info
 edit.aiPreflight
 image.aiUpscale
 help.checkForUpdates
