@@ -220,7 +220,7 @@ pub fn canvas_view(
     let flip = app.ui.view.flip_horizontal;
     let pass = document_display::CanvasPass { ctx: &ctx, host, doc: &doc, output, rect, ppp, flip, aspect };
     let shown = document_display::show(app, ui, &mut view, &pass);
-    if active && !app.ui.view.hides_chrome() {
+    if active && !ui.is_sizing_pass() && !app.ui.view.hides_chrome() {
         let transform = view.canvas_view(rect, ppp, flip, aspect);
         let screen_bounds = |r: photocraft_geom::Rect| {
             let bounds = craft::behavior::kurbo::Rect::new(f64::from(r.x0), f64::from(r.y0), f64::from(r.x1), f64::from(r.y1));
