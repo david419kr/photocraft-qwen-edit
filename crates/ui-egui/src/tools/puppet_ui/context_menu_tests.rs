@@ -123,6 +123,8 @@ fn right_click_on_a_pin_selects_it_and_lists_the_pin_rows() {
 #[test]
 fn right_click_off_the_mesh_opens_no_pin_menu_and_escape_only_closes_the_menu() {
     let mut h = harness(puppet(&[[100.0, 100.0]]));
+    h.state_mut().ui.tool = crate::state::Tool::Move;
+    h.run_steps(2);
     right_click_doc(&mut h, [380.0, 20.0]);
     assert!(session(h.state()).menu.is_none(), "no pin menu off the mesh");
     assert!(h.state().ui.canvas_tool_menu.is_some(), "the Move tool's menu opens off the mesh, as it did");

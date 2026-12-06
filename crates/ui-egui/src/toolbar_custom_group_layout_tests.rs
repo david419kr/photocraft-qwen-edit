@@ -119,6 +119,7 @@ fn the_toolbar_draws_one_slot_per_toolbar_group() {
 #[test]
 fn an_empty_toolbar_list_leaves_no_tool_slots() {
     let mut app = app();
+    app.ui.tool = Tool::Move;
     let out = app.run("edit.toolbar", json!({"toolbar": []})).unwrap();
     assert!(names(&out["toolbar"]).is_empty());
     assert_eq!(names(&out["extras"]).len(), Tool::ALL.len());

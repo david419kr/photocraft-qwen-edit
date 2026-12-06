@@ -46,6 +46,8 @@ fn short_toolbar_harness() -> egui_kittest::Harness<'static, Box<PhotocraftApp>>
 #[test]
 fn tab_reveals_and_activates_the_last_tool() {
     let mut harness = short_toolbar_harness();
+    harness.state_mut().ui.tool = Tool::Move;
+    harness.run_steps(2);
     assert_eq!(harness.state().ui.tool, Tool::Move);
     let mut entered = false;
     for _ in 0..40 {
