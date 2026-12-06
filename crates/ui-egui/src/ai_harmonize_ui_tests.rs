@@ -102,6 +102,7 @@ fn bottom_bar_and_layer_menu_open_the_same_dialog_in_english_and_korean() {
         for menu in [false, true] {
             let mut h = Harness::builder().with_size(egui::vec2(1100.0, 720.0)).with_max_steps(64).build_eframe(|cc| {
                 PhotocraftApp::setup_context(&cc.egui_ctx, Default::default());
+                crate::test_fonts::korean(&cc.egui_ctx);
                 fixture_in(cc.egui_ctx.clone(), lang)
             });
             h.run_steps(6);
