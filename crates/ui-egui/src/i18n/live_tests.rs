@@ -1,14 +1,46 @@
 //! Behavioural checks for switching languages in a running shell.
 
 use super::*;
+use crate::paint_test_support::drawn_text;
+use crate::prefs_ui::{apply_window, open_preferences, set_draft, window_open};
 use crate::{PhotocraftApp, Services};
-use serde_json::json;
+use craft::settings::testing::MemoryFiles;
+use craft::settings::{Location, OpenOptions, SettingsStore};
+use craft::ui::patterns::preferences::PrefValue;
+use photocraft_engine::prefs::SavedPrefsExt;
+use serde_json::{Value, json};
+use std::sync::Arc;
+use std::time::Duration;
 
-/// The File menu's title as the menu bar draws it in `lang`: the translation, plus the English
-/// access key where it has no Latin letter of its own ("文件(F)", #5863).
+/// The folder of the scratch settings store; its file lives in memory.
+const DIR: &str = "/memory/photocraft";
+
+/// Services whose preferences store reads and writes `files`. A zero debounce makes the first frame after a
+/// change write it.
+fn services_on(files: &Arc<MemoryFiles>) -> Services {
+    let options = OpenOptions::new(Location::Dir(DIR.into())).debounce(Duration::ZERO).files(files.clone());
+    Services { settings: Some(SettingsStore::<photocraft_engine::prefs::SavedPrefs>::open_with(options)), ..Default::default() }
+}
+
+/// The saved `interface.language`.
+fn saved_language(files: &MemoryFiles) -> Value {
+    let text = files.text(&std::path::Path::new(DIR).join("config.toml")).expect("the shell saved preferences");
+    toml::from_str::<Value>(&text).expect("saved TOML")["interface"]["language"].clone()
+}
+
+/// The File menu's translated title in `lang`, as a bare menu bar draws it (its first text). The app's own bar may
+/// follow it with the English access key where the language shows one ("ファイル(F)", #5863), so the tests look for
+/// a drawn text that starts with it.
 fn file_title(lang: Lang) -> String {
-    let (shown, _) = crate::menu_keys::localized(&[tr(lang, "File").to_string()], &["File"], &[Some('F')]);
-    shown.into_iter().next().unwrap_or_default()
+    with_language(lang, || {
+        let app = PhotocraftApp::new(photocraft_engine::Session::new(), Services::default());
+        let mut h = egui_kittest::Harness::builder()
+            .with_size(egui::vec2(1200.0, 80.0))
+            .with_context(app.ctx().clone())
+            .build_ui_state(|ui, app: &mut Box<PhotocraftApp>| crate::menus::menu_bar(app, ui), app);
+        h.run_steps(2);
+        drawn_text(&h).into_iter().next().expect("the bar's first title")
+    })
 }
 
 fn lang(code: &str) -> Lang {
@@ -43,57 +75,37 @@ fn requested_languages_resolve_regional_preferences() {
     assert_eq!(lang_from_tag("ko"), Some(lang("ko")));
 }
 
-/// Switching redraws the menu and persists through the shell's save/load services on restart.
+/// Switching redraws the menu and persists through the settings store on restart.
 #[test]
 fn azerbaijani_draw_after_switching_and_restore_after_restart() {
     if !needs_catalogs() {
         return;
     }
-    use std::{cell::RefCell, rc::Rc};
-
     let code = "az";
     let file = "Fayl";
     with_language(Lang::EN, || {
-        let saved = Rc::new(RefCell::new(None::<String>));
-        let (load, store) = (saved.clone(), saved.clone());
-        let services = Services {
-            load_prefs: Some(Box::new(move || load.borrow().clone())),
-            save_prefs: Some(Box::new(move |text| {
-                *store.borrow_mut() = Some(text.to_owned());
-                Ok(())
-            })),
-            ..Default::default()
-        };
-        let mut h = harness_with_services(services);
+        let files = Arc::new(MemoryFiles::new());
+        let mut h = harness_with_services(services_on(&files));
         h.state_mut().run("prefs.set", json!({"path": "interface.language", "value": code})).expect("choose language");
         h.run_steps(4);
         assert_eq!(current(), lang(code));
         assert_eq!(tr(current(), "File"), file);
-        assert!(drawn_text(&h).iter().any(|text| *text == file_title(lang(code))));
-        let persisted = saved.borrow().clone().expect("shell saved preferences");
-        let value: serde_json::Value = serde_json::from_str(&persisted).expect("saved JSON");
-        assert_eq!(value["interface"]["language"], code);
+        assert!(drawn_text(&h).iter().any(|text| text.starts_with(&file_title(lang(code)))));
+        assert_eq!(saved_language(&files), code);
         h.state_mut().run("prefs.set", json!({"path": "interface.language", "value": "en"})).expect("switch back");
         h.run_steps(4);
         assert_eq!(current(), Lang::EN);
-        assert_eq!(
-            serde_json::from_str::<serde_json::Value>(&saved.borrow().clone().expect("saved English preferences")).expect("saved JSON")["interface"]["language"],
-            "en"
-        );
+        assert_eq!(saved_language(&files), "en");
         h.state_mut().run("prefs.set", json!({"path": "interface.language", "value": code})).expect("choose language again");
         h.run_steps(4);
-        assert_eq!(
-            serde_json::from_str::<serde_json::Value>(&saved.borrow().clone().expect("saved language preferences")).expect("saved JSON")["interface"]["language"],
-            code
-        );
+        assert_eq!(saved_language(&files), code);
         drop(h);
         // The restarted shell, not the old one's drawing language, must bring Azerbaijani back.
         set_current(Lang::EN);
-        let services = Services { load_prefs: Some(Box::new(move || saved.borrow().clone())), ..Default::default() };
-        let restarted = harness_with_services(services);
+        let restarted = harness_with_services(services_on(&files));
         assert_eq!(restarted.state().session.prefs().interface.language, code);
         assert_eq!(current(), lang(code));
-        assert!(drawn_text(&restarted).iter().any(|text| *text == file_title(lang(code))));
+        assert!(drawn_text(&restarted).iter().any(|text| text.starts_with(&file_title(lang(code)))));
     });
 }
 
@@ -312,11 +324,11 @@ fn cjk_font_order_follows_the_selected_language() {
     if !needs_catalogs() {
         return;
     }
-    use photocraft_text::cjk::CjkScript;
-    for (code, script) in [("zh-hans", CjkScript::SimplifiedChinese), ("ja", CjkScript::Japanese), ("ko", CjkScript::Korean)] {
+    for (code, han) in [("zh-hans", "Simplified"), ("ja", "Japanese"), ("ko", "Korean")] {
         with_language(lang(code), || {
-            let mut fallback = crate::cjk_fonts::CjkFallback::new(crate::cjk_fonts::Sources::system());
-            assert_eq!(fallback.order().first(), Some(&script), "{code}");
+            // The font stack takes the Han preference from the UI language, whatever the OS locale.
+            let preferred = craft::ui::fonts::han_for_locale(crate::i18n::current().code(), crate::cjk_fonts::os_locale());
+            assert_eq!(format!("{preferred:?}"), format!("Some({han})"), "{code}");
         });
     }
 }
@@ -355,14 +367,14 @@ fn korean_glyphs_remain_available_after_repeated_language_switches() {
     });
 }
 
-fn harness() -> egui_kittest::Harness<'static, PhotocraftApp> {
+fn harness() -> egui_kittest::Harness<'static, Box<PhotocraftApp>> {
     harness_with_services(Services::default())
 }
 
-fn harness_with_services(services: Services) -> egui_kittest::Harness<'static, PhotocraftApp> {
+fn harness_with_services(services: Services) -> egui_kittest::Harness<'static, Box<PhotocraftApp>> {
     let mut harness = egui_kittest::Harness::builder().with_size(egui::vec2(1200.0, 800.0)).with_max_steps(64).build_eframe(move |cc| {
         PhotocraftApp::setup_context(&cc.egui_ctx, Default::default());
-        let mut app = PhotocraftApp::new(photocraft_engine::Session::new(), services);
+        let mut app = PhotocraftApp::with_context(cc.egui_ctx.clone(), photocraft_engine::Session::new(), services);
         app.run("file.new", json!({"name": "User layer name", "width": 64, "height": 64})).expect("new document");
         app
     });
@@ -370,68 +382,44 @@ fn harness_with_services(services: Services) -> egui_kittest::Harness<'static, P
     harness
 }
 
-/// Auto draws the detected system language on first launch while keeping the Auto preference.
+/// Auto draws the detected system language on first launch while keeping the Auto preference; no or
+/// unsupported system languages draw English. Which language a tag picks is plain logic, checked for
+/// every case; drawing differs only by script, so one app each draws Latin, CJK and Cyrillic.
 #[test]
 fn first_launch_renders_the_system_language_without_overwriting_auto() {
     if !needs_catalogs() {
         return;
     }
-    for (tag, code) in [
-        ("en-US", "en"),
-        ("zh-CN", "zh-hans"),
-        ("ja-JP", "ja"),
-        ("ko-KR", "ko"),
-        ("ru-RU", "ru"),
-        ("uk-UA", "uk"),
-        ("fr-CA", "fr"),
-        ("sv-SE", "sv"),
-        ("fi-FI", "fi"),
-        ("da-DK", "da"),
-        ("nb-NO", "nb"),
-        ("az-AZ", "az"),
-    ] {
-        system::with_system_tags(&[tag], || {
+    let cases: [(&[&str], &str); 14] = [
+        (&["en-US"], "en"),
+        (&["zh-CN"], "zh-hans"),
+        (&["ja-JP"], "ja"),
+        (&["ko-KR"], "ko"),
+        (&["ru-RU"], "ru"),
+        (&["uk-UA"], "uk"),
+        (&["fr-CA"], "fr"),
+        (&["sv-SE"], "sv"),
+        (&["fi-FI"], "fi"),
+        (&["da-DK"], "da"),
+        (&["nb-NO"], "nb"),
+        (&["az-AZ"], "az"),
+        (&[], "en"),
+        (&["sw-KE", "is-IS"], "en"),
+    ];
+    for (tags, code) in cases {
+        assert_eq!(system::with_system_tags(tags, || Lang::from_pref("auto")), lang(code), "{tags:?}");
+    }
+    let drawn: [(&[&str], &str); 3] = [(&["fr-CA"], "fr"), (&["ja-JP"], "ja"), (&["ru-RU"], "ru")];
+    for (tags, code) in drawn {
+        system::with_system_tags(tags, || {
             with_language(Lang::EN, || {
                 let h = harness();
                 assert_eq!(h.state().session.prefs().interface.language, "auto");
-                assert_eq!(current(), lang(code), "{tag}");
-                assert!(drawn_text(&h).iter().any(|text| *text == file_title(lang(code))), "first-launch menu: {tag}");
+                assert_eq!(current(), lang(code), "{tags:?}");
+                assert!(drawn_text(&h).iter().any(|text| text.starts_with(&file_title(lang(code)))), "first-launch menu: {tags:?}");
             });
         });
     }
-}
-
-#[test]
-fn missing_or_unsupported_system_languages_render_english() {
-    if !needs_catalogs() {
-        return;
-    }
-    for tags in [vec![], vec!["sw-KE", "is-IS"]] {
-        system::with_system_tags(&tags, || {
-            with_language(Lang::EN, || {
-                let h = harness();
-                assert_eq!(h.state().session.prefs().interface.language, "auto");
-                assert_eq!(current(), Lang::EN);
-                assert!(drawn_text(&h).iter().any(|text| text == "File"));
-            });
-        });
-    }
-}
-
-#[test]
-fn older_preferences_without_a_language_follow_the_system() {
-    if !needs_catalogs() {
-        return;
-    }
-    system::with_system_tags(&["fr-CA"], || {
-        with_language(Lang::EN, || {
-            let services = Services { load_prefs: Some(Box::new(|| Some(r#"{"interface":{"uiScale":"125"}}"#.into()))), ..Default::default() };
-            let h = harness_with_services(services);
-            assert_eq!(h.state().session.prefs().interface.language, "auto");
-            assert_eq!(h.state().session.prefs().interface.ui_scale, photocraft_engine::prefs::UiScale::P125);
-            assert_eq!(current(), lang("fr"));
-        });
-    });
 }
 
 #[test]
@@ -439,23 +427,24 @@ fn an_explicit_language_survives_restart_on_a_different_system_language() {
     if !needs_catalogs() {
         return;
     }
-    let saved = system::with_system_tags(&["ja-JP"], || {
+    let files = Arc::new(MemoryFiles::new());
+    system::with_system_tags(&["ja-JP"], || {
         with_language(Lang::EN, || {
-            let mut h = harness();
+            let mut h = harness_with_services(services_on(&files));
             assert_eq!(current(), lang("ja"));
             h.state_mut().run("prefs.set", json!({"path":"interface.language","value":"ko"})).expect("choose language");
             h.step();
             assert_eq!(current(), lang("ko"));
-            h.state().session.prefs_to_json()
+            h.step();
+            assert_eq!(saved_language(&files), "ko");
         })
     });
     system::with_system_tags(&["fr-FR"], || {
         with_language(Lang::EN, || {
-            let services = Services { load_prefs: Some(Box::new(move || Some(saved.clone()))), ..Default::default() };
-            let h = harness_with_services(services);
+            let h = harness_with_services(services_on(&files));
             assert_eq!(h.state().session.prefs().interface.language, "ko");
             assert_eq!(current(), lang("ko"));
-            assert!(drawn_text(&h).iter().any(|text| *text == file_title(lang("ko"))));
+            assert!(drawn_text(&h).iter().any(|text| text.starts_with(&file_title(lang("ko")))));
         });
     });
 }
@@ -470,14 +459,14 @@ fn a_control_request_changes_the_drawing_language_in_the_same_frame() {
         let document = h.state().session.active().expect("document").doc.clone();
         for code in ["zh-hans", "ja", "ko", "ru", "uk", "fr", "id", "en"] {
             let (tx, rx) = std::sync::mpsc::channel();
-            h.state_mut().control_rx = Some(rx);
+            h.state_mut().control = Some(craft::automation::ControlChannel::new(rx));
             let (request, reply) =
                 crate::control::ControlRequest::new("engine.execute", json!({"command": "prefs.set", "params": {"path": "interface.language", "value": code}}));
             tx.send(request).expect("request");
             h.step();
             assert_eq!(reply.try_recv().expect("response")["ok"], true);
             assert_eq!(current(), lang(code));
-            assert!(drawn_text(&h).iter().any(|text| *text == file_title(lang(code))), "the menu must change in this frame: {code}");
+            assert!(drawn_text(&h).iter().any(|text| text.starts_with(&file_title(lang(code)))), "the menu must change in this frame: {code}");
             assert!(std::sync::Arc::ptr_eq(&document, &h.state().session.active().expect("document").doc), "switching language must preserve the document");
         }
         assert!(h.state_mut().run("prefs.set", json!({"path": "interface.language", "value": []})).is_err());
@@ -486,29 +475,38 @@ fn a_control_request_changes_the_drawing_language_in_the_same_frame() {
     });
 }
 
+/// The draft language previews inside the Preferences window only; OK commits it.
 #[test]
 fn preferences_preview_does_not_commit_until_applied_and_survives_reload() {
     if !needs_catalogs() {
         return;
     }
+    use egui_kittest::kittest::Queryable;
     with_language(Lang::EN, || {
         let mut h = harness();
-        let id = crate::prefs_ui::open_preferences(h.state_mut(), "interface");
-        let dialog = h.state_mut().ui.dialog_mut(id).expect("preferences");
-        dialog.fields.get_mut("values").expect("values")["interface"]["language"] = json!("fr");
+        open_preferences(h.state_mut(), "interface");
+        assert!(set_draft(h.state_mut(), "interface.language", PrefValue::Choice("fr".into())), "the window took the draft language");
         h.run_steps(3);
         let text = drawn_text(&h);
         assert!(text.iter().any(|text| text == "Apparence"), "the draft language must translate the visible dialog");
         assert!(text.iter().any(|text| text == "Annuler"), "the dialog buttons must preview the language too");
+        let fr = lang("fr");
+        assert!(text.iter().any(|text| text == tr(fr, "Appearance")), "the draft language must translate the visible window");
+        assert!(text.iter().any(|text| text == tr(fr, "Cancel")), "the window buttons must preview the language too");
+        assert!(text.iter().any(|text| text == tr(fr, "OK")), "OK must use the draft language without committing it");
         assert!(text.iter().any(|text| text == "File"), "the main window keeps its committed language");
         assert_eq!(h.state().session.prefs().interface.language, "auto");
         assert_eq!(current(), Lang::EN, "preview must not leak to the main window");
-        h.state_mut().ui.close_dialog(id);
-        h.step();
+        // Cancel drops the draft and the preview.
+        h.get_by_label(tr(fr, "Cancel")).click();
+        h.run_steps(3);
+        assert!(!window_open(h.state()));
+        assert_eq!(h.state().session.prefs().interface.language, "auto");
         assert_eq!(current(), Lang::EN);
-        let id = crate::prefs_ui::open_preferences(h.state_mut(), "interface");
-        h.state_mut().ui.dialog_mut(id).expect("preferences").fields.get_mut("values").expect("values")["interface"]["language"] = json!("ko");
-        crate::prefs_ui::apply(h.state_mut(), id).expect("apply");
+        open_preferences(h.state_mut(), "interface");
+        assert!(set_draft(h.state_mut(), "interface.language", PrefValue::Choice("ko".into())));
+        apply_window(h.state_mut()).expect("apply");
+        assert_eq!(h.state().session.prefs().interface.language, "ko", "Apply commits the selected language");
         h.step();
         assert_eq!(current(), lang("ko"));
         let saved = h.state().session.prefs_to_json();
@@ -539,21 +537,6 @@ fn keyboard_shortcuts_list_commands_in_the_selected_language() {
             assert!(!text.iter().any(|text| text.trim() == "Save As…"), "{filter}: no English command labels");
         }
     });
-}
-
-fn drawn_text(h: &egui_kittest::Harness<'_, PhotocraftApp>) -> Vec<String> {
-    fn collect(shape: &egui::Shape, text: &mut Vec<String>) {
-        match shape {
-            egui::Shape::Text(shape) => text.push(shape.galley.job.text.clone()),
-            egui::Shape::Vec(shapes) => shapes.iter().for_each(|shape| collect(shape, text)),
-            _ => {}
-        }
-    }
-    let mut text = Vec::new();
-    for shape in &h.output().shapes {
-        collect(&shape.shape, &mut text);
-    }
-    text
 }
 
 #[test]

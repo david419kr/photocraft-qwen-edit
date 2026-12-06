@@ -1,7 +1,7 @@
 //! Synthetic fixtures produced with independent libaom/libheif encoders (see data/avif/README.md).
 #![cfg(feature = "avif-decode")]
 
-use photocraft_codecs::*;
+use craft_image_codecs::*;
 
 const RGB: &[u8] = include_bytes!("data/avif/rgb.avif");
 const RGBA: &[u8] = include_bytes!("data/avif/rgba.avif");

@@ -20,9 +20,9 @@ mod transform;
 use bool_encoder::BoolEncoder;
 use predict::{Plane, SubEdges, predict_block, predict_sub};
 use tables::{
-    AC_QLOOKUP, B_DC_PRED, B_HE_PRED, B_PRED, B_TM_PRED, B_VE_PRED, BMODE_TREE, CAT_BASE, COEFF_BANDS, COEFF_TREE, COEFF_UPDATE_PROBS, DC_PRED, DC_QLOOKUP,
-    DCT_0, DCT_1, DCT_2, DCT_3, DCT_4, DCT_CAT1, DCT_CAT2, DCT_CAT3, DCT_CAT4, DCT_CAT5, DCT_CAT6, DCT_EOB, DEFAULT_COEFF_PROBS, H_PRED, KF_BMODE_PROBS,
-    KF_UV_MODE_PROB, KF_YMODE_PROB, KF_YMODE_TREE, PCAT, TM_PRED, UV_MODE_TREE, V_PRED, ZIGZAG,
+    AC_QLOOKUP, B_DC_PRED, B_HE_PRED, B_PRED, B_TM_PRED, B_VE_PRED, BMODE_TREE, CAT_BASE, COEFF_BANDS, COEFF_TREE, COEFF_UPDATE_PROBS, DC_PRED,
+    DC_QLOOKUP, DCT_0, DCT_1, DCT_2, DCT_3, DCT_4, DCT_CAT1, DCT_CAT2, DCT_CAT3, DCT_CAT4, DCT_CAT5, DCT_CAT6, DCT_EOB, DEFAULT_COEFF_PROBS, H_PRED,
+    KF_BMODE_PROBS, KF_UV_MODE_PROB, KF_YMODE_PROB, KF_YMODE_TREE, PCAT, TM_PRED, UV_MODE_TREE, V_PRED, ZIGZAG,
 };
 use transform::{fdct, fwht, idct, iwht};
 
@@ -447,10 +447,9 @@ impl<'a> Encoder<'a> {
         let lambda = u64::from((self.q.y_ac * self.q.y_ac) as u32) / 8;
         let whole_cost = best_sse + 3 * lambda;
 
-        // B_PRED: sub-blocks in raster order, each predicted from the reconstruction so far.
-        // B_PRED writes only this macroblock's 16 rows: save those, not the whole plane.
-        let rows = |p: &Plane| -> [[u8; 16]; 16] { std::array::from_fn(|r| p.data[(y0 + r) * p.width + x0..][..16].try_into().unwrap_or([0; 16])) };
-        let saved_y = rows(&self.rec_y);
+        // B_PRED: sub-blocks in raster order, each predicted from the reconstruction so far. The
+        // trial writes only this macroblock's 16 × 16 pixels of `rec_y`, and the whole-block path
+        // below writes every one of them again, so nothing needs saving.
         let mut b_modes = [B_DC_PRED; 16];
         let mut b_blocks: Vec<Block> = Vec::with_capacity(16);
         let mut b_sse = 0u64;
@@ -491,11 +490,7 @@ impl<'a> Encoder<'a> {
         let (y_mode, y2, y_blocks) = if b_cost < whole_cost {
             (B_PRED, None, b_blocks)
         } else {
-            // Whole-block mode: undo the B_PRED reconstruction, code 16 blocks + Y2.
-            let w = self.rec_y.width;
-            for (r, row) in saved_y.iter().enumerate() {
-                self.rec_y.data[(y0 + r) * w + x0..][..16].copy_from_slice(row);
-            }
+            // Whole-block mode: code 16 blocks + Y2; their reconstruction replaces the B_PRED trial's.
             let mut dcs = [0i32; 16];
             let mut ac_blocks: Vec<[i32; 16]> = Vec::with_capacity(16);
             let mut deq_blocks: Vec<[i32; 16]> = Vec::with_capacity(16);

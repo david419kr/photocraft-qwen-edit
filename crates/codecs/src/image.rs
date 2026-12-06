@@ -8,6 +8,7 @@ use std::fmt;
 
 use crate::error::CodecError;
 use crate::format::Format;
+use crate::options::Limits;
 use half::f16;
 
 /// Channel layout of an [`Image`]. Alpha, when present, is always the last
@@ -97,7 +98,10 @@ impl ChannelLayout {
 
     /// `true` if both layouts share a colour model (ignoring alpha).
     pub const fn same_model(self, other: Self) -> bool {
-        (self.is_gray() && other.is_gray()) || (self.is_rgb() && other.is_rgb()) || (self.is_cmyk() && other.is_cmyk()) || (self.is_lab() && other.is_lab())
+        (self.is_gray() && other.is_gray())
+            || (self.is_rgb() && other.is_rgb())
+            || (self.is_cmyk() && other.is_cmyk())
+            || (self.is_lab() && other.is_lab())
     }
 }
 
@@ -139,6 +143,9 @@ pub struct Metadata {
     pub dpi: Option<(f32, f32)>,
     /// Free-form key/value text (PNG tEXt/iTXt, TIFF ASCII tags).
     pub text: Vec<(String, String)>,
+    /// HDR content light levels carried by formats such as PNG `cLLI`, in units of
+    /// 0.0001 cd/m² per value. A zero value means that level is unknown.
+    pub content_light_level: Option<crate::cicp::ContentLightLevel>,
     /// Photoshop image resources (`8BIM` resource blocks): TIFF tag 34377. Kept opaque here;
     /// `photocraft-io` reads and writes them through `photocraft-psd`.
     pub photoshop_resources: Option<Vec<u8>>,
@@ -171,6 +178,7 @@ impl Metadata {
             && self.xmp.is_none()
             && self.dpi.is_none()
             && self.text.is_empty()
+            && self.content_light_level.is_none()
             && self.photoshop_resources.is_none()
             && self.photoshop_layers.is_none()
             && self.extra_samples.is_empty()
@@ -275,6 +283,7 @@ impl fmt::Display for DecodeWarning {
 }
 
 /// One channel of a [`DeepImage`]: the samples of every pixel, one flat list in pixel order.
+#[cfg(feature = "exr")]
 #[derive(Debug, Clone, PartialEq)]
 pub struct DeepChannel {
     /// The channel name as in the file (e.g. `R`, `G`, `B`, `A`, `Z`).
@@ -290,6 +299,7 @@ pub struct DeepChannel {
 /// Deep image data (OpenEXR `deepscanline`/`deeptile`): a variable-length list of samples
 /// per pixel, each with its own colour, alpha and depth. All channels share the same sample
 /// layout, so a sample is one index into every channel.
+#[cfg(feature = "exr")]
 #[derive(Debug, Clone, PartialEq)]
 pub struct DeepImage {
     pub width: u32,
@@ -309,6 +319,7 @@ pub struct DeepImage {
     pub counts: Vec<u64>,
 }
 
+#[cfg(feature = "exr")]
 impl DeepImage {
     /// A channel by its exact name.
     pub fn channel(&self, name: &str) -> Option<&DeepChannel> {
@@ -329,6 +340,7 @@ impl DeepImage {
 
 /// One channel of an [`ExrPartInfo`]: the name as in the file (a Maya/Arnold AOV layer
 /// keeps its prefix, e.g. `diffuse.R`) and the sample type that part stores it with.
+#[cfg(feature = "exr")]
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ExrChannelInfo {
     pub name: String,
@@ -339,6 +351,7 @@ pub struct ExrChannelInfo {
 /// header facts only, no pixel data. [`crate::exr_info`] lists them, and the index is
 /// what [`crate::decode_exr_part`] decodes; [`crate::decode_as_with`] opens the part
 /// the ranking in [`ExrPartInfo::color_rank`] prefers.
+#[cfg(feature = "exr")]
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ExrPartInfo {
     /// Index into the part list, in file order.
@@ -362,6 +375,7 @@ pub struct ExrPartInfo {
     pub channels: Vec<ExrChannelInfo>,
 }
 
+#[cfg(feature = "exr")]
 impl ExrPartInfo {
     /// How much this part looks like a colour image the plain [`Image`] decode can show:
     /// 4 RGBA, 3 RGB, 2 YA, 1 Y or any-single-channel, 0 anything else (e.g. `Z` beside `A`).
@@ -376,6 +390,7 @@ impl ExrPartInfo {
 /// One selection policy for header ranking/probing and flat decoding: never synthesize
 /// RGB(A) or YA from separate layers. OpenEXR layers use the full prefix before the last
 /// dot, including nested layers; a leading or trailing dot alone does not name a layer.
+#[cfg(feature = "exr")]
 pub(crate) fn exr_color_channels<'a>(names: impl IntoIterator<Item = &'a str>) -> Option<(ChannelLayout, Vec<usize>)> {
     #[derive(Default)]
     struct Group {
@@ -434,6 +449,7 @@ pub(crate) fn exr_color_channels<'a>(names: impl IntoIterator<Item = &'a str>) -
 }
 
 /// Strip an optional `layer.` prefix from a channel name (`diffuse.R` → `R`).
+#[cfg(feature = "exr")]
 pub(crate) fn base_channel_name(name: &str) -> &str {
     name.rsplit('.').next().unwrap_or(name)
 }
@@ -442,6 +458,7 @@ pub(crate) fn base_channel_name(name: &str) -> &str {
 /// material IDs with coverage, as written by Arnold, V-Ray, Redshift, Mantra/Karma or Cycles.
 /// Header facts plus the parsed manifest; the samples come from
 /// [`crate::decode_cryptomatte`].
+#[cfg(feature = "exr")]
 #[derive(Debug, Clone, PartialEq)]
 pub struct CryptomatteLayer {
     /// The part (see [`crate::exr_info`]) the channels and attributes live in.
@@ -462,6 +479,7 @@ pub struct CryptomatteLayer {
     pub channels: Vec<String>,
 }
 
+#[cfg(feature = "exr")]
 impl CryptomatteLayer {
     /// The manifest name for an ID value, when the manifest lists it.
     pub fn name_of(&self, id: f32) -> Option<&str> {
@@ -472,6 +490,7 @@ impl CryptomatteLayer {
 /// Decoded Cryptomatte samples: per pixel the (ID, coverage) pairs with coverage above zero,
 /// sorted by descending coverage. The IDs are the float values as stored (compared by value,
 /// never by bit pattern, like the reference readers).
+#[cfg(feature = "exr")]
 #[derive(Debug, Clone, PartialEq)]
 pub struct CryptomatteBuffer {
     pub width: u32,
@@ -479,6 +498,7 @@ pub struct CryptomatteBuffer {
     pub pixels: Vec<Vec<(f32, f32)>>,
 }
 
+#[cfg(feature = "exr")]
 impl CryptomatteBuffer {
     /// The pairs of one pixel; empty for a pixel covered by nothing.
     pub fn at(&self, x: u32, y: u32) -> &[(f32, f32)] {
@@ -521,7 +541,10 @@ impl Image {
     pub fn from_raw(width: u32, height: u32, layout: ChannelLayout, sample: SampleType, data: Vec<u8>) -> Result<Self, CodecError> {
         let expected = byte_len(width, height, layout, sample).ok_or_else(|| CodecError::InvalidImage("image size overflows usize".into()))?;
         if data.len() != expected {
-            return Err(CodecError::InvalidImage(format!("buffer has {} bytes, expected {expected} for {width}x{height} {layout:?} {sample:?}", data.len())));
+            return Err(CodecError::InvalidImage(format!(
+                "buffer has {} bytes, expected {expected} for {width}x{height} {layout:?} {sample:?}",
+                data.len()
+            )));
         }
         Ok(Image { width, height, layout, sample, data, icc: None, cicp: None, meta: Metadata::default(), warnings: Vec::new() })
     }
@@ -607,7 +630,8 @@ impl Image {
 
     /// Copy samples out as `f16` (only when the sample type is `F16`).
     pub fn to_f16_samples(&self) -> Option<Vec<f16>> {
-        (self.sample == SampleType::F16).then(|| self.data.as_chunks::<2>().0.iter().map(|c| f16::from_bits(u16::from_ne_bytes([c[0], c[1]]))).collect())
+        (self.sample == SampleType::F16)
+            .then(|| self.data.as_chunks::<2>().0.iter().map(|c| f16::from_bits(u16::from_ne_bytes([c[0], c[1]]))).collect())
     }
 
     /// Copy samples out as `f32` (only when the sample type is `F32`).
@@ -688,22 +712,109 @@ impl Image {
     /// [`Image::convert`], borrowing `self` when it already has that layout and sample type
     /// (encoders use it so a full-size image isn't copied for nothing).
     pub fn converted(&self, layout: ChannelLayout, sample: SampleType) -> std::borrow::Cow<'_, Image> {
-        if layout == self.layout && sample == self.sample { std::borrow::Cow::Borrowed(self) } else { std::borrow::Cow::Owned(self.convert(layout, sample)) }
+        if layout == self.layout && sample == self.sample {
+            std::borrow::Cow::Borrowed(self)
+        } else {
+            std::borrow::Cow::Owned(self.convert(layout, sample))
+        }
     }
 
     /// Interleaved RGBA, 8 bits per sample.
     pub fn to_rgba8(&self) -> Vec<u8> {
-        self.convert(ChannelLayout::Rgba, SampleType::U8).data
+        convert_data(&self.data, self.layout, self.sample, ChannelLayout::Rgba, SampleType::U8)
     }
 
     /// Interleaved RGBA, 16 bits per sample.
     pub fn to_rgba16(&self) -> Vec<u16> {
-        self.convert(ChannelLayout::Rgba, SampleType::U16).to_u16_samples().unwrap_or_default()
+        u16_samples(&convert_data(&self.data, self.layout, self.sample, ChannelLayout::Rgba, SampleType::U16))
     }
 
-    /// Interleaved RGBA as f32 (integer inputs normalized to `[0,1]`).
-    pub fn to_rgba_f32(&self) -> Vec<f32> {
-        convert_layout(&self.to_normalized(), self.layout, ChannelLayout::Rgba)
+    /// [`Image::to_rgba8`], with the output checked against `limits` (dimensions, pixel count and
+    /// `max_alloc`) before any pixel is converted. A size over the limits, or a reservation the
+    /// allocator refuses, returns [`CodecError::LimitExceeded`]. An image with no pixels gives an
+    /// empty vector.
+    pub fn try_to_rgba8(&self, limits: &Limits) -> Result<Vec<u8>, CodecError> {
+        self.rgba_within(SampleType::U8, limits)
+    }
+
+    /// [`Image::to_rgba16`], with the output checked against `limits` as in
+    /// [`Image::try_to_rgba8`]. The samples are converted into bytes first and then copied into the
+    /// `u16` vector, so the peak is twice the size that `limits` checks.
+    pub fn try_to_rgba16(&self, limits: &Limits) -> Result<Vec<u16>, CodecError> {
+        let bytes = self.rgba_within(SampleType::U16, limits)?;
+        let mut out = Vec::new();
+        out.try_reserve_exact(bytes.len() / 2)
+            .map_err(|e| CodecError::LimitExceeded(format!("cannot reserve {} u16 samples for RGBA: {e}", bytes.len() / 2)))?;
+        out.extend(bytes.as_chunks::<2>().0.iter().map(|c| u16::from_ne_bytes([c[0], c[1]])));
+        Ok(out)
+    }
+
+    /// [`Image::to_rgba8`], consuming the image. An RGBA8 image gives back its own pixel buffer
+    /// without a copy. Any other image is converted as [`Image::try_to_rgba8`] converts it, with
+    /// the same `limits` check, and its buffer is dropped once the conversion returns.
+    pub fn into_rgba8(self, limits: &Limits) -> Result<Vec<u8>, CodecError> {
+        if self.layout == ChannelLayout::Rgba && self.sample == SampleType::U8 {
+            return Ok(self.data);
+        }
+        self.try_to_rgba8(limits)
+    }
+
+    /// RGBA samples in `sample` (U8 or U16), the bytes [`convert_data`] gives, with the output
+    /// checked against `limits` and reserved with `try_reserve_exact`. Integer sources are
+    /// converted by [`convert_int_direct_into`]. Other sources are converted one pixel at a time,
+    /// so the f32 copies of the whole image that [`convert_data`] makes for them are not allocated.
+    fn rgba_within(&self, sample: SampleType, limits: &Limits) -> Result<Vec<u8>, CodecError> {
+        if self.width == 0 || self.height == 0 {
+            return Ok(Vec::new());
+        }
+        limits.check(self.width, self.height, ChannelLayout::Rgba, sample)?;
+        let len = byte_len(self.width, self.height, ChannelLayout::Rgba, sample)
+            .ok_or_else(|| CodecError::LimitExceeded("RGBA size overflows usize".into()))?;
+        let mut out = Vec::new();
+        out.try_reserve_exact(len).map_err(|e| CodecError::LimitExceeded(format!("cannot reserve {len} bytes for RGBA: {e}")))?;
+        if int_direct_applies(self.layout, self.sample, ChannelLayout::Rgba, sample) {
+            convert_int_direct_into(&self.data, self.layout, self.sample, ChannelLayout::Rgba, sample, &mut out);
+            return Ok(out);
+        }
+        let fc = self.layout.channels();
+        let mut px = [0.0f32; 5];
+        let mut rgba = Vec::with_capacity(ChannelLayout::Rgba.channels());
+        for p in 0..self.pixel_count() {
+            for (c, v) in px[..fc].iter_mut().enumerate() {
+                *v = read_normalized(&self.data, self.sample, p * fc + c);
+            }
+            rgba.clear();
+            convert_pixel(&px[..fc], self.layout, ChannelLayout::Rgba, &mut rgba);
+            quantize_into(&rgba, sample, &mut out);
+        }
+        Ok(out)
+    }
+
+    /// Interleaved RGBA as f32 (integer inputs normalized to `[0,1]`), with the same values as
+    /// [`Image::convert`] to RGBA F32. The output buffer is checked against `limits` (dimensions,
+    /// pixel count and `max_alloc`) and reserved before any pixel is converted, and the pixels are
+    /// written straight into it. A size over the limits, or a reservation the allocator refuses,
+    /// returns [`CodecError::LimitExceeded`]. An image with no pixels gives an empty vector.
+    pub fn to_rgba_f32(&self, limits: &Limits) -> Result<Vec<f32>, CodecError> {
+        if self.width == 0 || self.height == 0 {
+            return Ok(Vec::new());
+        }
+        limits.check(self.width, self.height, ChannelLayout::Rgba, SampleType::F32)?;
+        let len = self
+            .pixel_count()
+            .checked_mul(ChannelLayout::Rgba.channels())
+            .ok_or_else(|| CodecError::LimitExceeded("RGBA f32 size overflows usize".into()))?;
+        let mut out = Vec::new();
+        out.try_reserve_exact(len).map_err(|e| CodecError::LimitExceeded(format!("cannot reserve {len} f32 samples for RGBA: {e}")))?;
+        let fc = self.layout.channels();
+        let mut px = [0.0f32; 5];
+        for p in 0..self.pixel_count() {
+            for (c, v) in px[..fc].iter_mut().enumerate() {
+                *v = read_normalized(&self.data, self.sample, p * fc + c);
+            }
+            convert_pixel(&px[..fc], self.layout, ChannelLayout::Rgba, &mut out);
+        }
+        Ok(out)
     }
 }
 
@@ -731,7 +842,7 @@ fn convert_data(data: &[u8], from: ChannelLayout, from_sample: SampleType, layou
     } else if let Some(fast) = convert_int_direct(data, from, from_sample, layout, sample) {
         fast
     } else if layout == from {
-        convert_depth(data, from_sample, sample)
+        quantize(&to_normalized(data, from_sample), sample)
     } else {
         let src = to_normalized(data, from_sample);
         let values = convert_layout(&src, from, layout);
@@ -742,10 +853,21 @@ fn convert_data(data: &[u8], from: ChannelLayout, from_sample: SampleType, layou
 /// [`Image::convert`] on borrowed pixels: `rows` rows of `width` pixels in `from` (layout, sample
 /// type) become the same pixels in `to`, bit for bit what the image conversion gives. Lets a
 /// caller convert a band of a decoded image without copying it into an [`Image`] first.
-pub fn convert_samples(src: &[u8], width: u32, rows: u32, from: (ChannelLayout, SampleType), to: (ChannelLayout, SampleType)) -> Result<Vec<u8>, CodecError> {
+pub fn convert_samples(
+    src: &[u8],
+    width: u32,
+    rows: u32,
+    from: (ChannelLayout, SampleType),
+    to: (ChannelLayout, SampleType),
+) -> Result<Vec<u8>, CodecError> {
     let expected = byte_len(width, rows, from.0, from.1).ok_or_else(|| CodecError::InvalidImage("image size overflows usize".into()))?;
     if src.len() != expected {
-        return Err(CodecError::InvalidImage(format!("buffer has {} bytes, expected {expected} for {width}x{rows} {:?} {:?}", src.len(), from.0, from.1)));
+        return Err(CodecError::InvalidImage(format!(
+            "buffer has {} bytes, expected {expected} for {width}x{rows} {:?} {:?}",
+            src.len(),
+            from.0,
+            from.1
+        )));
     }
     Ok(convert_data(src, from.0, from.1, to.0, to.1))
 }
@@ -755,34 +877,41 @@ pub fn convert_samples(src: &[u8], width: u32, rows: u32, from: (ChannelLayout, 
 /// RGB. Bit-identical to the generic f32 route (see the equivalence tests) but without
 /// the two intermediate f32 buffers. Returns `None` for everything else.
 fn convert_int_direct(data: &[u8], from: ChannelLayout, from_sample: SampleType, layout: ChannelLayout, sample: SampleType) -> Option<Vec<u8>> {
+    if !int_direct_applies(from, from_sample, layout, sample) {
+        return None;
+    }
+    let n = data.len() / (from.channels() * from_sample.bytes());
+    let mut out = Vec::with_capacity(n.checked_mul(layout.channels())?.checked_mul(sample.bytes())?);
+    convert_int_direct_into(data, from, from_sample, layout, sample, &mut out);
+    Some(out)
+}
+
+/// `true` when [`convert_int_direct`] handles the conversion from `from` to `layout`.
+fn int_direct_applies(from: ChannelLayout, from_sample: SampleType, layout: ChannelLayout, sample: SampleType) -> bool {
     let int = |s: SampleType| matches!(s, SampleType::U8 | SampleType::U16);
-    if !int(from_sample) || !int(sample) {
-        return None;
-    }
-    let gray_to_rgb = from.is_gray() && layout.is_rgb();
-    if !gray_to_rgb && !layout.same_model(from) {
-        return None;
-    }
+    int(from_sample) && int(sample) && ((from.is_gray() && layout.is_rgb()) || layout.same_model(from))
+}
+
+/// [`convert_int_direct`], appending to `out`. The caller checks [`int_direct_applies`] first.
+fn convert_int_direct_into(data: &[u8], from: ChannelLayout, from_sample: SampleType, layout: ChannelLayout, sample: SampleType, out: &mut Vec<u8>) {
     let one: &[u8] = match sample {
         SampleType::U8 => &[u8::MAX],
         _ => &u16::MAX.to_ne_bytes(),
     };
-    let (fc, tc) = (from.channels(), layout.channels());
-    let (sb, db) = (from_sample.bytes(), sample.bytes());
+    let fc = from.channels();
+    let sb = from_sample.bytes();
     let (src_color, dst_color) = (from.color_channels(), layout.color_channels());
-    let n = data.len() / (fc * sb);
-    let mut out = Vec::with_capacity(n.checked_mul(tc)?.checked_mul(db)?);
     macro_rules! run {
         ($conv:expr) => {{
             let conv = $conv;
             for px in data.chunks_exact(fc * sb) {
                 for j in 0..dst_color {
                     let c = if src_color == 1 { 0 } else { j };
-                    conv(&px[c * sb..(c + 1) * sb], &mut out);
+                    conv(&px[c * sb..(c + 1) * sb], &mut *out);
                 }
                 if layout.has_alpha() {
                     if from.has_alpha() {
-                        conv(&px[src_color * sb..(src_color + 1) * sb], &mut out);
+                        conv(&px[src_color * sb..(src_color + 1) * sb], &mut *out);
                     } else {
                         out.extend_from_slice(one);
                     }
@@ -796,7 +925,6 @@ fn convert_int_direct(data: &[u8], from: ChannelLayout, from_sample: SampleType,
         (SampleType::U8, SampleType::U16) => run!(|s: &[u8], o: &mut Vec<u8>| o.extend_from_slice(&(u16::from(s[0]) * 257).to_ne_bytes())),
         _ => run!(|s: &[u8], o: &mut Vec<u8>| o.push(((u32::from(u16::from_ne_bytes([s[0], s[1]])) + 128) / 257) as u8)),
     }
-    Some(out)
 }
 
 // ---------------------------------------------------------------------------
@@ -828,27 +956,24 @@ fn clamp01(v: f32) -> f32 {
 }
 
 pub(crate) fn quantize(values: &[f32], sample: SampleType) -> Vec<u8> {
-    quantize_samples(values.iter().copied(), sample)
+    let mut out = Vec::with_capacity(values.len() * sample.bytes());
+    quantize_into(values, sample, &mut out);
+    out
 }
 
-/// Quantize normalized samples without an intermediate float buffer.
-fn quantize_samples(values: impl Iterator<Item = f32>, sample: SampleType) -> Vec<u8> {
+/// [`quantize`], appending to `out`.
+fn quantize_into(values: &[f32], sample: SampleType, out: &mut Vec<u8>) {
     match sample {
-        SampleType::U8 => values.map(|v| (clamp01(v) * 255.0).round() as u8).collect(),
-        SampleType::U16 => values.flat_map(|v| ((clamp01(v) * 65535.0).round() as u16).to_ne_bytes()).collect(),
-        SampleType::F16 => values.flat_map(|v| f16::from_f32(v).to_bits().to_ne_bytes()).collect(),
-        SampleType::F32 => values.flat_map(|v| v.to_ne_bytes()).collect(),
+        SampleType::U8 => out.extend(values.iter().map(|&v| (clamp01(v) * 255.0).round() as u8)),
+        SampleType::U16 => out.extend(values.iter().flat_map(|&v| ((clamp01(v) * 65535.0).round() as u16).to_ne_bytes())),
+        SampleType::F16 => out.extend(values.iter().flat_map(|&v| f16::from_f32(v).to_bits().to_ne_bytes())),
+        SampleType::F32 => out.extend(values.iter().flat_map(|&v| v.to_ne_bytes())),
     }
 }
 
-/// Convert sample depth with source-type dispatch outside the sample loop.
-fn convert_depth(data: &[u8], from: SampleType, sample: SampleType) -> Vec<u8> {
-    match from {
-        SampleType::U8 => quantize_samples(data.iter().map(|&v| v as f32 / 255.0), sample),
-        SampleType::U16 => quantize_samples(data.as_chunks::<2>().0.iter().map(|c| u16::from_ne_bytes([c[0], c[1]]) as f32 / 65535.0), sample),
-        SampleType::F16 => quantize_samples(data.as_chunks::<2>().0.iter().map(|c| f16::from_bits(u16::from_ne_bytes([c[0], c[1]])).to_f32()), sample),
-        SampleType::F32 => quantize_samples(data.as_chunks::<4>().0.iter().map(|c| f32::from_ne_bytes([c[0], c[1], c[2], c[3]])), sample),
-    }
+/// Native-endian byte pairs as `u16` samples.
+fn u16_samples(data: &[u8]) -> Vec<u16> {
+    data.as_chunks::<2>().0.iter().map(|c| u16::from_ne_bytes([c[0], c[1]])).collect()
 }
 
 /// Rec. 709 luma weights applied to encoded values.
@@ -879,31 +1004,37 @@ pub(crate) fn convert_layout(src: &[f32], from: ChannelLayout, to: ChannelLayout
     let n = src.len() / fc;
     let mut out = Vec::with_capacity(n * tc);
     for px in src.chunks_exact(fc) {
-        let alpha = if from.has_alpha() { px[fc - 1] } else { 1.0 };
-        let color = &px[..from.color_channels()];
-        if from.same_model(to) {
-            out.extend_from_slice(color);
-        } else {
-            let rgb = match from {
-                ChannelLayout::Gray | ChannelLayout::GrayA => [color[0]; 3],
-                ChannelLayout::Rgb | ChannelLayout::Rgba => [color[0], color[1], color[2]],
-                ChannelLayout::Cmyk | ChannelLayout::CmykA => cmyk_to_rgb(color[0], color[1], color[2], color[3]),
-                ChannelLayout::Lab | ChannelLayout::LabA => crate::lab::lab_to_srgb([color[0], color[1], color[2]]),
-            };
-            match to {
-                ChannelLayout::Gray | ChannelLayout::GrayA => {
-                    out.push(rgb[0] * LUMA[0] + rgb[1] * LUMA[1] + rgb[2] * LUMA[2]);
-                }
-                ChannelLayout::Rgb | ChannelLayout::Rgba => out.extend_from_slice(&rgb),
-                ChannelLayout::Cmyk | ChannelLayout::CmykA => out.extend_from_slice(&rgb_to_cmyk(rgb[0], rgb[1], rgb[2])),
-                ChannelLayout::Lab | ChannelLayout::LabA => out.extend_from_slice(&crate::lab::srgb_to_lab(rgb)),
-            }
-        }
-        if to.has_alpha() {
-            out.push(alpha);
-        }
+        convert_pixel(px, from, to, &mut out);
     }
     out
+}
+
+/// One pixel of [`convert_layout`]: the normalized samples `px` (`from` layout) appended to `out`
+/// in the `to` layout.
+fn convert_pixel(px: &[f32], from: ChannelLayout, to: ChannelLayout, out: &mut Vec<f32>) {
+    let alpha = if from.has_alpha() { px[from.channels() - 1] } else { 1.0 };
+    let color = &px[..from.color_channels()];
+    if from.same_model(to) {
+        out.extend_from_slice(color);
+    } else {
+        let rgb = match from {
+            ChannelLayout::Gray | ChannelLayout::GrayA => [color[0]; 3],
+            ChannelLayout::Rgb | ChannelLayout::Rgba => [color[0], color[1], color[2]],
+            ChannelLayout::Cmyk | ChannelLayout::CmykA => cmyk_to_rgb(color[0], color[1], color[2], color[3]),
+            ChannelLayout::Lab | ChannelLayout::LabA => crate::lab::lab_to_srgb([color[0], color[1], color[2]]),
+        };
+        match to {
+            ChannelLayout::Gray | ChannelLayout::GrayA => {
+                out.push(rgb[0] * LUMA[0] + rgb[1] * LUMA[1] + rgb[2] * LUMA[2]);
+            }
+            ChannelLayout::Rgb | ChannelLayout::Rgba => out.extend_from_slice(&rgb),
+            ChannelLayout::Cmyk | ChannelLayout::CmykA => out.extend_from_slice(&rgb_to_cmyk(rgb[0], rgb[1], rgb[2])),
+            ChannelLayout::Lab | ChannelLayout::LabA => out.extend_from_slice(&crate::lab::srgb_to_lab(rgb)),
+        }
+    }
+    if to.has_alpha() {
+        out.push(alpha);
+    }
 }
 
 #[cfg(test)]
@@ -934,7 +1065,9 @@ mod tests {
                 let got = convert_samples(img.data(), 5, 2, (ChannelLayout::Rgb, sample), (layout, to)).unwrap();
                 assert_eq!(got, want.data(), "{sample:?} to {layout:?} {to:?}");
             }
-            assert!(convert_samples(img.data().get(1..).unwrap_or_default(), 5, 2, (ChannelLayout::Rgb, sample), (ChannelLayout::Rgba, sample)).is_err());
+            assert!(
+                convert_samples(img.data().get(1..).unwrap_or_default(), 5, 2, (ChannelLayout::Rgb, sample), (ChannelLayout::Rgba, sample)).is_err()
+            );
         }
     }
 
@@ -943,40 +1076,17 @@ mod tests {
         quantize(&convert_layout(&img.to_normalized(), img.layout, layout), sample)
     }
 
-    /// Depth changes match eager normalization, including every U16 and F16 bit pattern.
-    #[test]
-    fn depth_conversion_matches_the_normalized_reference() {
-        for from in SampleType::ALL {
-            let data: Vec<u8> = match from {
-                SampleType::U8 => (0..=255).collect(),
-                SampleType::U16 | SampleType::F16 => (0u32..=65535).flat_map(|v| (v as u16).to_ne_bytes()).collect(),
-                SampleType::F32 => [
-                    0u32, 0x80000000, 1, 0x007fffff, 0x00800000, 0x3effffff, 0x3f000000, 0x3f000001, 0x3f7fffff, 0x3f800000, 0x3f800001, 0x7f7fffff,
-                    0xff7fffff, 0x7f800000, 0xff800000, 0x7fc12345, 0x7f812345,
-                ]
-                .into_iter()
-                .flat_map(u32::to_ne_bytes)
-                .collect(),
-            };
-            let img = Image::from_raw((data.len() / from.bytes()) as u32, 1, ChannelLayout::Gray, from, data).unwrap();
-            let normalized = img.to_normalized();
-            for to in SampleType::ALL {
-                if from == to || (!from.is_float() && !to.is_float()) {
-                    continue;
-                }
-                assert_eq!(img.convert(ChannelLayout::Gray, to).data(), quantize(&normalized, to), "{from:?} to {to:?}");
-            }
-        }
-    }
-
     #[test]
     fn int_fast_path_matches_f32_route_for_every_value() {
         // Every U8 and every U16 value through every depth pair (alpha goes through the same per-sample conversion; covered by the layout test).
         let all8: Vec<u8> = (0..=255).collect();
         let all16: Vec<u16> = (0..=65535).collect();
-        for (src, to) in
-            [(SampleType::U8, SampleType::U8), (SampleType::U8, SampleType::U16), (SampleType::U16, SampleType::U8), (SampleType::U16, SampleType::U16)]
-        {
+        for (src, to) in [
+            (SampleType::U8, SampleType::U8),
+            (SampleType::U8, SampleType::U16),
+            (SampleType::U16, SampleType::U8),
+            (SampleType::U16, SampleType::U16),
+        ] {
             let img = if src == SampleType::U8 {
                 Image::from_u8(256, 1, ChannelLayout::Gray, all8.clone()).unwrap()
             } else {
@@ -1053,9 +1163,124 @@ mod tests {
     }
 
     #[test]
+    fn rgba_f32_limit_rejects_before_allocation() {
+        // 3x2 pixels: the RGBA f32 output is 3 * 2 * 4 * 4 = 96 bytes. Most sources here are
+        // smaller than that, so the source fitting the budget does not let the output through.
+        for sample in SampleType::ALL {
+            for layout in ChannelLayout::ALL {
+                let img = Image::new(3, 2, layout, sample).unwrap();
+                let tight = Limits::new(3, 2, 6, 95);
+                assert!(matches!(img.to_rgba_f32(&tight), Err(CodecError::LimitExceeded(_))), "{layout:?} {sample:?}: max_alloc");
+                let exact = Limits::new(3, 2, 6, 96);
+                assert_eq!(img.to_rgba_f32(&exact).map(|v| v.len()).ok(), Some(24), "{layout:?} {sample:?}");
+                for limits in [Limits::new(2, 2, 6, 96), Limits::new(3, 1, 6, 96), Limits::new(3, 2, 5, 96)] {
+                    assert!(matches!(img.to_rgba_f32(&limits), Err(CodecError::LimitExceeded(_))), "{layout:?} {sample:?}: {limits:?}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn rgba_f32_matches_existing_conversions() {
+        // Edge, mid and (for float samples) out-of-range values, so the CMYK, Lab and alpha
+        // formulas and the f16 and f32 reads are all compared bit for bit.
+        let base = [0.0, 1.0, 0.5, 0.25, 0.75, 1.0 / 255.0, 0.3, 0.9, 1.5, -0.25];
+        for sample in SampleType::ALL {
+            for layout in ChannelLayout::ALL {
+                let n = 7 * 3 * layout.channels();
+                let vals: Vec<f32> = (0..n).map(|i| base[(i * 7 + i / 3) % base.len()]).collect();
+                let img = Image::from_normalized(7, 3, layout, sample, &vals).unwrap();
+                let got = img.to_rgba_f32(&Limits::default()).unwrap();
+                let want = convert_layout(&img.to_normalized(), layout, ChannelLayout::Rgba);
+                let via_convert = img.convert(ChannelLayout::Rgba, SampleType::F32).to_f32_samples().unwrap();
+                let bits = |v: &[f32]| v.iter().map(|x| x.to_bits()).collect::<Vec<_>>();
+                assert_eq!(bits(&got), bits(&want), "{layout:?} {sample:?}");
+                assert_eq!(bits(&got), bits(&via_convert), "{layout:?} {sample:?}: convert");
+            }
+        }
+    }
+
+    #[test]
+    fn rgba_f32_of_an_empty_image_is_empty() {
+        for (w, h) in [(0, 0), (0, 3), (4, 0)] {
+            let img = Image::new(w, h, ChannelLayout::Rgb, SampleType::U8).unwrap();
+            assert_eq!(img.to_rgba_f32(&Limits::new(1, 1, 1, 0)).ok(), Some(Vec::new()), "{w}x{h}");
+        }
+    }
+
+    #[test]
     fn rgba8_of_gray() {
         let img = Image::from_u8(1, 1, ChannelLayout::GrayA, vec![10, 20]).unwrap();
         assert_eq!(img.to_rgba8(), vec![10, 10, 10, 20]);
+    }
+
+    #[test]
+    fn rgba8_and_rgba16_limits_reject_before_allocation() {
+        // 3x2 pixels: the RGBA8 output is 3 * 2 * 4 = 24 bytes and the RGBA16 output 48. A gray
+        // U8 source is 6 bytes, so the source fitting the budget does not let the output through.
+        for sample in SampleType::ALL {
+            for layout in ChannelLayout::ALL {
+                let img = Image::new(3, 2, layout, sample).unwrap();
+                let over =
+                    |bytes| [Limits::new(3, 2, 6, bytes - 1), Limits::new(2, 2, 6, bytes), Limits::new(3, 1, 6, bytes), Limits::new(3, 2, 5, bytes)];
+                for limits in over(24) {
+                    assert!(matches!(img.try_to_rgba8(&limits), Err(CodecError::LimitExceeded(_))), "{layout:?} {sample:?}: {limits:?}");
+                }
+                for limits in over(48) {
+                    assert!(matches!(img.try_to_rgba16(&limits), Err(CodecError::LimitExceeded(_))), "{layout:?} {sample:?}: {limits:?}");
+                }
+                if layout != ChannelLayout::Rgba || sample != SampleType::U8 {
+                    for limits in over(24) {
+                        assert!(matches!(img.clone().into_rgba8(&limits), Err(CodecError::LimitExceeded(_))), "{layout:?} {sample:?}: {limits:?}");
+                    }
+                }
+                assert_eq!(img.try_to_rgba8(&Limits::new(3, 2, 6, 24)).map(|v| v.len()).ok(), Some(24), "{layout:?} {sample:?}");
+                assert_eq!(img.try_to_rgba16(&Limits::new(3, 2, 6, 48)).map(|v| v.len()).ok(), Some(24), "{layout:?} {sample:?}");
+                assert_eq!(img.clone().into_rgba8(&Limits::new(3, 2, 6, 24)).map(|v| v.len()).ok(), Some(24), "{layout:?} {sample:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn checked_rgba8_and_rgba16_match_the_unchecked_conversions() {
+        // The same edge, mid and out-of-range values as the f32 comparison, so the integer fast
+        // path and the per-pixel path are both compared with Image::convert bit for bit.
+        let base = [0.0, 1.0, 0.5, 0.25, 0.75, 1.0 / 255.0, 0.3, 0.9, 1.5, -0.25];
+        for sample in SampleType::ALL {
+            for layout in ChannelLayout::ALL {
+                let n = 7 * 3 * layout.channels();
+                let vals: Vec<f32> = (0..n).map(|i| base[(i * 7 + i / 3) % base.len()]).collect();
+                let img = Image::from_normalized(7, 3, layout, sample, &vals).unwrap();
+                let want8 = img.convert(ChannelLayout::Rgba, SampleType::U8);
+                let want16 = img.convert(ChannelLayout::Rgba, SampleType::U16).to_u16_samples().unwrap();
+                assert_eq!(img.to_rgba8(), want8.data(), "{layout:?} {sample:?}");
+                assert_eq!(img.try_to_rgba8(&Limits::default()).unwrap(), want8.data(), "{layout:?} {sample:?}: checked");
+                assert_eq!(img.clone().into_rgba8(&Limits::default()).unwrap(), want8.data(), "{layout:?} {sample:?}: into");
+                assert_eq!(img.to_rgba16(), want16, "{layout:?} {sample:?}");
+                assert_eq!(img.try_to_rgba16(&Limits::default()).unwrap(), want16, "{layout:?} {sample:?}: checked");
+            }
+        }
+    }
+
+    #[test]
+    fn into_rgba8_of_an_rgba8_image_keeps_its_buffer() {
+        let img = Image::from_u8(2, 1, ChannelLayout::Rgba, vec![1, 2, 3, 4, 5, 6, 7, 8]).unwrap();
+        let ptr = img.data().as_ptr();
+        // The image already holds its output, so a budget of 0 bytes does not apply to it.
+        let out = img.into_rgba8(&Limits::new(1, 1, 1, 0)).unwrap();
+        assert_eq!(out.as_ptr(), ptr);
+        assert_eq!(out, [1, 2, 3, 4, 5, 6, 7, 8]);
+    }
+
+    #[test]
+    fn checked_rgba8_and_rgba16_of_an_empty_image_are_empty() {
+        for (w, h) in [(0, 0), (0, 3), (4, 0)] {
+            let img = Image::new(w, h, ChannelLayout::Gray, SampleType::U16).unwrap();
+            let none = Limits::new(1, 1, 1, 0);
+            assert_eq!(img.try_to_rgba8(&none).ok(), Some(Vec::new()), "{w}x{h}");
+            assert_eq!(img.try_to_rgba16(&none).ok(), Some(Vec::new()), "{w}x{h}");
+            assert_eq!(img.into_rgba8(&none).ok(), Some(Vec::new()), "{w}x{h}");
+        }
     }
 
     #[test]

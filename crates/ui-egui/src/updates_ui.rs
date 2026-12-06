@@ -14,7 +14,7 @@ pub(crate) struct Runtime {
 
 pub(crate) fn check(app: &mut PhotocraftApp, _ctx: &egui::Context, params: Value) -> Result<Value, String> {
     let before = app.session.updates.status.clone();
-    let result = app.run("help.checkForUpdates", params);
+    let result = app.run_command("help.checkForUpdates", params);
     // A check that fails to start still shows its failure and Check Again; the command error
     // stands. Only this call's failure: a Failed left from an earlier check doesn't open the
     // window for a call refused for another reason (bad params).
@@ -83,7 +83,7 @@ pub(crate) fn show(app: &mut PhotocraftApp, ctx: &egui::Context) {
                 }
                 Status::Available { release } => {
                     ui.label(crate::i18n::fmt(crate::i18n::t("PhotoCraft {version} is available."), &[("version", &release.version)]));
-                    if crate::widgets::primary_button(ui, tl!("Open Download Page"), 160.0).clicked() {
+                    if ui.add_sized([160.0, 0.0], egui::Button::new(tl!("Open Download Page"))).clicked() {
                         download = Some(release.url.clone());
                     }
                 }
@@ -111,6 +111,13 @@ pub(crate) fn show(app: &mut PhotocraftApp, ctx: &egui::Context) {
     }
 }
 
+/// Shows an informational release in the snapshot harness.
+#[doc(hidden)]
+pub fn preview_release(app: &mut PhotocraftApp, version: &str, url: &str) {
+    app.session.updates.status = Status::Available { release: photocraft_engine::updates_cmds::Release {version: version.into(), url: url.into()} };
+    app.ui.updates_open = true;
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -120,7 +127,7 @@ mod tests {
 
     type Sender = Arc<Mutex<Option<mpsc::Sender<photocraft_engine::updates_cmds::CheckResult>>>>;
 
-    fn app() -> (PhotocraftApp, Arc<Mutex<u32>>, Sender) {
+    fn app() -> (Box<PhotocraftApp>, Arc<Mutex<u32>>, Sender) {
         let calls = Arc::new(Mutex::new(0));
         let count = calls.clone();
         let sender = Arc::new(Mutex::new(None));

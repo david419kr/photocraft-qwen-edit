@@ -2,9 +2,10 @@
 //! image generators, comparison metrics.
 #![allow(dead_code)]
 
+pub mod pngsuite;
 pub mod tiffgen;
 
-use photocraft_codecs::*;
+use craft_image_codecs::*;
 
 /// SplitMix64 — tiny deterministic PRNG.
 pub struct Rng(u64);

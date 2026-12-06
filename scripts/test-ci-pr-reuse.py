@@ -146,10 +146,11 @@ class ReuseTests(unittest.TestCase):
             "needs.provenance.result": proof, "needs.provenance.outputs.skip": skip,
             "needs.lint.result": "success", "needs.platforms.result": "success",
             "needs.platforms.outputs.windows": "true", "needs.platforms.outputs.web": "true",
-            "github.event.action": "synchronize", "github.event.label.name": "",
+            "needs.turn.result": "skipped", "needs.turn.outputs.run": "",
+            "github.event_name": "pull_request", "github.event.action": "synchronize", "github.event.label.name": "",
         }
         expression = expression[3:-2].strip()
-        expression = re.sub(r"(?:needs|github)\.[a-z.]+", lambda match: repr(values[match[0]]), expression)
+        expression = re.sub(r"(?:needs|github)\.[a-z_.]+", lambda match: repr(values[match[0]]), expression)
         expression = expression.replace("!cancelled()", repr(not cancelled))
         expression = expression.replace("&&", " and ").replace("||", " or ")
         return eval(expression, {"__builtins__": {}}, {})
@@ -175,11 +176,15 @@ class ReuseTests(unittest.TestCase):
         self.assertIn("name: CI provenance (PR ${{ github.event.pull_request.number || 0 }}, ${{ github.sha }})", text)
         self.assertEqual(text.count("if: ${{ !cancelled() && (needs.provenance.result != 'success' || needs.provenance.outputs.skip != 'true')"), 2)
         # These jobs must use default checkout of github.sha, not a PR head/custom ref.
-        for job in ["provenance", "lint", "platforms", "windows", "test-without-heif", "corpus", "web"]:
+        for job in ["provenance", "lint", "platforms", "test-without-heif", "corpus", "web"]:
             block = text.split(f"\n  {job}:\n", 1)[1].split("\n  #", 1)[0]
             checkout = block.split("uses: actions/checkout@", 1)[1].split("\n      - ", 1)[0]
             self.assertNotIn("ref:", checkout)
             self.assertNotIn("repository:", checkout)
+        for job in ["gate", "windows"]:
+            block = re.search(rf"^  {job}:\n(.*?)(?=^  [\w-]+:|\Z)", text, re.M | re.S).group(1)
+            self.assertIn("uses: storytold/craft-common-actions/.github/workflows/gate.yml@main", block)
+            self.assertNotRegex(block, r"(?m)^      (ref|repository):")
         self.assertIn("uses: storytold/craft-common-actions/.github/workflows/gate.yml@main", text)
         freebsd = (Path(__file__).resolve().parents[1] / ".github/workflows/freebsd.yml").read_text()
         self.assertIn("on:\n  workflow_dispatch:\n", freebsd)

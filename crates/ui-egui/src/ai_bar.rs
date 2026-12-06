@@ -543,7 +543,7 @@ fn model_settings_window(app: &mut PhotocraftApp, ctx: &egui::Context) {
         } else if app.ui.ai.model_settings_te_tab {
             if ai_models::resolve_encoder(Some(ai_models::DEFAULT_ENCODER), &app.ui.ai.catalog.encoders).is_ok() {
                 ui.horizontal(|ui| {
-                    ui.add(crate::icons::image("lock", 16.0, crate::theme::Tokens::get(ctx).text));
+                    crate::icons::lock(ui);
                     ui.label(ai_models::DEFAULT_ENCODER);
                 });
             }
@@ -568,7 +568,7 @@ fn model_settings_window(app: &mut PhotocraftApp, ctx: &egui::Context) {
                         let config = app.ui.ai.model_settings_configs.entry(name.clone()).or_insert(defaults);
                         ui.horizontal(|ui| {
                             if pinned.is_some() {
-                                ui.add(crate::icons::image("lock", 14.0, crate::theme::Tokens::get(ctx).text));
+                                crate::icons::lock(ui);
                             }
                             ui.add_sized(vec2(175.0, 24.0), egui::Label::new(&name).truncate()).on_hover_text(&name);
                         });
@@ -588,7 +588,7 @@ fn model_settings_window(app: &mut PhotocraftApp, ctx: &egui::Context) {
                             cfg = 1.0;
                         }
                         ui.add_enabled_ui(!fixed, |ui| {
-                            crate::widgets::value_field_prec(ui, &mut cfg, 1.0..=100.0, "", 48.0, 2);
+                            ui.add_sized([48.0, 0.0], egui::DragValue::new(&mut cfg).range(1.0..=100.0).fixed_decimals(2).speed(0.01));
                         });
                         config.cfg = f64::from(cfg);
                         crate::widgets::integer_value_field(ui, &mut config.steps, 1..=1000, 48.0).accessible_name(tl!("Sampling steps"));
@@ -596,7 +596,7 @@ fn model_settings_window(app: &mut PhotocraftApp, ctx: &egui::Context) {
                             config.turbo = model.is_turbo();
                             ui.label(if config.turbo { "Turbo" } else { tl!("Normal") });
                         } else {
-                            crate::widgets::checkbox(ui, &mut config.turbo, "Turbo");
+                            ui.checkbox(&mut config.turbo, "Turbo");
                         }
                         if pinned.is_none() && crate::icons::button(ui, "trash", 20.0, false, tl!("Delete")).clicked() {
                             remove = Some(name.clone());
@@ -806,7 +806,7 @@ fn current_cfg(app: &PhotocraftApp) -> f64 {
 fn cfg_controls(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
     let mut cfg = current_cfg(app) as f32;
     ui.add_enabled_ui(app.session.prefs().integrations.comfyui_model != ComfyUiModel::TurboInt8, |ui| {
-        if crate::widgets::value_field_prec(ui, &mut cfg, 1.0..=100.0, "", 42.0, 2).on_hover_text("CFG").changed() {
+        if ui.add_sized([42.0, 0.0], egui::DragValue::new(&mut cfg).range(1.0..=100.0).fixed_decimals(2).speed(0.01)).on_hover_text("CFG").changed() {
             app.ui.ai.cfg = Some(f64::from(cfg));
         }
     });
@@ -1593,7 +1593,7 @@ mod tests {
             },
             app,
         );
-        PhotocraftApp::setup_context(&h.ctx, crate::theme::ThemeKind::ALL[0]);
+        PhotocraftApp::setup_context(&h.ctx, crate::theme::AppTheme::pro());
         h.run();
         let [left, top, right, bottom] = h.state().ui.ai.rect.unwrap();
         assert!(((left + right) * 0.5 - 300.0).abs() < 2.0);
@@ -1640,7 +1640,7 @@ mod tests {
         open_model_settings(&mut app);
         app.ui.ai.model_settings_upscale_tab = true;
         let mut h = Harness::builder().with_size(vec2(1000.0, 700.0)).build_ui_state(|ui, app| model_settings_window(app, ui.ctx()), app);
-        PhotocraftApp::setup_context(&h.ctx, crate::theme::ThemeKind::ALL[0]);
+        PhotocraftApp::setup_context(&h.ctx, crate::theme::AppTheme::pro());
         h.run();
         h.get_by_label("Reset to defaults").click();
         h.run();
@@ -1675,7 +1675,7 @@ mod tests {
             },
             app,
         );
-        PhotocraftApp::setup_context(&h.ctx, crate::theme::ThemeKind::ALL[0]);
+        PhotocraftApp::setup_context(&h.ctx, crate::theme::AppTheme::pro());
         crate::test_fonts::korean(&h.ctx);
         h.run_steps(4);
         h.key_press(egui::Key::Enter);
@@ -1839,7 +1839,7 @@ mod tests {
                         },
                         app,
                     );
-                    PhotocraftApp::setup_context(&h.ctx, crate::theme::ThemeKind::ALL[0]);
+                    PhotocraftApp::setup_context(&h.ctx, crate::theme::AppTheme::pro());
                     crate::test_fonts::korean(&h.ctx);
                     h.run_steps(4);
                     let rect = h.state().ui.ai.rect.unwrap();

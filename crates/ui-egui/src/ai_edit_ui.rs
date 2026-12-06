@@ -1,12 +1,13 @@
 //! Existing file picker and command dialog, without exposing model-frame settings.
-use crate::{PhotocraftApp, state::DialogKind};
+use crate::{PhotocraftApp, dialogs::alerts};
+use craft::ui::dialog::{PromptAnswer, PromptChoice, StandardPrompt};
 use photocraft_engine::ai_cmds::{self, reference};
-use serde_json::{Map, Value, json};
+use serde_json::{Value, json};
 use std::sync::Arc;
 
-const MARK: &str = "__aiResize";
-pub fn owns(fields: &Map<String, Value>) -> bool {
-    fields.contains_key(MARK)
+struct ResizeRequest {
+    plan: Value,
+    params: Value,
 }
 
 pub fn intercept(app: &mut PhotocraftApp, command: &str, params: &Value) -> Option<Result<Value, String>> {
@@ -35,40 +36,34 @@ pub fn intercept(app: &mut PhotocraftApp, command: &str, params: &Value) -> Opti
     if plan["needsResizeApproval"] != true {
         return None;
     }
-    if let Some(existing) = app.ui.dialogs.iter().find(|d| owns(&d.fields)) {
-        return Some(Ok(json!({"dialog":existing.id,"confirmationPending":true})));
+    if let Some(id) = alerts::prompt_tagged::<ResizeRequest>(app) {
+        return Some(Ok(json!({"dialog":id.value(),"confirmationPending":true})));
     }
-    let fields = json!({MARK:true,"__label":"Resize for AI editing","plan":plan,"params":params});
-    let id = app.ui.open_dialog(DialogKind::Command, fields.as_object().cloned().unwrap_or_default());
-    Some(Ok(json!({"dialog":id,"confirmationPending":true})))
-}
-
-pub fn body(ui: &mut egui::Ui, fields: &Map<String, Value>) {
-    ui.label(tl!("The image exceeds the AI editing size. Resize the document to continue?"));
-    let plan = fields.get("plan").unwrap_or(&Value::Null);
     let size = |key: &str| {
-        plan.get(key)
-            .and_then(Value::as_array)
-            .map(|v| format!("{} × {}", v.first().and_then(Value::as_u64).unwrap_or(0), v.get(1).and_then(Value::as_u64).unwrap_or(0)))
-            .unwrap_or_default()
+        plan.get(key).and_then(Value::as_array).map(|v| format!("{} × {}", v.first().and_then(Value::as_u64).unwrap_or(0), v.get(1).and_then(Value::as_u64).unwrap_or(0))).unwrap_or_default()
     };
-    ui.label(format!("{} → {}", size("nativeSize"), size("targetSize")));
+    let message = format!("{}\n{} → {}", tl!("The image exceeds the AI editing size. Resize the document to continue?"), size("nativeSize"), size("targetSize"));
+    let prompt = StandardPrompt::custom(message).title(tl!("Resize for AI editing").to_owned())
+        .button(PromptChoice::Proceed, tl!("OK").to_owned()).button(PromptChoice::Cancel, tl!("Cancel").to_owned())
+        .tag(ResizeRequest {plan, params: params.clone()});
+    Some(alerts::open_prompt(app, prompt).map(|id| json!({"dialog":id.value(),"confirmationPending":true})).map_err(|_| tl!("Answer the open question first.").to_owned()))
 }
 
-pub fn confirm(app: &mut PhotocraftApp, fields: &Map<String, Value>) -> Result<Value, String> {
-    let mut params = fields.get("params").cloned().ok_or("Missing AI edit request")?;
-    params["resizeApproval"] = fields.get("plan").and_then(|p| p.get("approval")).cloned().ok_or("Missing resize approval")?;
-    let result = app.run("edit.promptEdit", params);
-    if result.is_ok() {
-        app.ui.ai.open = false;
-    }
-    result
-}
-
-pub fn cancelled(app: &mut PhotocraftApp, fields: &Map<String, Value>) {
-    if owns(fields) && fields.get("plan").and_then(|p| p.get("document")).and_then(Value::as_u64) == app.session.active().map(|d| d.doc.id.0) {
+pub(crate) fn answer(app: &mut PhotocraftApp, _ctx: &egui::Context, answer: &mut PromptAnswer) -> bool {
+    let Some(ResizeRequest {plan, mut params}) = answer.take_tag::<ResizeRequest>() else {return false};
+    if answer.choice == PromptChoice::Proceed {
+        let result = plan.get("approval").cloned().ok_or_else(|| "Missing resize approval".to_string()).and_then(|approval| {
+            params["resizeApproval"] = approval;
+            app.run("edit.promptEdit", params)
+        });
+        match result {
+            Ok(_) => app.ui.ai.open = false,
+            Err(error) => alerts::report_error(app, error),
+        }
+    } else if plan.get("document").and_then(Value::as_u64) == app.session.active().map(|d| d.doc.id.0) {
         app.ui.ai.open = true;
     }
+    true
 }
 
 pub fn reference_controls(app: &mut PhotocraftApp, ui: &mut egui::Ui) {

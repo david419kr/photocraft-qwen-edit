@@ -3,7 +3,7 @@
 
 use crate::common;
 use common::*;
-use photocraft_codecs::*;
+use craft_image_codecs::*;
 
 const W: u32 = 24;
 const H: u32 = 16;
@@ -159,7 +159,8 @@ fn apng(frames: u32, sixteen: bool, separate_default: bool) -> Vec<u8> {
     }
     let mut w = enc.write_header().unwrap();
     for c in COLOURS.iter().cycle().take(images.max(1) as usize) {
-        let px: Vec<u8> = if sixteen { c.iter().flat_map(|&v| [v, v]).collect::<Vec<u8>>().repeat((W * H) as usize) } else { c.repeat((W * H) as usize) };
+        let px: Vec<u8> =
+            if sixteen { c.iter().flat_map(|&v| [v, v]).collect::<Vec<u8>>().repeat((W * H) as usize) } else { c.repeat((W * H) as usize) };
         w.write_image_data(&px).unwrap();
     }
     w.finish().unwrap();
@@ -182,6 +183,7 @@ fn apng_warns_and_keeps_the_first_frame() {
     }
 }
 
+#[cfg(feature = "webp")]
 fn chunk(id: &[u8; 4], data: &[u8]) -> Vec<u8> {
     let mut c = id.to_vec();
     c.extend_from_slice(&(data.len() as u32).to_le_bytes());
@@ -192,12 +194,14 @@ fn chunk(id: &[u8; 4], data: &[u8]) -> Vec<u8> {
     c
 }
 
+#[cfg(feature = "webp")]
 fn u24(v: u32) -> [u8; 3] {
     let b = v.to_le_bytes();
     [b[0], b[1], b[2]]
 }
 
 /// An animated WebP: each frame is a full-canvas lossless still wrapped in an ANMF chunk.
+#[cfg(feature = "webp")]
 fn animated_webp(frames: &[Image]) -> Vec<u8> {
     let mut body = b"WEBP".to_vec();
     let mut vp8x = vec![0x02, 0, 0, 0]; // animation flag
@@ -223,6 +227,7 @@ fn animated_webp(frames: &[Image]) -> Vec<u8> {
     out
 }
 
+#[cfg(feature = "webp")]
 #[test]
 fn animated_webp_warns_and_keeps_the_first_frame() {
     let frames: Vec<Image> = COLOURS.iter().map(|&c| solid(c)).collect();
@@ -239,6 +244,7 @@ fn animated_webp_warns_and_keeps_the_first_frame() {
 }
 
 /// A TIFF with one IFD per entry: `(NewSubfileType, sample type)`.
+#[cfg(feature = "tiff")]
 fn tiff(ifds: &[(u32, SampleType)]) -> Vec<u8> {
     use tiff::encoder::{TiffEncoder, colortype};
     use tiff::tags::Tag;
@@ -267,6 +273,7 @@ fn tiff(ifds: &[(u32, SampleType)]) -> Vec<u8> {
 }
 
 #[test]
+#[cfg(feature = "tiff")]
 fn multi_page_tiff_warns_and_keeps_the_first_page() {
     for sample in [SampleType::U8, SampleType::U16, SampleType::F32] {
         let one = decode(&tiff(&[(0, sample)])).unwrap();
@@ -281,6 +288,7 @@ fn multi_page_tiff_warns_and_keeps_the_first_page() {
 }
 
 #[test]
+#[cfg(feature = "tiff")]
 fn tiff_thumbnails_and_masks_are_not_pages() {
     let u8 = SampleType::U8;
     // A reduced-resolution copy (bit 0) or a transparency mask (bit 2) is part of the page.
@@ -290,7 +298,7 @@ fn tiff_thumbnails_and_masks_are_not_pages() {
 }
 
 #[test]
-fn single_images_carry_no_warnings() {
+fn feature_config_single_images_carry_no_warnings() {
     for f in rw_formats() {
         let img = synth(9, 7, ChannelLayout::Rgba, SampleType::U8, 5, 0.2);
         let Ok(bytes) = encode(&img, f, &EncodeOptions::default()) else { continue };
@@ -308,6 +316,7 @@ fn warnings_survive_orientation() {
     assert_eq!(img.convert(ChannelLayout::Rgba, SampleType::U16).warnings, img.warnings);
 }
 
+#[cfg(feature = "dds")]
 /// A flagless depth still declares slices the flat reader and writer cannot retain.
 #[test]
 fn dds_depth_probe_refuses_unretained_slices_without_volume_flags() {
@@ -334,7 +343,8 @@ fn dds_depth_probe_refuses_unretained_slices_without_volume_flags() {
 /// Header-only inspection protects unretained source payloads while allowing stills and thumbnails.
 #[test]
 fn additional_images_probe_uses_container_structure_without_decoding_pixels() {
-    use photocraft_codecs::has_unretained_source_data;
+    use craft_image_codecs::has_unretained_source_data;
+    #[cfg(feature = "webp")]
     let frames: Vec<_> = COLOURS.iter().take(2).map(|&c| solid(c)).collect();
     for (bytes, multiple) in [
         (gif(1), false),
@@ -343,14 +353,23 @@ fn additional_images_probe_uses_container_structure_without_decoding_pixels() {
         (apng(1, false, false), false),
         (apng(1, false, true), true),
         (apng(2, true, false), true),
+        #[cfg(feature = "webp")]
         (animated_webp(&frames[..1]), false),
+        #[cfg(feature = "webp")]
         (animated_webp(&frames), true),
+        #[cfg(feature = "tiff")]
         (tiff(&[(0, SampleType::U8)]), false),
+        #[cfg(feature = "tiff")]
         (tiff(&[(0, SampleType::U8), (2, SampleType::U8)]), true),
+        #[cfg(feature = "tiff")]
         (tiff(&[(0, SampleType::U8), (1, SampleType::U8)]), false),
+        #[cfg(feature = "tiff")]
         (tiff(&[(4, SampleType::U8)]), false),
+        #[cfg(feature = "tiff")]
         (tiff(&[(0, SampleType::U8), (4, SampleType::U8)]), true),
+        #[cfg(feature = "tiff")]
         (tiff(&[(4, SampleType::U8), (0, SampleType::U8)]), true),
+        #[cfg(feature = "tiff")]
         (tiff(&[(0, SampleType::U8), (1, SampleType::U8), (4, SampleType::U8)]), true),
     ] {
         assert_eq!(has_unretained_source_data(&bytes).unwrap(), multiple);
@@ -367,6 +386,7 @@ fn additional_images_probe_uses_container_structure_without_decoding_pixels() {
     assert!(has_unretained_source_data(&broken).is_err(), "junk block after the first frame");
     assert!(has_unretained_source_data(&two[..two.len() - 1]).unwrap(), "two frames seen, trailer cut off");
     let image = solid(COLOURS[0]);
+    #[cfg(feature = "dds")]
     for mipmaps in [false, true] {
         let mut options = EncodeOptions::default();
         options.dds.mipmaps = mipmaps;
@@ -381,7 +401,9 @@ fn additional_images_probe_uses_container_structure_without_decoding_pixels() {
             assert!(has_unretained_source_data(&flagless).unwrap());
         }
     }
+    #[cfg(feature = "dpx")]
     let dpx = encode(&image, Format::Dpx, &Default::default()).unwrap();
+    #[cfg(feature = "dpx")]
     for little in [false, true] {
         let mut bytes = dpx.clone();
         if little {
@@ -417,6 +439,7 @@ fn additional_images_probe_uses_container_structure_without_decoding_pixels() {
     assert!(has_unretained_source_data(b"\x89PNG\r\n\x1a\n").is_err());
 }
 
+#[cfg(feature = "fits")]
 /// FITS RGB planes form one image; other cubes and later image HDUs would be discarded.
 #[test]
 fn fits_additional_images_probe_distinguishes_color_planes_and_hdus() {
@@ -455,6 +478,7 @@ fn fits_additional_images_probe_distinguishes_color_planes_and_hdus() {
 }
 
 /// Tables and extension heaps are source data even though the flat image decoder skips them.
+#[cfg(feature = "fits")]
 #[test]
 fn fits_source_probe_preserves_nonimage_payload_and_allows_empty_extensions() {
     let primary = encode(&solid(COLOURS[0]), Format::Fits, &Default::default()).unwrap();

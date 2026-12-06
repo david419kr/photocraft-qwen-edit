@@ -9,7 +9,7 @@
 use std::collections::HashMap;
 
 use crate::error::CodecError;
-use crate::format::Format;
+use crate::format::{Format, is_dicom};
 use crate::image::{ChannelLayout, Image, SampleType};
 use crate::options::Limits;
 
@@ -19,11 +19,6 @@ const UNDEFINED: u32 = 0xFFFF_FFFF;
 
 fn bad(msg: impl std::fmt::Display) -> CodecError {
     CodecError::malformed(F, msg)
-}
-
-/// A DICOM file begins with a 128-byte preamble and the `DICM` magic.
-pub(crate) fn is_dicom(b: &[u8]) -> bool {
-    b.get(128..132) == Some(b"DICM")
 }
 
 #[derive(Clone, Copy)]
@@ -254,7 +249,8 @@ pub(crate) fn decode(b: &[u8], limits: &Limits) -> Result<Image, CodecError> {
         .get(pixel.start..pixel.start.checked_add(need).ok_or_else(|| CodecError::LimitExceeded("pixel data too large".into()))?)
         .ok_or_else(|| bad("pixel data is truncated"))?;
     let out_channels = layout.channels();
-    let out_len = pixels.checked_mul(out_channels).and_then(|k| k.checked_mul(bytes_per)).ok_or_else(|| CodecError::LimitExceeded("image too large".into()))?;
+    let out_len =
+        pixels.checked_mul(out_channels).and_then(|k| k.checked_mul(bytes_per)).ok_or_else(|| CodecError::LimitExceeded("image too large".into()))?;
     let mut out = Vec::new();
     out.try_reserve_exact(out_len).map_err(|_| CodecError::LimitExceeded("cannot allocate the image".into()))?;
     // Raw sample of channel `ch` at pixel `p`, honouring the planar configuration.
@@ -367,7 +363,18 @@ mod tests {
 
     /// A DICOM with the given transfer syntax UID and data-set encoding.
     #[allow(clippy::too_many_arguments)]
-    fn synth(ts: &str, explicit: bool, big: bool, planar: u16, rows: u16, cols: u16, samples: u16, bits: u16, photometric: &str, pixels: &[u8]) -> Vec<u8> {
+    fn synth(
+        ts: &str,
+        explicit: bool,
+        big: bool,
+        planar: u16,
+        rows: u16,
+        cols: u16,
+        samples: u16,
+        bits: u16,
+        photometric: &str,
+        pixels: &[u8],
+    ) -> Vec<u8> {
         let mut b = vec![0u8; 128];
         b.extend_from_slice(b"DICM");
         // One extra meta element before the syntax, so a reader that only looks at the last

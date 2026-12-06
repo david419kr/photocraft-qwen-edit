@@ -3,7 +3,7 @@
 
 use crate::common;
 use common::*;
-use photocraft_codecs::*;
+use craft_image_codecs::*;
 
 fn photo(w: u32, h: u32, layout: ChannelLayout) -> Image {
     synth(w, h, layout, SampleType::U8, 5, 0.03)
@@ -26,8 +26,8 @@ fn jpeg_quality_of_hand_built_tables() {
     // A minimal JPEG prefix: SOI, one DQT holding the Annex K luminance table (quality 50) in
     // zig-zag order, then SOS.
     let luma: [u8; 64] = [
-        16, 11, 12, 14, 12, 10, 16, 14, 13, 14, 18, 17, 16, 19, 24, 40, 26, 24, 22, 22, 24, 49, 35, 37, 29, 40, 58, 51, 61, 60, 57, 51, 56, 55, 64, 72, 92, 78,
-        64, 68, 87, 69, 55, 56, 80, 109, 81, 87, 95, 98, 103, 104, 103, 62, 77, 113, 121, 112, 100, 120, 92, 101, 103, 99,
+        16, 11, 12, 14, 12, 10, 16, 14, 13, 14, 18, 17, 16, 19, 24, 40, 26, 24, 22, 22, 24, 49, 35, 37, 29, 40, 58, 51, 61, 60, 57, 51, 56, 55, 64,
+        72, 92, 78, 64, 68, 87, 69, 55, 56, 80, 109, 81, 87, 95, 98, 103, 104, 103, 62, 77, 113, 121, 112, 100, 120, 92, 101, 103, 99,
     ];
     let mut b = vec![0xFF, 0xD8, 0xFF, 0xDB, 0x00, 67, 0x00];
     b.extend_from_slice(&luma);
@@ -71,6 +71,7 @@ fn hostile_jpeg_tables_give_no_estimate_and_never_panic() {
     assert_eq!(jpeg_quality(&png), None);
 }
 
+#[cfg(feature = "webp")]
 #[test]
 fn webp_lossless_and_lossy_are_told_apart() {
     let img = photo(33, 21, ChannelLayout::Rgb);
@@ -87,6 +88,7 @@ fn webp_lossless_and_lossy_are_told_apart() {
     assert!(matches!(webp_encoding(&bytes), Some(WebpEncoding::Lossy { quality: Some(58..=62) })), "{:?}", webp_encoding(&bytes));
 }
 
+#[cfg(feature = "webp")]
 #[test]
 fn hostile_webp_never_panics() {
     let img = photo(24, 24, ChannelLayout::Rgb);

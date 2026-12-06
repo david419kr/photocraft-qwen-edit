@@ -11,7 +11,7 @@ LICENSES = {
     "avif-encoder.txt", "OFL-Inter.txt", "OFL-JetBrainsMono.txt", "LICENSE-lucide.txt",
     "LICENSE-translations.txt", "LICENSE-app-icon.txt", "artcraft-brand-terms.txt",
 }
-NOTICE_LICENSES = ("assets/dict/LICENSE-SCOWL.txt", "crates/algo/data/LICENSE-libfacedetection.txt")
+NOTICE_LICENSES = ("assets/dict/LICENSE-SCOWL.txt", "crates/algo/data/LICENSE-libfacedetection.txt", "licenses/fiat-crypto-0.2.9/LICENSE-MIT", "licenses/fiat-crypto-0.2.9/AUTHORS", "crates/codecs/NOTICE", "crates/codecs/LICENSE-MIT")
 
 SCRIPTS = {"install-qwen-image21.ps1", "qwen-image21-setup.py", "install-comfyui-hymt2.ps1"}
 EXPECTED = {"photocraft.exe", "portable.txt", "README.txt", "install-qwen-image21.cmd"}

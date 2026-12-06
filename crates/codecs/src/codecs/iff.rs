@@ -13,7 +13,7 @@
 
 use crate::error::CodecError;
 use crate::fidelity::Plan;
-use crate::format::Format;
+use crate::format::{Format, looks_like_iff};
 use crate::image::{ChannelLayout, Image, SampleType};
 use crate::options::Limits;
 
@@ -35,11 +35,6 @@ fn be32(b: &[u8], at: usize) -> Option<u32> {
 fn be16(b: &[u8], at: usize) -> Option<u16> {
     let s = b.get(at..at.checked_add(2)?)?.try_into().ok()?;
     Some(u16::from_be_bytes(s))
-}
-
-/// `FORM` + a bitmap type (`ILBM` interleaved, `PBM ` chunky) at offset 8.
-pub(crate) fn looks_like_iff(b: &[u8]) -> bool {
-    b.get(0..4) == Some(b"FORM") && matches!(b.get(8..12), Some(b"ILBM" | b"PBM "))
 }
 
 /// Bitplanes of a "deep" ILBM: red, green and blue, 8 each, least significant bit first.
@@ -190,7 +185,8 @@ pub(crate) fn decode(b: &[u8], limits: &Limits) -> Result<Image, CodecError> {
     for row in stored.chunks_mut(plane_row.max(1)).take(total_rows) {
         match h.compression {
             0 => {
-                let src = body.get(cursor..cursor.checked_add(plane_row).ok_or_else(|| bad("BODY overflow"))?).ok_or_else(|| bad("truncated BODY data"))?;
+                let src =
+                    body.get(cursor..cursor.checked_add(plane_row).ok_or_else(|| bad("BODY overflow"))?).ok_or_else(|| bad("truncated BODY data"))?;
                 let n = row.len().min(src.len());
                 row[..n].copy_from_slice(&src[..n]);
                 cursor += plane_row;
@@ -203,7 +199,8 @@ pub(crate) fn decode(b: &[u8], limits: &Limits) -> Result<Image, CodecError> {
     }
 
     let mut out = Vec::new();
-    out.try_reserve_exact(w.saturating_mul(hh).saturating_mul(layout.channels())).map_err(|_| CodecError::LimitExceeded("cannot allocate the image".into()))?;
+    out.try_reserve_exact(w.saturating_mul(hh).saturating_mul(layout.channels()))
+        .map_err(|_| CodecError::LimitExceeded("cannot allocate the image".into()))?;
     let planes = usize::from(h.planes);
     for y in 0..hh {
         for x in 0..w {
@@ -215,7 +212,8 @@ pub(crate) fn decode(b: &[u8], limits: &Limits) -> Result<Image, CodecError> {
             let c = if h.planes == DEEP_PLANES { [index as u8, (index >> 8) as u8, (index >> 16) as u8] } else { palette(index) };
             out.extend_from_slice(&c);
             if h.masking != 0 {
-                let opaque = if h.masking == 1 { bit_at(&stored, (y * rows_planes + planes) * plane_row, x) } else { index != usize::from(h.transparent) };
+                let opaque =
+                    if h.masking == 1 { bit_at(&stored, (y * rows_planes + planes) * plane_row, x) } else { index != usize::from(h.transparent) };
                 out.push(if opaque { 255 } else { 0 });
             }
         }

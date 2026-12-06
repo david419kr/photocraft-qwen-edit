@@ -1,4 +1,4 @@
-use photocraft_codecs::{ChannelLayout, EncodeOptions, Format, Image, Metadata, SampleType, decode, encode, encode_png_indexed_clean};
+use craft_image_codecs::{ChannelLayout, EncodeOptions, Format, Image, Metadata, SampleType, decode, encode, encode_png_indexed_clean};
 
 fn clean() -> EncodeOptions {
     EncodeOptions { embed_metadata: false, embed_icc: false, png_scrub_alpha_lsb: true, ..Default::default() }
@@ -99,7 +99,7 @@ fn streamed_clean_png_matches_whole_encoding_at_both_depths() {
         for options in [clean(), EncodeOptions::default()] {
             let whole = decode(&encode(&source, Format::Png, &options).unwrap()).unwrap();
             let mut bytes = Vec::new();
-            let mut rows = photocraft_codecs::PngRows::new(&mut bytes, &source, 2, &options).unwrap();
+            let mut rows = craft_image_codecs::PngRows::new(&mut bytes, &source, 2, &options).unwrap();
             rows.push(&source).unwrap();
             rows.push(&source).unwrap();
             rows.finish().unwrap();

@@ -7,7 +7,7 @@
 use crate::common;
 use common::Rng;
 use common::tiffgen::*;
-use photocraft_codecs::*;
+use craft_image_codecs::*;
 
 const ORDERS: [(bool, bool); 4] = [(true, false), (false, false), (true, true), (false, true)];
 
@@ -338,7 +338,8 @@ fn alpha_after_an_unspecified_extra_sample_is_kept() {
                 // The colour samples, then the second extra sample (the alpha).
                 let want: Vec<u8> = want_all.chunks(spp * bps).flat_map(|p| [&p[..color * bps], &p[(color + 1) * bps..]].concat()).collect();
                 for planar in [false, true] {
-                    let chunks = if planar { planar_strips(&file, w, h, spp, bps, 2) } else { file.chunks(w * spp * bps * 2).map(<[u8]>::to_vec).collect() };
+                    let chunks =
+                        if planar { planar_strips(&file, w, h, spp, bps, 2) } else { file.chunks(w * spp * bps * 2).map(<[u8]>::to_vec).collect() };
                     let mut d = Dir { entries: base(w as u32, h as u32, bits, spp as u16, photometric), chunks, tiled: false }
                         .tag(278, LONG, &[2])
                         .tag(339, SHORT, &vec![u64::from(format); spp])
@@ -379,6 +380,21 @@ fn associated_alpha_is_made_straight() {
     let d = strips(1, 1, 16, 2, 1, 1, &px16).tag(338, SHORT, &[1]);
     let img = decode_ok(&build(false, false, &[d], &[0]).bytes);
     assert_eq!(img.to_u16_samples().unwrap(), [32768, 32768]);
+}
+
+#[test]
+fn ink_set_and_extra_samples_are_listed() {
+    let px = [10u8, 20, 30, 40, 17, 128];
+    let d = strips(1, 1, 8, 6, 5, 1, &px).tag(332, SHORT, &[2]).tag(338, SHORT, &[0, 1]);
+    let info = tiff_info(&build(true, false, &[d], &[0]).bytes).unwrap();
+    use ExtraSampleKind::*;
+    assert_eq!((info.pages[0].ink_set, &info.pages[0].extra_samples[..]), (Some(InkSet::InkNames), &[Unspecified, AssociatedAlpha][..]));
+    let d = strips(1, 1, 8, 6, 5, 1, &px).tag(332, SHORT, &[7]).tag(338, SHORT, &[2, 5]);
+    let info = tiff_info(&build(true, false, &[d], &[0]).bytes).unwrap();
+    assert_eq!((info.pages[0].ink_set, &info.pages[0].extra_samples[..]), (Some(InkSet::Invalid(7)), &[UnassociatedAlpha, Invalid(5)][..]));
+    let d = strips(1, 1, 8, 4, 5, 1, &px[..4]);
+    let info = tiff_info(&build(true, false, &[d], &[0]).bytes).unwrap();
+    assert_eq!((info.pages[0].ink_set, &info.pages[0].extra_samples[..]), (None, &[][..]));
 }
 
 #[test]
@@ -509,13 +525,21 @@ fn every_ifd_and_subifd_is_listed_and_decodable() {
         use TiffPageKind::*;
         assert_eq!(
             summary,
-            [(4, None, ReducedResolution), (9, None, Page), (3, Some(1), ReducedResolution), (2, Some(1), ReducedResolution), (9, None, Mask), (5, None, Page)]
+            [
+                (4, None, ReducedResolution),
+                (9, None, Page),
+                (3, Some(1), ReducedResolution),
+                (2, Some(1), ReducedResolution),
+                (9, None, Mask),
+                (5, None, Page)
+            ]
         );
         assert_eq!(info.pages[1].ifd_offset, b.ifd_at[1]);
         assert_eq!((info.default_page(), info.page_count()), (Some(1), 2));
         // Like Photoshop: the first full-resolution page opens; the thumbnail is skipped.
         let img = decode_ok(&b.bytes);
         assert_eq!((img.dimensions(), img.data()[0]), ((9, 7), 2));
+        assert_eq!(probe_size(&b.bytes).unwrap(), (9, 7), "the header probe sizes the page decode opens");
         assert_eq!(img.warnings, [DecodeWarning::MorePages { total: Some(2) }]);
         // Every directory decodes on request.
         for (i, (w, level)) in [(4, 1u8), (9, 2), (3, 5), (2, 6), (9, 3), (5, 4)].into_iter().enumerate() {
@@ -531,6 +555,7 @@ fn a_file_of_only_thumbnails_still_opens() {
     let b = build(true, false, &[gray_page(4, 3, 7, Some(1))], &[0]);
     assert_eq!(tiff_info(&b.bytes).unwrap().default_page(), Some(0));
     assert_eq!(decode_ok(&b.bytes).data()[0], 7);
+    assert_eq!(probe_size(&b.bytes).unwrap(), (4, 3));
 }
 
 #[test]
@@ -675,6 +700,9 @@ fn hostile_sizes_and_counts_are_refused_without_allocating() {
             patch_value(&mut b, little, big, 0, 256, 0, wv);
             patch_value(&mut b, little, big, 0, 257, 0, hv);
             assert!(decode(&b.bytes).is_err(), "{wv}x{hv}");
+            if wv > 300_000 || hv > 300_000 {
+                assert!(matches!(probe_size(&b.bytes), Err(CodecError::LimitExceeded(_))), "{wv}x{hv}: probe");
+            }
             assert!(decode_with(&b.bytes, &DecodeOptions { limits: Limits::none(), ..Default::default() }).is_err(), "{wv}x{hv} without limits");
         }
         // A strip-offset count far past the end of the file.
@@ -778,10 +806,15 @@ fn zoo() -> Vec<Vec<u8>> {
 }
 
 fn poke(bytes: &[u8]) {
+    poke_all(bytes);
+}
+
+fn poke_all(bytes: &[u8]) {
     let _ = decode(bytes);
     let _ = decode_with(bytes, &DecodeOptions { limits: Limits { max_alloc: 16 << 20, ..Limits::default() }, ..Default::default() });
     let _ = exif_orientation(bytes);
     let _ = tiff_orientation(bytes);
+    let _ = probe_size(bytes);
     if let Ok(info) = tiff_info(bytes) {
         for i in 0..info.pages.len().min(8) {
             let _ = decode_tiff_page(bytes, i, &DecodeOptions::default());
@@ -791,23 +824,30 @@ fn poke(bytes: &[u8]) {
 
 #[test]
 fn zoo_decodes_and_never_panics_when_cut_or_corrupted() {
-    for f in zoo() {
+    // CRAFT_HOSTILE_DIVISOR=N (pull requests) runs every N-th cut and flip, from a different offset
+    // for each file, and 1/N of the random rounds.
+    let step = craft_media_testkit::hostile::divisor();
+    for (k, f) in zoo().into_iter().enumerate() {
         let info = tiff_info(&f).unwrap();
         for i in 0..info.pages.len() {
             decode_tiff_page(&f, i, &DecodeOptions::default()).unwrap();
         }
-        for cut in 0..f.len() {
+        for cut in (0..f.len()).filter(|cut| (cut + k) % step == 0) {
             poke(&f[..cut]);
         }
-        for i in 0..f.len() {
-            for flip in [0xffu8, 0x80, 0x01] {
+        for i in (0..f.len()).filter(|i| (i + k) % step == 0) {
+            // nightly flips each byte three ways; the gate one way per byte, rotating, so the sampled bytes together see all
+            let flips = [0xffu8, 0x80, 0x01];
+            let one = [flips[(i / step) % 3]];
+            for flip in if step == 1 { &flips[..] } else { &one[..] } {
+                let flip = *flip;
                 let mut g = f.clone();
                 g[i] ^= flip;
                 poke(&g);
             }
         }
         let mut r = Rng::new(f.len() as u64);
-        for _ in 0..300 {
+        for _ in 0..300usize.div_ceil(step) {
             let mut g = f.clone();
             for _ in 0..4 {
                 let i = (r.next_u64() as usize) % g.len();
@@ -838,110 +878,4 @@ fn zoo_long_random_mutations() {
         }
         poke(&g);
     }
-}
-
-/// A 64-bit gray page whose strips decode through a scratch buffer four times the size of their
-/// output rows: every sample of row `y` is `y << 48` (it reads back as the 16-bit value `y`).
-fn wide_gray(w: u32, h: u32, rows: u32) -> Vec<u8> {
-    let px: Vec<u8> = (0..h).flat_map(|y| (0..w).flat_map(move |_| (u64::from(y) << 48).to_le_bytes())).collect();
-    build(true, false, &[strips(w, h, 64, 1, 1, rows, &px)], &[0]).bytes
-}
-
-/// Decode options whose only change from the defaults is `max_alloc`.
-fn with_max_alloc(max_alloc: u64) -> DecodeOptions {
-    DecodeOptions { limits: Limits { max_alloc, ..Limits::default() }, ..Default::default() }
-}
-
-/// A strip's scratch buffer is charged against `max_alloc` next to the output it decodes into.
-#[test]
-fn strip_scratch_counts_against_max_alloc() {
-    // 64×64: an 8 KiB 16-bit output, but its one strip is 32 KiB of 64-bit samples, decoded
-    // into a scratch buffer held next to the output. The two together are over 36 KiB.
-    let file = wide_gray(64, 64, 64);
-    let r = decode_with(&file, &with_max_alloc(36 << 10));
-    assert!(matches!(r, Err(CodecError::LimitExceeded(_))), "output plus strip scratch over max_alloc: {:?}", r.map(|i| i.data().len()));
-    // With room for both it decodes.
-    let img = decode_with(&file, &with_max_alloc(48 << 10)).unwrap();
-    assert_eq!(img.to_u16_samples().unwrap()[64 * 63], 63);
-}
-
-/// A page's strip tables are charged against `max_alloc` before the `tiff` crate reads them:
-/// it reads both tables in full while it opens the directory, under its own default limits.
-/// A 1x65536 gray page in one-row strips holds a 64 KiB image but 65536 strips, 1 MiB of
-/// tables as the decoder keeps them. Under a 512 KiB budget it used to open the decoder (and
-/// allocate those tables) before the band worker's budget refused it; it is now refused first.
-#[test]
-fn strip_tables_are_refused_before_the_decoder_opens() {
-    let h = 65_536u32;
-    let file = build(true, false, &[strips(1, h, 8, 1, 1, 1, &vec![7u8; h as usize])], &[0]).bytes;
-    match decode_with(&file, &with_max_alloc(512 << 10)) {
-        Err(CodecError::LimitExceeded(m)) => assert!(m.contains("tables") && m.contains("65536 chunks"), "{m}"),
-        other => panic!("tables over max_alloc must be refused: {:?}", other.map(|i| i.data().len())),
-    }
-    // With room for the image and one worker's tables it decodes.
-    let img = decode_with(&file, &with_max_alloc(4 << 20)).unwrap();
-    assert_eq!(img.dimensions(), (1, h));
-    assert!(img.data().iter().all(|&v| v == 7));
-}
-
-/// Room for one worker's scratch decodes every strip with that one worker, each in its place.
-#[test]
-fn a_tight_budget_decodes_its_strips_one_after_another() {
-    // 64×512 in eight 32 KiB strips: a 64 KiB output with room for only one strip's scratch
-    // beside it, so the bands are decoded by one worker, in order, and still land in place.
-    let file = wide_gray(64, 512, 64);
-    let img = decode_with(&file, &with_max_alloc((64 + 40) << 10)).unwrap();
-    let v = img.to_u16_samples().unwrap();
-    for y in 0..512 {
-        assert_eq!(v[y * 64], y as u16, "row {y}");
-        assert_eq!(v[y * 64 + 63], y as u16, "row {y}");
-    }
-    // Unlimited, the same file decodes the same in parallel.
-    assert_eq!(decode(&file).unwrap().to_u16_samples().unwrap(), v);
-}
-
-/// The `tiff` crate decodes each row of a floating-point-predicted tile into a buffer of the
-/// declared tile width. A 64x64 page declaring TileWidth 0xFFFFFFFF asked for about 103 GB
-/// there, unbudgeted (an allocation failure aborts); it is now refused with a limit error.
-#[test]
-fn a_float_predictor_row_of_a_hostile_tile_width_is_refused() {
-    let (w, h) = (64u32, 64u32);
-    let tile = vec![0u8; (w * h * 3 * 8) as usize];
-    let d = Dir { entries: base(w, h, 64, 3, 2), chunks: vec![tile], tiled: true }
-        .tag(322, LONG, &[0xFFFF_FFFF])
-        .tag(323, LONG, &[u64::from(h)])
-        .tag(317, SHORT, &[3])
-        .tag(339, SHORT, &[3]);
-    let file = build(true, false, &[d], &[0]).bytes;
-    let r = decode_with(&file, &with_max_alloc(1 << 30));
-    assert!(matches!(r, Err(CodecError::LimitExceeded(_))), "{:?}", r.map(|i| i.data().len()));
-}
-
-/// The JPEG headers of every tile are read before the decode. 65536 JPEG tiles that all span
-/// the same 512 KiB without a 0xFF (the file's own offset and byte-count tables) made that read
-/// step through about 34 billion bytes; it is now bounded by the file's length (plus a few steps
-/// per tile), and the page is refused at once.
-#[test]
-fn overlapping_jpeg_tiles_without_markers_are_refused_quickly() {
-    let (w, h, tile) = (4096u32, 4096u32, 16u32);
-    let n = ((w / tile) * (h / tile)) as usize;
-    let mut entries = base(w, h, 8, 1, 1);
-    entries.retain(|e| e.0 != 259);
-    // The tables are the first thing after the header, at 8: every tile spans both of them
-    // (LONG offsets of 8 and counts of 8n, neither holding a 0xFF byte).
-    let offsets = vec![8u64; n];
-    let counts = vec![8 * n as u64; n];
-    let d = Dir { entries, chunks: Vec::new(), tiled: true }
-        .tag(259, SHORT, &[7])
-        .tag(322, LONG, &[u64::from(tile)])
-        .tag(323, LONG, &[u64::from(tile)])
-        .tag(324, LONG, &offsets)
-        .tag(325, LONG, &counts);
-    let file = build(true, false, &[d], &[0]).bytes;
-    assert!(file.len() > 8 + 8 * n, "the tables are in the file");
-    assert!(!file[8..8 + 8 * n].contains(&0xFF), "no marker in the tiles");
-    let started = std::time::Instant::now();
-    let r = decode(&file);
-    assert!(matches!(r, Err(CodecError::InvalidImage(_))), "{:?}", r.map(|i| i.data().len()));
-    assert!(started.elapsed() < std::time::Duration::from_secs(30), "took {:?}", started.elapsed());
 }

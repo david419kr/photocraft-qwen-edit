@@ -2,12 +2,12 @@
 //! release:
 //!
 //! ```sh
-//! cargo test --release -p photocraft-codecs --test it -- tiff_bench:: --ignored --nocapture
+//! cargo test --release -p craft-image-codecs --test it -- tiff_bench:: --ignored --nocapture
 //! ```
 
 use crate::common;
 use common::tiffgen::*;
-use photocraft_codecs::*;
+use craft_image_codecs::*;
 use std::time::Instant;
 
 const W: u32 = 6336;
@@ -78,9 +78,11 @@ fn time(name: &str, bytes: &[u8]) {
 fn decode_30mp() {
     let rgb = pixels(3);
     let img = Image::from_u8(W, H, ChannelLayout::Rgb, rgb.clone()).unwrap();
-    for (name, c) in
-        [("strips, none", TiffCompression::None), ("strips, LZW + predictor", TiffCompression::Lzw), ("strips, Deflate + predictor", TiffCompression::Deflate)]
-    {
+    for (name, c) in [
+        ("strips, none", TiffCompression::None),
+        ("strips, LZW + predictor", TiffCompression::Lzw),
+        ("strips, Deflate + predictor", TiffCompression::Deflate),
+    ] {
         let bytes = encode(&img, Format::Tiff, &EncodeOptions { tiff_compression: c, ..Default::default() }).unwrap();
         time(&format!("RGB 8 {name}"), &bytes);
     }
