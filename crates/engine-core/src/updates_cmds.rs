@@ -180,7 +180,7 @@ mod tests {
 
     #[test]
     fn commands_are_nonblocking_deduplicated_and_queryable_without_a_document() {
-        let mut s = Session::new();
+        let mut s = crate::session();
         let (tx, rx) = std::sync::mpsc::channel();
         let mut rx = Some(rx);
         s.updates.check = Some(Box::new(move || Ok(rx.take().expect("only one worker"))));
@@ -196,7 +196,7 @@ mod tests {
 
     #[test]
     fn graceful_failures_and_preference_compatibility() {
-        let mut s = Session::new();
+        let mut s = crate::session();
         assert!(s.execute("help.checkForUpdates", json!({})).is_err());
         for p in [Value::Null, json!([]), json!({"url": "evil"}), json!("bad")] {
             assert!(s.execute("updates.status", p.clone()).is_err());
@@ -215,7 +215,7 @@ mod tests {
         assert!(s.prefs().general.automatic_update_check);
         s.execute("prefs.set", json!({"path": "general.automaticUpdateCheck", "value": false})).unwrap();
         let saved = s.prefs_to_json();
-        let mut restored = Session::new();
+        let mut restored = crate::session();
         restored.load_prefs_json(&saved).unwrap();
         assert!(!restored.prefs().general.automatic_update_check);
     }

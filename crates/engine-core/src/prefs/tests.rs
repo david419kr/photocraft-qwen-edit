@@ -4,7 +4,7 @@ use crate::prefs::SavedPrefsExt;
 
 #[test]
 fn invalid_sibling_preferences_preserve_qwen_settings() {
-    let mut s = Session::new();
+    let mut s = crate::session();
     let invalid = s
         .load_prefs_json(
             r#"{"general":{"beepWhenDone":"invalid","automaticUpdateCheck":false},"interface":{"language":"ko"},"integrations":{"comfyuiCustomModels":"mine.safetensors","comfyuiTranslatePrompt":true,"comfyuiUrl":"http://127.0.0.1:8189"}}"#,
@@ -17,19 +17,19 @@ fn invalid_sibling_preferences_preserve_qwen_settings() {
     assert_eq!(s.prefs().integrations.comfyui_custom_models, "mine.safetensors");
     assert!(s.prefs().integrations.comfyui_translate_prompt);
     assert_eq!(s.prefs().integrations.comfyui_url, "http://127.0.0.1:8189");
-    let mut loaded = Session::new();
+    let mut loaded = crate::session();
     assert!(loaded.load_prefs_json(&s.prefs_to_json()).unwrap().is_empty());
     assert_eq!(loaded.prefs().integrations, s.prefs().integrations);
 }
 
 #[test]
 fn automatic_update_check_defaults_and_round_trips() {
-    let mut s = Session::new();
+    let mut s = crate::session();
     s.load_prefs_json(r#"{"general":{"beepWhenDone":true}}"#).unwrap();
     assert!(s.prefs().general.automatic_update_check);
     s.execute("prefs.set", json!({"path":"general.automaticUpdateCheck","value":false})).unwrap();
     assert!(s.execute("prefs.set", json!({"path":"general.automaticUpdateCheck","value":"no"})).is_err());
-    let mut loaded = Session::new();
+    let mut loaded = crate::session();
     loaded.load_prefs_json(&s.prefs_to_json()).unwrap();
     assert!(!loaded.prefs().general.automatic_update_check);
     assert!(loaded.prefs().general.beep_when_done);
@@ -37,7 +37,7 @@ fn automatic_update_check_defaults_and_round_trips() {
 
 #[test]
 fn retired_model_ids_do_not_discard_unrelated_preferences_or_custom_registrations() {
-    let mut s = Session::new();
+    let mut s = crate::session();
     s.load_prefs_json(r#"{"interface":{"language":"ko"},"integrations":{"comfyuiModel":"retiredModel","comfyuiCustomModels":"mine.safetensors"}}"#).unwrap();
     assert_eq!(s.prefs().integrations.comfyui_model, ComfyUiModel::QwenImage21);
     assert_eq!(s.prefs().interface.language, "ko");
@@ -58,7 +58,7 @@ fn custom_checkpoint_text_validates_extensions_and_round_trips() {
     session.execute("prefs.set", json!({"path":"integrations.comfyuiCustomModel","value":"first.safetensors"})).unwrap();
     session.execute("prefs.set", json!({"path":"integrations.comfyuiModel","value":"custom"})).unwrap();
     assert!(session.execute("prefs.set", json!({"path":"integrations.comfyuiCustomModels","value":"bad.gguf"})).is_err());
-    let mut reopened = Session::new();
+    let mut reopened = crate::session();
     reopened.load_prefs_json(&session.prefs_to_json()).unwrap();
     assert_eq!(reopened.prefs().integrations, session.prefs().integrations);
     assert_eq!(ComfyUiModel::Custom.default_steps(), 25);

@@ -916,7 +916,7 @@ fn small_feathered_tools_work_on_large_sparse_documents_at_every_depth() {
 #[test]
 fn unclipped_marquee_keeps_its_size_through_moves_and_history() {
     for (x, y, w, h) in [(50, 25, 100, 50), (-20, 25, 100, 50), (20, -20, 50, 100), (20, 80, 50, 100), (120, 120, 150, 120)] {
-        let mut s = Session::new();
+        let mut s = crate::session();
         s.execute("file.new", json!({"width": 100, "height": 100})).unwrap();
         s.execute("select.rect", json!({"x": x, "y": y, "width": w, "height": h, "clipToCanvas": false})).unwrap();
         let original = Rect::from_xywh(x, y, w, h);
@@ -940,7 +940,7 @@ fn unclipped_marquee_keeps_its_size_through_moves_and_history() {
 fn unclipped_marquee_combines_the_full_selection() {
     for clip in [true, false] {
         for (mode, expected) in [("add", Rect::new(0, 25, 150, 75)), ("subtract", Rect::new(80, 25, 150, 75)), ("intersect", Rect::new(50, 25, 80, 75))] {
-            let mut s = Session::new();
+            let mut s = crate::session();
             s.execute("file.new", json!({"width": 100, "height": 100})).unwrap();
             s.execute("select.rect", json!({"x": 50, "y": 25, "width": 100, "height": 50, "clipToCanvas": false})).unwrap();
             s.execute("select.rect", json!({"x": 0, "y": 25, "width": 80, "height": 50, "clipToCanvas": clip, "mode": mode})).unwrap();
@@ -954,7 +954,7 @@ fn unclipped_marquee_feather_and_ellipse_match_a_larger_canvas() {
     for ellipse in [false, true] {
         for feather in [0.0, 2.0] {
             let make = |size| {
-                let mut s = Session::new();
+                let mut s = crate::session();
                 s.execute("file.new", json!({"width": size, "height": size})).unwrap();
                 s.execute("select.rect", json!({"x": 50, "y": 25, "width": 100, "height": 50, "ellipse": ellipse, "feather": feather, "clipToCanvas": false}))
                     .unwrap();
@@ -980,7 +980,7 @@ fn unclipped_marquee_rejects_unbounded_sizes_without_changing_selection() {
 fn unclipped_marquee_feather_combines_without_losing_distant_pixels() {
     for clip in [true, false] {
         for mode in ["add", "subtract"] {
-            let mut s = Session::new();
+            let mut s = crate::session();
             s.execute("file.new", json!({"width": 100, "height": 100})).unwrap();
             s.execute("select.rect", json!({"x": 120, "y": 25, "width": 20, "height": 20, "clipToCanvas": false})).unwrap();
             s.execute("select.rect", json!({"x": 10, "y": 10, "width": 20, "height": 20, "clipToCanvas": clip, "feather": 2, "mode": mode})).unwrap();
