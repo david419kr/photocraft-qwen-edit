@@ -208,6 +208,8 @@ fn prompt_for(app: Box<PhotocraftApp>, command: &str, os: craft::host::target::O
     );
     PhotocraftApp::setup_context(&h.ctx, crate::theme::AppTheme::pro());
     craft::ui::testing::windows::set_os(&h.ctx, os);
+    let ctx = h.ctx.clone();
+    h.state_mut().framework_before_input(&ctx);
     assert!(intercept(h.state_mut(), command, &Value::Null));
     // The first pass opens the question, the second draws it, the third shows it to the access tree.
     h.run_steps(3);
