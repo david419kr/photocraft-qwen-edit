@@ -715,7 +715,9 @@ fn match_color_source_layer_preview_and_ok_edit_only_the_target() {
             let id = open(&mut app, command).unwrap();
             set(&mut app, id, "source", json!(source_index.to_string()));
             passes(&mut app, 2);
-            if let Some(layer) = layer { set(&mut app, id, "sourceLayer", json!(layer)); }
+            if let Some(layer) = layer {
+                set(&mut app, id, "sourceLayer", json!(layer));
+            }
             assert!(ok(&mut app, id));
             let st = app.session.active().unwrap();
             let got = st.doc.layers[0].surface().unwrap().pixel(24, 16);
@@ -2006,7 +2008,7 @@ fn preview_source_revisions_follow_only_referenced_documents() {
 /// colour picked under Other… change the edge colour OK applies.
 #[test]
 fn black_point_compensation_is_spelled_out_fork_contract() {
-    assert_eq!(source_label("bpc"), "Black Point Compensation");
+    assert_eq!(Param::parse_list("{bpc:bool}")[0].label.as_str(), "Black Point Compensation");
     // English is the source: it has no catalog.
     for lang in crate::i18n::Lang::all().filter(|l| l.code() != "en") {
         assert!(crate::i18n::has(lang, "Black Point Compensation"), "{lang:?}");
@@ -2021,17 +2023,17 @@ fn missing_generated_filter_labels(lang: crate::i18n::Lang) -> std::collections:
         }
     };
     for c in photocraft_engine::command_specs().iter().filter(|c| c.id.starts_with("filter.") || c.id.starts_with("image.adjustments.")) {
-        for p in parse_spec(c.params) {
-            if !p.key.chars().all(|c| c.is_ascii_alphanumeric()) || matches!(p.kind, Kind::Json) {
+        for p in Param::parse_list(c.params) {
+            if !p.key.chars().all(|c| c.is_ascii_alphanumeric()) {
                 continue;
             }
-            check(source_label(&p.key));
-            if let Kind::Choice { options, .. } = &p.kind {
-                for choice in options {
+            check(p.label.as_str().to_owned());
+            if let ParamKind::Choice { options, .. } = &p.kind {
+                for (choice, label) in options {
                     // Only symbolic options are UI choices; registry docs also contain
                     // colour syntax and array notation, which are not translatable names.
                     if choice.chars().all(|c| c.is_ascii_alphanumeric()) {
-                        check(source_label(choice));
+                        check(label.as_str().to_owned());
                     }
                 }
             }
@@ -2084,10 +2086,10 @@ fn select_dialogs_are_translated_in_every_language() {
             if !crate::i18n::has(lang, title) {
                 check(format!("{title}…"));
             }
-            for p in parse_spec(c.params) {
-                check(source_label(&p.key));
-                if let Kind::Choice { options: choices, .. } = p.kind {
-                    choices.iter().for_each(|choice| check(source_label(choice)));
+            for p in Param::parse_list(c.params) {
+                check(p.label.as_str().to_owned());
+                if let ParamKind::Choice { options: choices, .. } = p.kind {
+                    choices.iter().for_each(|(_, label)| check(label.as_str().to_owned()));
                 }
             }
         }
@@ -2098,9 +2100,9 @@ fn select_dialogs_are_translated_in_every_language() {
 #[test]
 fn select_and_mask_output_choices_are_translated() {
     let spec = photocraft_engine::commands::find("select.refineEdge").unwrap().params;
-    let p = parse_spec(spec).into_iter().find(|p| p.key == "output").unwrap();
-    let Kind::Choice { options: choices, .. } = p.kind else { panic!("output is not a choice") };
-    let labels: Vec<String> = choices.iter().map(|c| source_label(c)).collect();
+    let p = Param::parse_list(spec).into_iter().find(|p| p.key == "output").unwrap();
+    let ParamKind::Choice { options: choices, .. } = p.kind else { panic!("output is not a choice") };
+    let labels: Vec<String> = choices.iter().map(|(_, label)| label.as_str().to_owned()).collect();
     assert_eq!(labels, ["Selection", "Layer Mask", "New Layer", "New Layer With Mask", "New Document", "New Document With Mask"]);
     for lang in crate::i18n::Lang::all().filter(|l| l.code() != "en") {
         for label in &labels {

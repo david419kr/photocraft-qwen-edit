@@ -135,8 +135,8 @@ mod native;
 
 #[cfg(test)]
 mod tests {
-    use crate::prefs::SavedPrefsExt;
     use super::*;
+    use crate::prefs::SavedPrefsExt;
 
     #[test]
     fn preferences_round_trip_per_model() {

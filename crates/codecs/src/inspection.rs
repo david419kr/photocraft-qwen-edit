@@ -158,11 +158,8 @@ pub fn inspect_raster(bytes: &[u8]) -> Result<Option<RasterInspection>, CodecErr
                 image::ExtendedColorType::Rgba16 => (4, 16, RasterColorType::Rgba),
                 _ => (4, 8, RasterColorType::Other),
             };
-            let (palette, transparent_index) = if format == Format::Gif {
-                crate::gif_palette(bytes).map_or((None, None), |(p, t)| (Some(p), t))
-            } else {
-                (crate::bmp_palette(bytes)?, None)
-            };
+            let (palette, transparent_index) =
+                if format == Format::Gif { crate::gif_palette(bytes).map_or((None, None), |(p, t)| (Some(p), t)) } else { (crate::bmp_palette(bytes)?, None) };
             let (channels, color) = if format == Format::Gif { (1, RasterColorType::Indexed) } else { (channels, color) };
             RasterInspection { width, height, channels, bits_per_sample: bits, color_type: color, palette, transparent_index }
         }

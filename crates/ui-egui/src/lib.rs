@@ -25,7 +25,6 @@ macro_rules! tl {
     };
 }
 pub mod ai_bar;
-mod widgets;
 pub mod ai_edit_ui;
 mod ai_prompt_info;
 mod brush_mode_menu;
@@ -42,6 +41,7 @@ pub mod file_open;
 pub mod frame_stages;
 pub mod gpu_memo;
 pub mod gpu_status;
+mod widgets;
 #[cfg(all(test, not(target_arch = "wasm32")))]
 mod gpu_tests {
     mod full_res_preview;
@@ -53,12 +53,12 @@ mod icon_data;
 pub mod icons;
 pub mod jobs_ui;
 pub(crate) mod last_brush;
+#[cfg(test)]
+mod layer_via_label_tests;
 pub mod levels_clipping;
 pub mod links;
 pub mod memory_warning;
 pub mod menu_catalog;
-#[cfg(test)]
-mod layer_via_label_tests;
 pub mod menus;
 mod modifier_keys;
 pub mod monitor_status;
@@ -72,9 +72,9 @@ pub(crate) mod scratch_reads;
 pub mod state;
 pub mod texel_guard;
 pub mod theme;
-pub mod updates;
 pub mod tone;
 pub(crate) mod tool_memory;
+pub mod updates;
 pub mod updates_ui;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod warm;

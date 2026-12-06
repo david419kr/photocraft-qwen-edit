@@ -59,10 +59,7 @@ fn ffmpegs_rgb_is_line_interleaved_and_unsupported() {
     let Some(ffmpeg) = craft_media_testkit::ffmpeg() else { return };
     let dir = craft_media_testkit::fixture_subdir("jpegls");
     let file = dir.join("ffmpeg_rgb.jls");
-    run(
-        &ffmpeg,
-        &["-f", "lavfi", "-i", &format!("testsrc2=size={W}x{H}:rate=1"), "-frames:v", "1", "-pix_fmt", "rgb24", file.to_str().expect("path")],
-    );
+    run(&ffmpeg, &["-f", "lavfi", "-i", &format!("testsrc2=size={W}x{H}:rate=1"), "-frames:v", "1", "-pix_fmt", "rgb24", file.to_str().expect("path")]);
     assert!(matches!(decode(&std::fs::read(&file).expect("read")), Err(CodecError::Unsupported { .. })));
 }
 

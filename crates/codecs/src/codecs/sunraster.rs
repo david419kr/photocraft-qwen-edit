@@ -162,8 +162,8 @@ pub(crate) fn encode(src: &Image, plan: Plan) -> Result<Vec<u8>, CodecError> {
     if data.len() != wu * hu * bytes {
         return Err(enc("the image has the wrong number of samples".into()));
     }
-    let mut out = reserve(HEADER.checked_add(len as usize).ok_or_else(|| enc("image too large".into()))?)
-        .map_err(|_| enc("the image is too large to encode".into()))?;
+    let mut out =
+        reserve(HEADER.checked_add(len as usize).ok_or_else(|| enc("image too large".into()))?).map_err(|_| enc("the image is too large to encode".into()))?;
     for v in [MAGIC, w, h, depth as u32, len, 3, 0, 0] {
         out.extend_from_slice(&v.to_be_bytes());
     }

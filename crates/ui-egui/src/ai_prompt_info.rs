@@ -198,7 +198,7 @@ mod tests {
     const ORIGINAL: &str = "원문 한글 🌙\n두 번째 줄";
     const ENGLISH: &str = "A girl on a hill\nDraw a moon.";
 
-    fn harness() -> Harness<'static, PhotocraftApp> {
+    fn harness() -> Harness<'static, Box<PhotocraftApp>> {
         let mut session = Session::new();
         session.execute("file.new", json!({"width":64,"height":64})).unwrap();
         session.execute("prefs.set", json!({"path":"interface.language","value":"en"})).unwrap();
@@ -227,7 +227,7 @@ mod tests {
         h
     }
 
-    fn copied(h: &Harness<'_, PhotocraftApp>) -> Vec<String> {
+    fn copied(h: &Harness<'_, Box<PhotocraftApp>>) -> Vec<String> {
         h.output()
             .platform_output
             .commands
@@ -239,7 +239,7 @@ mod tests {
             .collect()
     }
 
-    fn focus_original(h: &mut Harness<'_, PhotocraftApp>) {
+    fn focus_original(h: &mut Harness<'_, Box<PhotocraftApp>>) {
         let center = h.get_by_value(ORIGINAL).rect().center();
         h.hover_at(center);
         h.drag_at(center);

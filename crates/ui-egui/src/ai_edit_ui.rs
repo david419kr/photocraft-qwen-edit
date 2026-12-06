@@ -40,17 +40,27 @@ pub fn intercept(app: &mut PhotocraftApp, command: &str, params: &Value) -> Opti
         return Some(Ok(json!({"dialog":id.value(),"confirmationPending":true})));
     }
     let size = |key: &str| {
-        plan.get(key).and_then(Value::as_array).map(|v| format!("{} × {}", v.first().and_then(Value::as_u64).unwrap_or(0), v.get(1).and_then(Value::as_u64).unwrap_or(0))).unwrap_or_default()
+        plan.get(key)
+            .and_then(Value::as_array)
+            .map(|v| format!("{} × {}", v.first().and_then(Value::as_u64).unwrap_or(0), v.get(1).and_then(Value::as_u64).unwrap_or(0)))
+            .unwrap_or_default()
     };
-    let message = format!("{}\n{} → {}", tl!("The image exceeds the AI editing size. Resize the document to continue?"), size("nativeSize"), size("targetSize"));
-    let prompt = StandardPrompt::custom(message).title(tl!("Resize for AI editing").to_owned())
-        .button(PromptChoice::Proceed, tl!("OK").to_owned()).button(PromptChoice::Cancel, tl!("Cancel").to_owned())
-        .tag(ResizeRequest {plan, params: params.clone()});
-    Some(alerts::open_prompt(app, prompt).map(|id| json!({"dialog":id.value(),"confirmationPending":true})).map_err(|_| tl!("Answer the open question first.").to_owned()))
+    let message =
+        format!("{}\n{} → {}", tl!("The image exceeds the AI editing size. Resize the document to continue?"), size("nativeSize"), size("targetSize"));
+    let prompt = StandardPrompt::custom(message)
+        .title(tl!("Resize for AI editing").to_owned())
+        .button(PromptChoice::Proceed, tl!("OK").to_owned())
+        .button(PromptChoice::Cancel, tl!("Cancel").to_owned())
+        .tag(ResizeRequest { plan, params: params.clone() });
+    Some(
+        alerts::open_prompt(app, prompt)
+            .map(|id| json!({"dialog":id.value(),"confirmationPending":true}))
+            .map_err(|_| tl!("Answer the open question first.").to_owned()),
+    )
 }
 
 pub(crate) fn answer(app: &mut PhotocraftApp, _ctx: &egui::Context, answer: &mut PromptAnswer) -> bool {
-    let Some(ResizeRequest {plan, mut params}) = answer.take_tag::<ResizeRequest>() else {return false};
+    let Some(ResizeRequest { plan, mut params }) = answer.take_tag::<ResizeRequest>() else { return false };
     if answer.choice == PromptChoice::Proceed {
         let result = plan.get("approval").cloned().ok_or_else(|| "Missing resize approval".to_string()).and_then(|approval| {
             params["resizeApproval"] = approval;

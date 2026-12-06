@@ -2,6 +2,8 @@
 //! the type, shape and fill prompts are unchanged.
 
 use super::*;
+use crate::i18n::{Lang, tr};
+const OLD: &str = "This Smart Object must be rasterized before proceeding. Its contents will no longer be editable. Rasterize the Smart Object?";
 
 #[test]
 fn the_four_prompts_read_as_measured() {

@@ -857,7 +857,10 @@ pub(crate) fn row_menu_rows(app: &PhotocraftApp, tree: &PhotoLayers, target: &Me
             if !target.on_selection && photocraft_engine::ai_cmds::harmonize::tracked(&app.session, id) {
                 let enabled = photocraft_engine::ai_cmds::harmonize::available(&app.session, id);
                 out.insert(0, Entry::separator());
-                out.insert(0, Entry::new(photocraft_engine::ai_cmds::harmonize::COMMAND.to_string(), tl!("Match Surrounding Colors").to_string()).enabled(enabled));
+                out.insert(
+                    0,
+                    Entry::new(photocraft_engine::ai_cmds::harmonize::COMMAND.to_string(), tl!("Match Surrounding Colors").to_string()).enabled(enabled),
+                );
             }
             if !short_background {
                 out.push(Entry::separator());

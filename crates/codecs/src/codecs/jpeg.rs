@@ -117,8 +117,7 @@ fn held_coefficients(marker: u8, seg: &[u8], scan_components: Option<u8>) -> u64
         return 0;
     }
     let (h, w) = (u64::from(u16::from_be_bytes([h0, h1])), u64::from(u16::from_be_bytes([w0, w1])));
-    let factors: Vec<(u64, u64)> =
-        comps.as_chunks::<3>().0.iter().take(usize::from(n)).map(|&[_, f, _]| (u64::from(f >> 4), u64::from(f & 15))).collect();
+    let factors: Vec<(u64, u64)> = comps.as_chunks::<3>().0.iter().take(usize::from(n)).map(|&[_, f, _]| (u64::from(f >> 4), u64::from(f & 15))).collect();
     let hmax = factors.iter().map(|f| f.0).max().unwrap_or(1).max(1);
     let vmax = factors.iter().map(|f| f.1).max().unwrap_or(1).max(1);
     let mcus = w.div_ceil(8 * hmax) * h.div_ceil(8 * vmax);
@@ -195,8 +194,7 @@ fn progressive_frame_coefficients(sof: &[u8]) -> Option<u64> {
     let width = u64::from(u16::from_be_bytes([*sof.get(3)?, *sof.get(4)?]));
     let n = usize::from(*sof.get(5)?);
     let comps = sof.get(6..6usize.checked_add(n.checked_mul(3)?)?)?;
-    let factors: Vec<(u64, u64)> =
-        comps.as_chunks::<3>().0.iter().map(|&[_, f, _]| (u64::from(f >> 4).clamp(1, 4), u64::from(f & 15).clamp(1, 4))).collect();
+    let factors: Vec<(u64, u64)> = comps.as_chunks::<3>().0.iter().map(|&[_, f, _]| (u64::from(f >> 4).clamp(1, 4), u64::from(f & 15).clamp(1, 4))).collect();
     let (hmax, vmax) = factors.iter().fold((1, 1), |(h, v), &(a, b)| (h.max(a), v.max(b)));
     let mcus = width.div_ceil(8 * hmax).saturating_mul(height.div_ceil(8 * vmax));
     Some(factors.iter().fold(0u64, |sum, &(h, v)| sum.saturating_add(mcus.saturating_mul(2 * 64 * h * v))))
@@ -475,8 +473,7 @@ fn first_component_subsampled(b: &[u8]) -> bool {
                     let Some(seg) = b.get(i + 4..i + 2 + len.max(2)) else { return false };
                     let n = usize::from(seg.get(5).copied().unwrap_or(0));
                     let factors: Vec<(u8, u8)> = (0..n).filter_map(|c| seg.get(6 + c * 3 + 1)).map(|f| (f >> 4, f & 0x0F)).collect();
-                    let (Some(&(h0, v0)), Some(hmax), Some(vmax)) =
-                        (factors.first(), factors.iter().map(|f| f.0).max(), factors.iter().map(|f| f.1).max())
+                    let (Some(&(h0, v0)), Some(hmax), Some(vmax)) = (factors.first(), factors.iter().map(|f| f.0).max(), factors.iter().map(|f| f.1).max())
                     else {
                         return false;
                     };
@@ -895,13 +892,7 @@ impl<'a> JpegBands<'a> {
 
     /// Bands `first..end` as an image, filled by `fill` from `buf`'s allocation: the row of its
     /// first and the image.
-    fn group(
-        &self,
-        buf: &mut Vec<u8>,
-        first: usize,
-        end: usize,
-        fill: impl FnOnce(&mut [u8]) -> Result<(), CodecError>,
-    ) -> Result<(u32, Image), CodecError> {
+    fn group(&self, buf: &mut Vec<u8>, first: usize, end: usize, fill: impl FnOnce(&mut [u8]) -> Result<(), CodecError>) -> Result<(u32, Image), CodecError> {
         let b = &self.bands;
         let (w, h) = (b.width(), b.height());
         let y0 = (first as u64 * u64::from(b.band_rows())).min(u64::from(h)) as u32;
@@ -1220,8 +1211,7 @@ mod tests {
         twelve.extend_from_slice(&30_000u16.to_be_bytes());
         twelve.extend_from_slice(&40_000u16.to_be_bytes());
         twelve.extend_from_slice(&[1, 1, 0x11, 0, 0xFF, 0xD9]);
-        let twelve_info =
-            crate::JpegInfo { width: 40_000, height: 30_000, layout: ChannelLayout::Gray, whole_coefficients: true, held_coefficients: 0 };
+        let twelve_info = crate::JpegInfo { width: 40_000, height: 30_000, layout: ChannelLayout::Gray, whole_coefficients: true, held_coefficients: 0 };
         assert_eq!(info(&twelve), Some(twelve_info));
         assert_eq!(info(b"not a jpeg"), None);
         // Markers only, 200 × 100 with `n` components: four are CMYK, two no layout `decode` returns.
@@ -1290,13 +1280,8 @@ mod tests {
             let height = u64::from(u16::from_be_bytes([*sof.get(1)?, *sof.get(2)?]));
             let width = u64::from(u16::from_be_bytes([*sof.get(3)?, *sof.get(4)?]));
             let n = usize::from(*sof.get(5)?);
-            let s: Vec<(u64, u64)> = sof
-                .get(6..6 + 3 * n)?
-                .as_chunks::<3>()
-                .0
-                .iter()
-                .map(|&[_, s, _]| (u64::from(s >> 4).clamp(1, 4), u64::from(s & 15).clamp(1, 4)))
-                .collect();
+            let s: Vec<(u64, u64)> =
+                sof.get(6..6 + 3 * n)?.as_chunks::<3>().0.iter().map(|&[_, s, _]| (u64::from(s >> 4).clamp(1, 4), u64::from(s & 15).clamp(1, 4))).collect();
             let (hm, vm) = s.iter().fold((1, 1), |(h, v), &(a, b)| (h.max(a), v.max(b)));
             let mcus = width.div_ceil(8 * hm).checked_mul(height.div_ceil(8 * vm))?;
             s.iter().try_fold(0u64, |sum, &(h, v)| sum.checked_add(mcus.checked_mul(2 * 64 * h * v)?))
@@ -1556,16 +1541,14 @@ mod tests {
         let (w, h) = (97u16, 203u16);
         let px = vec![128u8; usize::from(w) * usize::from(h) * 3];
         let entry = std::mem::size_of::<(usize, usize, f32)>() as u64;
-        for (sampling, maps) in
-            [(jpeg_encoder::SamplingFactor::R_4_4_4, 0), (jpeg_encoder::SamplingFactor::R_4_2_0, 2 * (u64::from(w) + u64::from(h)) * entry)]
+        for (sampling, maps) in [(jpeg_encoder::SamplingFactor::R_4_4_4, 0), (jpeg_encoder::SamplingFactor::R_4_2_0, 2 * (u64::from(w) + u64::from(h)) * entry)]
         {
             let mut bytes = Vec::new();
             let mut enc = jpeg_encoder::Encoder::new(&mut bytes, 90);
             enc.set_sampling_factor(sampling);
             enc.encode(&px, w, h, jpeg_encoder::ColorType::Rgb).unwrap();
             let bands = JpegBands::open(&bytes, &Limits::default()).unwrap().expect("bands");
-            let groups_and_readers =
-                2 * (bands.bands_per_group() * bands.bands.band_bytes()) as u64 + bands.bands.reader_bytes() * (workers() as u64 + 1);
+            let groups_and_readers = 2 * (bands.bands_per_group() * bands.bands.band_bytes()) as u64 + bands.bands.reader_bytes() * (workers() as u64 + 1);
             assert_eq!(bands.working_bytes(), groups_and_readers + maps, "{sampling:?}");
         }
     }

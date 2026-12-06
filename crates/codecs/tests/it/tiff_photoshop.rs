@@ -8,8 +8,7 @@ use craft_image_codecs::*;
 
 fn with_tags(layout: ChannelLayout, sample: SampleType) -> Image {
     let mut img = synth(9, 7, layout, sample, 5, 0.3);
-    img.meta.photoshop_resources =
-        Some(b"8BIM\x03\xed\x00\x00\x00\x00\x00\x10\x00\x48\x00\x00\x00\x01\x00\x01\x00\x48\x00\x00\x00\x01\x00\x01".to_vec());
+    img.meta.photoshop_resources = Some(b"8BIM\x03\xed\x00\x00\x00\x00\x00\x10\x00\x48\x00\x00\x00\x01\x00\x01\x00\x48\x00\x00\x00\x01\x00\x01".to_vec());
     let mut layers = b"Adobe Photoshop Document Data Block\0".to_vec();
     layers.extend_from_slice(b"MIB8ryaL");
     layers.extend_from_slice(&4u32.to_le_bytes());
@@ -58,8 +57,7 @@ fn extra_samples_round_trip() {
         let b = sample.bytes();
         let data: Vec<u8> = (0..n * b).map(|i| (i * 17) as u8).collect();
         for count in [1usize, 2] {
-            img.meta.extra_samples =
-                (0..count).map(|k| ExtraSample { kind: 0, data: data.iter().map(|v| v.wrapping_add((k * 41) as u8)).collect() }).collect();
+            img.meta.extra_samples = (0..count).map(|k| ExtraSample { kind: 0, data: data.iter().map(|v| v.wrapping_add((k * 41) as u8)).collect() }).collect();
             let bytes = encode(&img, Format::Tiff, &EncodeOptions::default()).unwrap();
             let back = decode(&bytes).unwrap();
             assert_eq!(back.layout(), layout, "{layout:?} {sample:?}");

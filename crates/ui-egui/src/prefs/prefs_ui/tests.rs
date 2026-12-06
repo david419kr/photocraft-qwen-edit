@@ -1769,6 +1769,8 @@ fn reset_section_on_type_keeps_the_favourite_fonts() {
 
 #[test]
 fn preference_labels_are_translated() {
+    use super::fields::choice_label;
+    use photocraft_engine::prefs::SECTIONS;
     let session = photocraft_engine::Session::new();
     let v: Value = serde_json::from_str(&session.prefs_to_json()).expect("prefs json");
     let mut all_missing = Vec::new();
@@ -1783,7 +1785,8 @@ fn preference_labels_are_translated() {
                 if sec == "interface" && k == "favoriteThemes" {
                     continue; // Rendered as star controls beside the theme choices.
                 }
-                let mut labels = vec![humanize(k)];
+                let mut labels =
+                    vec![super::fields::label_override(k).map(str::to_owned).unwrap_or_else(|| craft::ui::patterns::preferences::setting_label(k))];
                 labels.extend(prefs::choices(&format!("{sec}.{k}")).into_iter().flatten().map(|c| choice_label(c)));
                 missing.extend(labels.into_iter().filter(|l| !crate::i18n::has(lang, l)));
             }
@@ -1797,6 +1800,10 @@ fn preference_labels_are_translated() {
     assert!(all_missing.is_empty(), "untranslated preference labels: {all_missing:#?}");
 }
 
+fn has_visible_fields(values: &Value, section: &str) -> bool {
+    values[section].as_object().is_some_and(|fields| fields.keys().any(|key| !prefs::is_hidden(&format!("{section}.{key}"))))
+}
+
 #[test]
 fn implemented_scratch_preferences_are_visible_in_the_dialog_fork_contract() {
     let values = prefs::Preferences::default().to_json();
@@ -1805,7 +1812,7 @@ fn implemented_scratch_preferences_are_visible_in_the_dialog_fork_contract() {
     let scratch = values["scratchDisks"].as_object().unwrap();
     for key in ["disks", "sizeLimitMb"] {
         assert!(!prefs::is_hidden(&format!("scratchDisks.{key}")), "{key}");
-        assert!(field_visible("scratchDisks", scratch, key, ""), "{key}");
+        assert!(scratch.contains_key(key) && !prefs::is_hidden(&format!("scratchDisks.{key}")), "{key}");
     }
 }
 
@@ -1845,9 +1852,8 @@ fn unimplemented_preferences_are_hidden_from_the_dialog_fork_contract() {
     // Hidden values still round-trip through the dialog untouched.
     let (mut app, _) = app_with_store();
     app.run("prefs.set", json!({"values": {"type.smartQuotes": false}})).unwrap();
-    let id = open_preferences(&mut app, "type");
-    let fields = app.ui.dialogs.iter().find(|d| d.id == id).map(|d| d.fields.clone()).unwrap();
-    confirm(&mut app, &fields).unwrap();
+    open_preferences(&mut app, "type");
+    apply_window(&mut app).unwrap();
     assert!(!app.session.prefs().type_.smart_quotes);
 }
 
@@ -1886,7 +1892,7 @@ fn selected_tool_excludes_spring_and_explicit_choice_clears_overrides() {
 
 #[test]
 fn raw_open_preference_uses_current_display_name() {
-    assert_eq!(humanize("openInCameraRaw"), "Open in RAW Develop");
+    assert_eq!(super::fields::label_override("openInCameraRaw").unwrap(), "Open in RAW Develop");
     assert!(!prefs::is_hidden("rawDefaults.openInCameraRaw"));
 }
 

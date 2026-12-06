@@ -1133,9 +1133,9 @@ fn opening_export_uses_upstream_png_and_metadata_defaults() {
     session.execute("file.new", json!({"width":8,"height":8})).unwrap();
     let mut app = PhotocraftApp::new(session, crate::Services::default());
     let id = open(&mut app).unwrap();
-    let dialog = app.ui.dialogs.iter().find(|dialog| dialog.id == id).unwrap();
-    assert_eq!(dialog.fields.get("format"), Some(&json!("png")));
-    assert_eq!(dialog.fields.get("metadata"), Some(&json!("none")));
+    let fields = app.framework.dialogs.open_dialogs().into_iter().find(|d| d.id == id).unwrap().fields.unwrap();
+    assert_eq!(fields.get("format"), Some(&json!("png")));
+    assert_eq!(fields.get("metadata"), Some(&json!("none")));
 }
 
 #[test]

@@ -1,5 +1,5 @@
-use crate::prefs::SavedPrefsExt;
 use super::*;
+use crate::prefs::SavedPrefsExt;
 
 #[test]
 fn external_cutout_preference_round_trips() {

@@ -96,15 +96,15 @@ fn merged_bitmap_and_multichannel_expansion_are_budgeted() {
 fn a_custom_limit_is_fatal_for_interactive_and_headless_imports() {
     // These decode assertions need a known sufficient memory snapshot on constrained CI.
     crate::memory::with_mock_memory(crate::memory::MemorySnapshot { available_ram: Some(8 << 30), swap_free: None, commit_headroom: None }, || {
-    let file = testgen::small(Version::Psd, Compression::Zip);
-    let bytes = file.to_bytes().unwrap();
-    let limit = estimate(&file);
-    let opts = crate::ImportOptions { psd_max_pixel_bytes: limit, ..Default::default() };
-    assert!(crate::import_with_options("small.psd", &bytes, &opts).is_ok());
-    let opts = crate::ImportOptions { psd_max_pixel_bytes: limit - 1, ..opts };
-    for result in [crate::import_with_options("small.psd", &bytes, &opts), crate::import_for_open("small.psd", &bytes, &opts).map(|(result, _)| result)] {
-        assert!(matches!(result, Err(IoError::PsdImportBudget { .. })));
-    }
+        let file = testgen::small(Version::Psd, Compression::Zip);
+        let bytes = file.to_bytes().unwrap();
+        let limit = estimate(&file);
+        let opts = crate::ImportOptions { psd_max_pixel_bytes: limit, ..Default::default() };
+        assert!(crate::import_with_options("small.psd", &bytes, &opts).is_ok());
+        let opts = crate::ImportOptions { psd_max_pixel_bytes: limit - 1, ..opts };
+        for result in [crate::import_with_options("small.psd", &bytes, &opts), crate::import_for_open("small.psd", &bytes, &opts).map(|(result, _)| result)] {
+            assert!(matches!(result, Err(IoError::PsdImportBudget { .. })));
+        }
     });
 }
 
@@ -112,18 +112,18 @@ fn a_custom_limit_is_fatal_for_interactive_and_headless_imports() {
 fn accepted_off_canvas_pixels_and_depths_are_preserved() {
     // These decode assertions need a known sufficient memory snapshot on constrained CI.
     crate::memory::with_mock_memory(crate::memory::MemorySnapshot { available_ram: Some(8 << 30), swap_free: None, commit_headroom: None }, || {
-    for depth in [8, 16, 32] {
-        for compression in Compression::ALL {
-            let file = testgen::layered(Version::Psd, ColorMode::Rgb, depth, compression);
-            assert!(check(&file, DEFAULT_PSD_IMPORT_PIXEL_BYTES).is_ok());
-            let (doc, _) = crate::psd_to_document(&file);
-            assert_eq!(doc.depth, crate::pixels::sample_for_depth(depth));
-            let bytes = file.to_bytes().unwrap();
-            let opened = crate::import("small.psd", &bytes).unwrap().document;
-            let rect = photocraft_geom::Rect::new(-8, -8, 32, 24);
-            assert_eq!(photocraft_compose::render(&opened, rect), photocraft_compose::render(&doc, rect));
+        for depth in [8, 16, 32] {
+            for compression in Compression::ALL {
+                let file = testgen::layered(Version::Psd, ColorMode::Rgb, depth, compression);
+                assert!(check(&file, DEFAULT_PSD_IMPORT_PIXEL_BYTES).is_ok());
+                let (doc, _) = crate::psd_to_document(&file);
+                assert_eq!(doc.depth, crate::pixels::sample_for_depth(depth));
+                let bytes = file.to_bytes().unwrap();
+                let opened = crate::import("small.psd", &bytes).unwrap().document;
+                let rect = photocraft_geom::Rect::new(-8, -8, 32, 24);
+                assert_eq!(photocraft_compose::render(&opened, rect), photocraft_compose::render(&doc, rect));
+            }
         }
-    }
     });
 }
 
@@ -160,22 +160,22 @@ fn pattern_block(mode: u32, depth: u16, width: u32, height: u32) -> craft_psd::T
 fn pattern_tiles_and_expansion_share_the_import_allowance() {
     // These decode assertions need a known sufficient memory snapshot on constrained CI.
     crate::memory::with_mock_memory(crate::memory::MemorySnapshot { available_ram: Some(8 << 30), swap_free: None, commit_headroom: None }, || {
-    for (mode, depth) in [(1, 1), (2, 8), (3, 8), (4, 16), (9, 32)] {
-        let mut file = testgen::small(Version::Psd, Compression::Raw);
-        let baseline = estimate(&file);
-        let block = pattern_block(mode, depth, 9, 3);
-        file.global_blocks.push(block.clone());
-        let one = estimate(&file);
-        assert!(one > baseline);
-        assert!(check(&file, one).is_ok());
-        assert!(matches!(check(&file, one - 1), Err(IoError::PsdImportBudget { .. })));
-        let bytes = file.to_bytes().unwrap();
-        let opts = crate::ImportOptions { psd_max_pixel_bytes: one - 1, ..Default::default() };
-        assert!(matches!(crate::import_with_options("pattern.psd", &bytes, &opts), Err(IoError::PsdImportBudget { .. })));
-        assert_eq!(crate::import("pattern.psd", &bytes).unwrap().document.patterns.len(), 1);
-        file.global_blocks.push(block);
-        assert!(estimate(&file) > one, "blocks cannot each reuse the allowance");
-    }
+        for (mode, depth) in [(1, 1), (2, 8), (3, 8), (4, 16), (9, 32)] {
+            let mut file = testgen::small(Version::Psd, Compression::Raw);
+            let baseline = estimate(&file);
+            let block = pattern_block(mode, depth, 9, 3);
+            file.global_blocks.push(block.clone());
+            let one = estimate(&file);
+            assert!(one > baseline);
+            assert!(check(&file, one).is_ok());
+            assert!(matches!(check(&file, one - 1), Err(IoError::PsdImportBudget { .. })));
+            let bytes = file.to_bytes().unwrap();
+            let opts = crate::ImportOptions { psd_max_pixel_bytes: one - 1, ..Default::default() };
+            assert!(matches!(crate::import_with_options("pattern.psd", &bytes, &opts), Err(IoError::PsdImportBudget { .. })));
+            assert_eq!(crate::import("pattern.psd", &bytes).unwrap().document.patterns.len(), 1);
+            file.global_blocks.push(block);
+            assert!(estimate(&file) > one, "blocks cannot each reuse the allowance");
+        }
     });
 }
 

@@ -255,13 +255,9 @@ fn read_layer(doc: &Document, w: u32, h: u32, rgb: &Path, alpha: Option<&Path>, 
     let mut alpha = alpha.map(std::fs::File::open).transpose().map_err(error)?.map(BufReader::new);
     let fmt = PixelFormat::new(doc.mode, doc.depth, true);
     let mut layer = Layer::raster("Upscale", fmt);
-    let transform = craft_cms::Transform::new(
-        craft_cms::Builtin::Srgb.profile(),
-        &crate::color_cmds::document_profile(doc),
-        craft_cms::Intent::RelativeColorimetric,
-        true,
-    )
-    .map_err(error)?;
+    let transform =
+        craft_cms::Transform::new(craft_cms::Builtin::Srgb.profile(), &crate::color_cmds::document_profile(doc), craft_cms::Intent::RelativeColorimetric, true)
+            .map_err(error)?;
     let mut bytes = vec![0u8; w as usize * 12];
     let mut ab = vec![0u8; w as usize * 4];
     for y in 0..h {

@@ -114,12 +114,15 @@ impl CustomSettings<PrefPages> for PrefsCustom {
             #[cfg(not(target_arch = "wasm32"))]
             "integrations.comfyuiUrl" => {
                 let mut endpoint: String = draft.get(key).unwrap_or_default();
-                if ui.text_edit_singleline(&mut endpoint).changed() { draft.set(key, &endpoint); }
+                if ui.text_edit_singleline(&mut endpoint).changed() {
+                    draft.set(key, &endpoint);
+                }
                 ui.horizontal(|ui| {
                     ui.label(tl!("ComfyUI port"));
                     let mut port = crate::ai_bar::endpoint_port(&endpoint);
                     if ui.add(egui::DragValue::new(&mut port).range(1..=65535).speed(1.0)).changed()
-                        && let Ok(updated) = crate::ai_bar::with_endpoint_port(&endpoint, port) {
+                        && let Ok(updated) = crate::ai_bar::with_endpoint_port(&endpoint, port)
+                    {
                         draft.set(key, &updated);
                     }
                 });

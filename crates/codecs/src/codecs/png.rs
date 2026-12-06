@@ -507,9 +507,7 @@ impl<B: AsRef<[u8]>> PngDecodeRows<B> {
                     return Err(CodecError::LimitExceeded("PNG row group exceeds max_alloc".into()).into());
                 }
                 if self.buf.len() < end {
-                    self.buf
-                        .try_reserve_exact(end - self.buf.len())
-                        .map_err(|_| CodecError::LimitExceeded("cannot allocate a group of rows".into()))?;
+                    self.buf.try_reserve_exact(end - self.buf.len()).map_err(|_| CodecError::LimitExceeded("cannot allocate a group of rows".into()))?;
                     self.buf.resize(end, 0);
                 }
                 let row = self.buf.get_mut(at..end).ok_or_else(|| err("invalid PNG row group"))?;
@@ -1157,14 +1155,7 @@ fn inflate_text(mut p: PendingText, bytes: &[u8]) -> Result<TextBatch, CodecErro
 /// An uncompressed iTXt value is UTF-8 checked batch by batch before it is charged: an invalid
 /// value is dropped even when it is over the budget, as the previous whole-value check did.
 /// Its budget error is deferred until every byte has been seen and found valid.
-fn append_checked(
-    out: &mut Vec<u8>,
-    utf8: &mut Option<Utf8Check>,
-    over: &mut bool,
-    bytes: &[u8],
-    latin1: bool,
-    limit: usize,
-) -> Result<bool, CodecError> {
+fn append_checked(out: &mut Vec<u8>, utf8: &mut Option<Utf8Check>, over: &mut bool, bytes: &[u8], latin1: bool, limit: usize) -> Result<bool, CodecError> {
     if let Some(check) = utf8.as_mut()
         && !check.feed(bytes)
     {
@@ -1294,16 +1285,7 @@ pub fn encode_rgba8(width: u32, height: u32, pixels: &[u8], opts: &EncodeOptions
         return Err(CodecError::InvalidImage(format!("buffer has {} bytes, expected {expected} for {width}x{height} RGBA8", pixels.len())));
     }
     encode_data(
-        RawPng {
-            width,
-            height,
-            layout: ChannelLayout::Rgba,
-            sample: SampleType::U8,
-            icc: None,
-            cicp: None,
-            meta: &Metadata::default(),
-            data: pixels,
-        },
+        RawPng { width, height, layout: ChannelLayout::Rgba, sample: SampleType::U8, icc: None, cicp: None, meta: &Metadata::default(), data: pixels },
         opts,
     )
 }
@@ -1423,11 +1405,8 @@ fn start<W: Write>(
             && x > 0.0
             && y > 0.0
         {
-            info.pixel_dims = Some(png::PixelDimensions {
-                xppu: (x / METERS_PER_INCH).round() as u32,
-                yppu: (y / METERS_PER_INCH).round() as u32,
-                unit: png::Unit::Meter,
-            });
+            info.pixel_dims =
+                Some(png::PixelDimensions { xppu: (x / METERS_PER_INCH).round() as u32, yppu: (y / METERS_PER_INCH).round() as u32, unit: png::Unit::Meter });
         }
     }
     let mut encoder = png::Encoder::with_info(out, info).map_err(|e| CodecError::encode(F, e))?;
@@ -1450,16 +1429,13 @@ fn start<W: Write>(
             res.map_err(|e| CodecError::encode(F, e))?;
         }
         if let Some(xmp) = &meta.xmp {
-            encoder
-                .add_itxt_chunk(XMP_KEYWORD.into(), crate::resolution::export_xmp(xmp, meta.dpi).into_owned())
-                .map_err(|e| CodecError::encode(F, e))?;
+            encoder.add_itxt_chunk(XMP_KEYWORD.into(), crate::resolution::export_xmp(xmp, meta.dpi).into_owned()).map_err(|e| CodecError::encode(F, e))?;
         }
     }
     let mut writer = encoder.write_header().map_err(|e| CodecError::encode(F, e))?;
     if let Some(cicp) = cicp {
-        let point = |value: u16, name: &str| {
-            u8::try_from(value).map_err(|_| CodecError::encode(F, format!("CICP {name} value {value} does not fit in a byte")))
-        };
+        let point =
+            |value: u16, name: &str| u8::try_from(value).map_err(|_| CodecError::encode(F, format!("CICP {name} value {value} does not fit in a byte")));
         // PNG stores RGB samples, so cICP's matrix coefficients byte is always zero.
         let cicp_bytes = [point(cicp.primaries, "primaries")?, point(cicp.transfer, "transfer")?, 0, u8::from(cicp.full_range)];
         writer.write_chunk(png::chunk::cICP, &cicp_bytes).map_err(|e| CodecError::encode(F, e))?;
@@ -1583,8 +1559,7 @@ impl<W: Write> PngRows<W> {
         let parts = deflate_rows(rows, prev, stride, bpp, per_band, deflate_level(self.level), finish, encode_threads())
             .ok_or_else(|| CodecError::encode(F, "a band of rows could not be compressed"))?;
         let mut zlib = Vec::new();
-        zlib.try_reserve_exact(parts.iter().map(|p| p.z.len()).sum::<usize>() + 6)
-            .map_err(|_| CodecError::encode(F, "not enough memory for PNG data"))?;
+        zlib.try_reserve_exact(parts.iter().map(|p| p.z.len()).sum::<usize>() + 6).map_err(|_| CodecError::encode(F, "not enough memory for PNG data"))?;
         if !self.started {
             zlib.extend_from_slice(&zlib_header(self.level));
             self.started = true;
@@ -1615,8 +1590,7 @@ impl<W: Write> PngRows<W> {
 /// Build the zlib stream for an Adam7-interlaced image (filter type 0).
 fn adam7_idat(data: &[u8], w: usize, h: usize, bpp: usize, level: PngCompression) -> Result<Vec<u8>, CodecError> {
     // (x0, y0, dx, dy) per pass.
-    const PASSES: [(usize, usize, usize, usize); 7] =
-        [(0, 0, 8, 8), (4, 0, 8, 8), (0, 4, 4, 8), (2, 0, 4, 4), (0, 2, 2, 4), (1, 0, 2, 2), (0, 1, 1, 2)];
+    const PASSES: [(usize, usize, usize, usize); 7] = [(0, 0, 8, 8), (4, 0, 8, 8), (0, 4, 4, 8), (2, 0, 4, 4), (0, 2, 2, 4), (1, 0, 2, 2), (0, 1, 1, 2)];
     let mut raw = Vec::new();
     raw.try_reserve_exact(data.len() + h * 7).map_err(|_| CodecError::encode(F, "not enough memory for PNG rows"))?;
     for (x0, y0, dx, dy) in PASSES {
@@ -1947,11 +1921,8 @@ fn encode_indexed_impl(
         && x > 0.0
         && y > 0.0
     {
-        info.pixel_dims = Some(png::PixelDimensions {
-            xppu: (x / METERS_PER_INCH).round() as u32,
-            yppu: (y / METERS_PER_INCH).round() as u32,
-            unit: png::Unit::Meter,
-        });
+        info.pixel_dims =
+            Some(png::PixelDimensions { xppu: (x / METERS_PER_INCH).round() as u32, yppu: (y / METERS_PER_INCH).round() as u32, unit: png::Unit::Meter });
     }
     let mut out = Vec::new();
     {
@@ -1977,8 +1948,7 @@ mod hdr_tests {
     fn generic_png_roundtrip_keeps_cicp_and_content_light_level() {
         let mut image = Image::from_raw(1, 1, ChannelLayout::Rgb, SampleType::U16, vec![0, 0, 0, 0, 0, 0]).unwrap();
         image.cicp = Some(crate::cicp::Cicp { primaries: 9, transfer: 16, matrix: 9, full_range: true });
-        image.meta.content_light_level =
-            Some(crate::cicp::ContentLightLevel { max_content_light_level: 2_030_000, max_frame_average_light_level: 1_250_000 });
+        image.meta.content_light_level = Some(crate::cicp::ContentLightLevel { max_content_light_level: 2_030_000, max_frame_average_light_level: 1_250_000 });
 
         let encoded = encode(&image, Plan { layout: ChannelLayout::Rgb, sample: SampleType::U16 }, &EncodeOptions::default()).unwrap();
         let decoded = decode(&encoded, &Limits::default()).unwrap();
@@ -2378,8 +2348,7 @@ mod parallel_tests {
             [(ChannelLayout::Rgb, SampleType::U8, 3usize, 1usize, 1024u32, 1400u32), (ChannelLayout::Rgba, SampleType::U16, 4, 2, 1024, 520)]
         {
             let n = w as usize * h as usize * ch * bytes;
-            let px: Vec<u8> =
-                (0..n).map(|i| ((i / 3) as u32).wrapping_mul(2_654_435_761).rotate_left(i as u32 % 7) as u8 / 3 + (i % 97) as u8).collect();
+            let px: Vec<u8> = (0..n).map(|i| ((i / 3) as u32).wrapping_mul(2_654_435_761).rotate_left(i as u32 % 7) as u8 / 3 + (i % 97) as u8).collect();
             let img = Image::from_raw(w, h, layout, sample, px.clone()).unwrap();
             assert!(n >= PARALLEL_MIN_BYTES || sample == SampleType::U8);
             for level in [PngCompression::Fast, PngCompression::Default] {
@@ -2542,8 +2511,7 @@ mod streamed_tests {
             for row in pixels.chunks_exact_mut(stride).skip(h as usize / 2) {
                 row[0] ^= 0x5a;
             }
-            let img =
-                Image::from_raw(w, h, layout, sample, pixels).unwrap().with_icc(Some((0..600u32).map(|i| (i % 251) as u8).collect())).with_meta(meta);
+            let img = Image::from_raw(w, h, layout, sample, pixels).unwrap().with_icc(Some((0..600u32).map(|i| (i % 251) as u8).collect())).with_meta(meta);
             for level in [PngCompression::Fast, PngCompression::Default] {
                 let opts = EncodeOptions { png_compression: level, ..Default::default() };
                 let one_band = [h];
@@ -2594,8 +2562,7 @@ mod streamed_tests {
         let whole = crate::encode(&img, Format::Png, &EncodeOptions::default()).unwrap();
         let (_, zlib, _) = split(&whole);
         let mut out = Vec::new();
-        let mut w =
-            start(&mut out, (64, 40), (ChannelLayout::Rgb, SampleType::U8), None, None, &Metadata::default(), &EncodeOptions::default()).unwrap();
+        let mut w = start(&mut out, (64, 40), (ChannelLayout::Rgb, SampleType::U8), None, None, &Metadata::default(), &EncodeOptions::default()).unwrap();
         write_idat(&mut w, &zlib, 100).unwrap();
         w.finish().unwrap();
         let (_, joined, count) = split(&out);
@@ -2684,8 +2651,7 @@ mod rows_tests {
     #[test]
     fn metadata_yields_do_not_finalize_the_pixels_again() {
         let text = "A".repeat(20_000);
-        let img = image(8, 6, ChannelLayout::Rgb, SampleType::U8)
-            .with_meta(Metadata { text: vec![("Comment".into(), text.clone())], ..Default::default() });
+        let img = image(8, 6, ChannelLayout::Rgb, SampleType::U8).with_meta(Metadata { text: vec![("Comment".into(), text.clone())], ..Default::default() });
         let bytes = crate::encode(&img, Format::Png, &EncodeOptions::default()).unwrap();
         let mut rows = PngDecodeRows::new(bytes.as_slice(), &Limits::default()).unwrap();
         let mut calls = 0;

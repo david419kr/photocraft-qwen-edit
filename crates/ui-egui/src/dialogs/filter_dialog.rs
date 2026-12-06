@@ -433,7 +433,11 @@ pub(crate) fn params(app: &mut PhotocraftApp, command: &str, spec: &str) -> Vec<
         list.insert(0, custom_shape_preview_row(app, None));
     }
     if command == photocraft_engine::ai_cmds::harmonize::COMMAND {
-        list.push(Param::read_only_text("__note", "", tl!("Match colors to the surroundings captured at generation. Strength 0 restores the original generated result.")));
+        list.push(Param::read_only_text(
+            "__note",
+            "",
+            tl!("Match colors to the surroundings captured at generation. Strength 0 restores the original generated result."),
+        ));
         list.push(Param::new("__compareOriginal", tl!("Compare with Original Generation"), ParamKind::bool(false)));
     }
     rows::custom_rows(app, command, &mut list);

@@ -44,10 +44,10 @@ mod launch_args;
 mod launch_profile;
 #[cfg(target_os = "macos")]
 mod mac_window;
-mod updater;
-mod updates;
 mod process_identity;
 mod profile_root;
+mod updater;
+mod updates;
 // Pure logic is tested on every platform; only Linux runs the check.
 #[cfg(not(target_arch = "wasm32"))]
 mod external_svg;
@@ -720,7 +720,9 @@ fn main() -> eframe::Result {
             }
             let mut session = Session::new();
             #[cfg(target_os = "linux")]
-            { *session.print_spooler_mut() = print_portal::spooler(); }
+            {
+                *session.print_spooler_mut() = print_portal::spooler();
+            }
             session.ai_backend = Some(std::sync::Arc::new(photocraft_engine::comfyui::ComfyUi::default()));
             // Before the first pass: the one install of the craft runtime must see every pass from
             // the first (R71); the app then runs on that context.
@@ -819,7 +821,9 @@ fn main() -> eframe::Result {
                     log::warn!("couldn't remember GPU backend {}: {e}", b.name());
                 }
             });
-            if !launch_profile::current().is_nightly() { app.services.updates = Some(updater::service(cc.egui_ctx.clone())); }
+            if !launch_profile::current().is_nightly() {
+                app.services.updates = Some(updater::service(cc.egui_ctx.clone()));
+            }
             // Agents in the open window. Behind the suite's AI-MCP flag the ArtCraft Launcher's
             // switch (Settings › AI agents) is the one consent; without it, as before, a Control
             // Port saved in the preferences. The launch flags (`--control`) manage the connection

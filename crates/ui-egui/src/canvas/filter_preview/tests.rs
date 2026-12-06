@@ -222,6 +222,7 @@ fn gated_blur_preview(app: &mut PhotocraftApp, ctx: &egui::Context) -> (std::syn
                 key.target,
                 &documents,
                 &Default::default(),
+                None,
                 Some(key.tool_colors),
             )
             .map(|d| {
@@ -407,6 +408,7 @@ fn cross_scale_indexed_matte_preview_rejects_old_tool_colors_from_cached_and_wor
                 old_worker.target,
                 &documents,
                 &color,
+                None,
                 Some(old_worker.tool_colors),
             )
             .map(|doc| {

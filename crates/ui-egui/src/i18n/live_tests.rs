@@ -147,7 +147,8 @@ fn ukrainian_native_app_menu_keeps_product_and_language_names() {
         h.state_mut().run("prefs.set", json!({"path":"interface.language","value":"uk"})).unwrap();
         h.run_steps(3);
         let layout = crate::native_menu::laid_out(h.state_mut(), &ctx);
-        for (id, label) in [("help.about", "Про PhotoCraft"), (craft::menu::Builtin::Hide.id(), "Приховати PhotoCraft"), ("file.exit", "Вийти з PhotoCraft")] {
+        for (id, label) in [("help.about", "Про PhotoCraft"), (craft::menu::Builtin::Hide.id(), "Приховати PhotoCraft"), ("file.exit", "Вийти з PhotoCraft")]
+        {
             assert_eq!(layout.bar.find(&CommandRef::new(id)).map(|item| item.label.as_str()), Some(label), "{id}");
         }
         let ukrainian = CommandRef::with_params("app.language", json!({"lang":"uk"}));
@@ -252,7 +253,7 @@ fn dynamic_brush_sections_have_translations_and_draw_in_the_selected_language() 
     with_language(Lang::EN, || {
         let mut h = harness();
         h.state_mut().run("prefs.set", json!({"path": "interface.language", "value": "zh-hans"})).expect("language");
-        h.state_mut().ui.panels.brush_settings = true;
+        crate::panels::panel_docking::show_panel(h.state_mut(), "brushSettings", Some(true)).unwrap();
         h.run_steps(4);
         let text = drawn_text(&h);
         // The section row is the only place the name is drawn: the options pane has no heading (#3477).
@@ -558,7 +559,7 @@ fn czech_status_notices_and_navigator_draw_translated_text() {
     with_language(Lang::EN, || {
         let mut h = harness();
         h.state_mut().run("prefs.set", json!({"path": "interface.language", "value": "cs"})).expect("language");
-        h.state_mut().ui.panels.navigator = true;
+        crate::panels::panel_docking::show_panel(h.state_mut(), "navigator", Some(true)).unwrap();
         h.run_steps(4);
         with_language(lang("cs"), || {
             h.state_mut().open_failed("English file.psd", "disk full");
@@ -566,7 +567,7 @@ fn czech_status_notices_and_navigator_draw_translated_text() {
                 h.state_mut(),
                 "Preferences can't be saved",
                 vec!["PhotoCraft keeps retrying; until a save succeeds, preference changes are lost when it closes.".into()],
-                true,
+                crate::notices::Tone::Bad,
                 None,
             );
             let info = crate::gpu_canvas::GpuInfo { driver: "Mesa 25.0".into(), ..Default::default() };
@@ -598,20 +599,21 @@ fn czech_shortcut_conflicts_keep_warning_state_and_shortcut_codes() {
         let mut h = harness();
         h.state_mut().run("prefs.set", json!({"path": "interface.language", "value": "cs"})).expect("language");
         let ctx = h.ctx.clone();
-        let result = crate::menus::invoke(h.state_mut(), &ctx, "edit.keyboardShortcuts", json!({})).expect("shortcut dialog");
-        let id = result["dialog"].as_u64().expect("dialog id");
+        use egui_kittest::kittest::Queryable;
+        crate::menus::invoke(h.state_mut(), &ctx, "edit.keyboardShortcuts", json!({})).unwrap();
         h.run_steps(4);
-        let fields = &mut h.state_mut().ui.dialogs.iter_mut().find(|d| d.id == id).expect("dialog").fields;
-        fields.insert("selected".into(), json!("file.new"));
-        fields.insert("capture".into(), json!(true));
+        h.get_by_label_contains("Nový…:").click();
+        h.run_steps(2);
         let mods = egui::Modifiers { ctrl: true, command: true, ..Default::default() };
-        h.event(egui::Event::Key { key: egui::Key::O, physical_key: None, pressed: true, repeat: false, modifiers: mods });
-        h.event(egui::Event::Key { key: egui::Key::O, physical_key: None, pressed: false, repeat: false, modifiers: mods });
+        h.key_press_modifiers(mods, egui::Key::O);
         h.run_steps(4);
-        let fields = &h.state().ui.dialogs.iter().find(|d| d.id == id).expect("dialog").fields;
-        assert_eq!(fields["messageWarning"], json!(true));
-        assert!(fields["message"].as_str().expect("message").contains("již používá"));
-        assert_eq!(fields["overrides"]["file.new"], json!("Cmd+O"));
+        let text = drawn_text(&h);
+        assert!(text.iter().any(|s| s.contains("používá") && s.contains('O')), "Czech conflict for Ctrl+O: {text:?}");
+        h.key_press(egui::Key::Enter);
+        h.run_steps(4);
+        let shortcuts = h.state().prefs_rt.shortcuts.as_ref().unwrap();
+        let bindings = shortcuts.keymap.bindings(&craft::menu::CommandRef::new("file.new"));
+        assert!(bindings.contains(&craft::keymap::Binding::parse("Cmd+O").unwrap()));
     });
 }
 

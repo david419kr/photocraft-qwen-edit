@@ -167,10 +167,7 @@ mod tests {
         let second = Frame { over: true, delay_num: 0, delay_den: 0, ..first };
         let encoded = encode(1, 1, 7, &[first, second], 4096).unwrap();
         let parts = chunks(&encoded);
-        assert_eq!(
-            parts.iter().map(|(kind, _)| *kind).collect::<Vec<_>>(),
-            vec![*b"IHDR", *b"acTL", *b"fcTL", *b"IDAT", *b"fcTL", *b"fdAT", *b"IEND"]
-        );
+        assert_eq!(parts.iter().map(|(kind, _)| *kind).collect::<Vec<_>>(), vec![*b"IHDR", *b"acTL", *b"fcTL", *b"IDAT", *b"fcTL", *b"fdAT", *b"IEND"]);
         assert_eq!(parts[1].1, [0, 0, 0, 2, 0, 0, 0, 7]);
         assert_eq!(&parts[2].1[20..], &[0, 200, 11, 181, 0, 0]);
         assert_eq!(&parts[4].1[..4], &1u32.to_be_bytes());

@@ -1,5 +1,4 @@
-# Integration 0.23.0: retained fork wording plus translated new source labels.
-# craft-i18n e02939ef009218e81c44e8ec001fbb7603461de4 with fork overrides from 05d1bbbbcc6da1bea29b205831ddd25bfd798bf9.
+# PhotoCraft v0.24.1: craft-i18n e56d26244bbac099bfd42e23fb12f78a4be418a7 with retained fork overrides.
 # MIT OR Apache-2.0; see LICENSE-translations.txt and ATTRIBUTION.md.
 	% of all commits	佔全部提交的 %
 	(No neutral color exists for {mode} mode.)	（{mode}模式沒有中性色。）
@@ -3578,3 +3577,5 @@ smartSvg	AI/PDF/EPS contents will be edited as SVG. Saving replaces the embedded
 	Delete the currently selected count group	刪除目前選取的計數群組
 	Toggle Character and Paragraph panels	顯示或隱藏字元與段落面板
 	Toggle visibility of count group	切換計數群組可見性
+	Rotate View Left	向左旋轉檢視
+	Rotate View Right	向右旋轉檢視

@@ -260,7 +260,7 @@ fn tweak(rules: &mut BTreeMap<String, SettingRule>, key: &str, change: impl FnOn
 }
 
 /// The English label of the keys that have their own wording; the rest the window spells out from the key.
-fn label_override(key: &str) -> Option<&'static str> {
+pub(super) fn label_override(key: &str) -> Option<&'static str> {
     Some(match key {
         "appearanceMode" => "Appearance Mode",
         "exrAcesCg" => "Open color-less EXR as ACEScg",

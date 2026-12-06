@@ -326,7 +326,7 @@ fn arabic_resolves_locales_and_preferences() {
         assert_eq!(lang_from_tag(tag), Some(ar), "{tag}");
         assert_eq!(Lang::from_pref(tag), ar, "{tag}");
     }
-    assert_eq!(dir_for_code("ar"), Dir::Rtl);
+    assert_eq!(ar.dir(), Dir::Rtl);
 }
 
 #[test]
@@ -1299,8 +1299,9 @@ fn russian_dynamic_selection_theme_and_measurement_labels_are_translated() {
     let (inverse_label, _) =
         crate::canvas_tool_menu::SELECTION_MENU.iter().flatten().find(|(_, id)| *id == "select.inverse").expect("selection menu has Select Inverse");
     assert_eq!(tr(ru, inverse_label), "Инвертировать выделение");
-    for kind in [crate::theme::ThemeKind::ProLight, crate::theme::ThemeKind::ProLightGray] {
-        assert!(has(ru, kind.label()), "Russian theme label missing {}", kind.label());
+    for id in ["craft.pro", "craft.pro-light-gray"] {
+        let label = crate::theme::AppTheme::palette_label(id, false).expect("light palette");
+        assert!(has(ru, label), "Russian theme label missing {label}");
     }
     for (_, label) in photocraft_engine::analysis_cmds::COLUMNS {
         assert!(has(ru, label), "Russian measurement header missing {label}");
@@ -1400,29 +1401,8 @@ fn pattern_stamp_ui_strings_have_translations_in_every_registered_language() {
 
 #[test]
 fn camera_raw_labels_are_translated_in_every_available_language() {
-    let sources = [
-        include_str!("../dialogs/camera_raw_ui.rs"),
-        include_str!("../dialogs/camera_raw_scope_ui.rs"),
-        include_str!("../dialogs/camera_raw_ui/controls.rs"),
-        include_str!("../dialogs/camera_raw_ui/convert.rs"),
-        include_str!("../dialogs/camera_raw_ui/menu.rs"),
-        include_str!("../dialogs/camera_raw_ui/open.rs"),
-        include_str!("../dialogs/camera_raw_ui/proxy.rs"),
-        include_str!("../dialogs/camera_raw_ui/sidecar.rs"),
-    ];
-    let mut labels = std::collections::BTreeSet::new();
-    for source in sources {
-        let code = source.split("#[cfg(test)]").next().unwrap();
-        for marker in ["tl!(\"", "row(ui, &mut dirty, \"", "row(ui, dirty, \"", "section(ui, \"", "wheel(ui, &mut dirty, \"", "=> \""] {
-            for tail in code.split(marker).skip(1) {
-                labels.insert(tail.split('"').next().unwrap());
-            }
-        }
-    }
-    let bands = sources[0].split("const BANDS:").nth(1).unwrap().split(" = ").nth(1).unwrap().split(';').next().unwrap();
-    for band in bands.split('"').skip(1).step_by(2) {
-        labels.insert(band);
-    }
+    use craft_i18n::WordSet;
+    let labels: std::collections::BTreeSet<_> = craft::imaging::ui::raw_develop::RawDevelopWords::WORDS.iter().map(|w| w.english).collect();
     assert!(labels.len() >= 66, "missing Camera Raw source labels: {labels:?}");
     for lang in Lang::all().filter(|l| *l != Lang::EN) {
         let catalog = lang.catalog();

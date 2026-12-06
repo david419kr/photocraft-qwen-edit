@@ -55,4 +55,3 @@ fn integer_field_small_range_keeps_whole_sampling_steps() {
     assert_eq!(*h.state(), 5, "integer controls must not inherit a small range's fractional step");
     assert!(!h.ctx.text_edit_focused());
 }
-

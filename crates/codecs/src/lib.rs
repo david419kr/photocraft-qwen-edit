@@ -52,11 +52,11 @@ pub use crate::codecs::avif::{HDR_REFERENCE_WHITE_NITS, HdrTransfer, encode_avif
 pub use crate::codecs::exr_cryptomatte::{cryptomatte_id, cryptomatte_key, cryptomatte_preview_color};
 pub use crate::codecs::gif_frames::{AnimationFrame, MAX_GIF_FRAMES};
 pub use crate::codecs::jpeg::validate_jpeg_rgba8;
-pub use crate::codecs::png::{encode_indexed_clean as encode_png_indexed_clean, encode_indexed_with_xmp as encode_png_indexed_with_xmp};
 pub use crate::codecs::png::{
-    PngDecodeRows, PngExtras, PngHeader, PngPalette, PngRowSink, PngRows, SharedBytes, encode_indexed as encode_png_indexed,
-    encode_pq as encode_png_pq, encode_rgba8 as encode_png_rgba8, palette as png_palette, stereo as png_stereo,
+    PngDecodeRows, PngExtras, PngHeader, PngPalette, PngRowSink, PngRows, SharedBytes, encode_indexed as encode_png_indexed, encode_pq as encode_png_pq,
+    encode_rgba8 as encode_png_rgba8, palette as png_palette, stereo as png_stereo,
 };
+pub use crate::codecs::png::{encode_indexed_clean as encode_png_indexed_clean, encode_indexed_with_xmp as encode_png_indexed_with_xmp};
 pub use crate::codecs::tiff::{
     PhotoshopTags as TiffPhotoshopTags, TiffBands, encode_plain_rgba16 as encode_tiff_plain_rgba16, photoshop_tags as tiff_photoshop_tags,
     writes_little_endian as tiff_writes_little_endian,
@@ -65,16 +65,14 @@ pub use crate::codecs::tiff_ifd::{ExtraSampleKind, InkSet, TiffInfo, TiffPage, T
 pub use crate::error::CodecError;
 pub use crate::exif_color::{EXIF_COLOR_SPACE_SRGB, exif_color_space};
 pub use crate::fidelity::{FidelityWarning, fidelity_warnings, fidelity_warnings_with};
-pub use crate::format::{
-    ASYMMETRIC_EXCEPTIONS, Detection, Format, FormatCaps, PrefixDetector, caps, detect, detect_prefix, from_extension, ftyp_brands,
-};
+pub use crate::format::{ASYMMETRIC_EXCEPTIONS, Detection, Format, FormatCaps, PrefixDetector, caps, detect, detect_prefix, from_extension, ftyp_brands};
 pub use crate::image::{ChannelLayout, DecodeWarning, ExtraSample, Image, MAX_EXTRA_SAMPLES, Metadata, SampleType, convert_samples};
 #[cfg(feature = "exr")]
 pub use crate::image::{CryptomatteBuffer, CryptomatteLayer, DeepChannel, DeepImage, ExrChannelInfo, ExrPartInfo};
 pub use crate::inspection::{RasterColorType, RasterInspection, ToneClass, classify_tone, embedded_icc, inspect_raster};
 pub use crate::options::{
-    DdsCompression, DdsOptions, DecodeOptions, DpxBits, EncodeOptions, ExrCompression, JpegFormat, Limits, PngCompression, PngStereo,
-    TIFF_PYRAMID_MIN, TiffCompression,
+    DdsCompression, DdsOptions, DecodeOptions, DpxBits, EncodeOptions, ExrCompression, JpegFormat, Limits, PngCompression, PngStereo, TIFF_PYRAMID_MIN,
+    TiffCompression,
 };
 pub use crate::orientation::{OrientSteps, exif_orientation, upright_exif, upright_xmp};
 pub use crate::resolution::{exif_resolution, export_exif, export_xmp, photoshop_resolution, xmp_resolution};
@@ -414,13 +412,7 @@ pub fn encode_bmp_indexed(width: u32, height: u32, indices: &[u8], palette: &[[u
 /// [`encode_bmp_indexed`] with the resolution `dpi` (pixels per inch, horizontal then vertical)
 /// in the header's pixels per metre, as [`encode`] writes [`Metadata::dpi`] for a BMP. `None`, or
 /// a resolution with no positive whole number of pixels per metre, leaves the fields unset.
-pub fn encode_bmp_indexed_with_dpi(
-    width: u32,
-    height: u32,
-    indices: &[u8],
-    palette: &[[u8; 3]],
-    dpi: Option<(f32, f32)>,
-) -> Result<Vec<u8>, CodecError> {
+pub fn encode_bmp_indexed_with_dpi(width: u32, height: u32, indices: &[u8], palette: &[[u8; 3]], dpi: Option<(f32, f32)>) -> Result<Vec<u8>, CodecError> {
     let mut bytes = via_image::encode_bmp_indexed(width, height, indices, palette)?;
     bmp::set_resolution(&mut bytes, dpi);
     Ok(bytes)
@@ -506,10 +498,7 @@ pub fn has_unretained_source_data(bytes: &[u8]) -> Result<bool, CodecError> {
             retained.and_then(|index| info.pages.get(index)).map_or(Ok(false), |page| tiff::has_unretained_samples(bytes, page.ifd_offset))
         }
         Some(Format::Ico) => {
-            let count = bytes
-                .get(4..6)
-                .and_then(|b| <[u8; 2]>::try_from(b).ok())
-                .ok_or_else(|| CodecError::malformed(Format::Ico, "truncated image count"))?;
+            let count = bytes.get(4..6).and_then(|b| <[u8; 2]>::try_from(b).ok()).ok_or_else(|| CodecError::malformed(Format::Ico, "truncated image count"))?;
             Ok(u16::from_le_bytes(count) > 1)
         }
         Some(Format::Dds) => gated!("dds", Format::Dds, dds::has_additional_images(bytes)),

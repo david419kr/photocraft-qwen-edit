@@ -1516,7 +1516,7 @@ mod merge_regression_tests {
             "frameTarget": "both", "aiPrompt": "Changed prompt", "aiSteps": 4,
             "aiNegativePrompt": "Changed negative", "tool": "brush"
         });
-        let err = UiSet::parse(&app, &params).unwrap_or_else(|e| panic!("parse: {e}")).apply(&mut app, &ctx, &params).unwrap_err();
+        let err = UiSet::parse(&app, &ctx, &params).unwrap_or_else(|e| panic!("parse: {e}")).apply(&mut app, &ctx).unwrap_err();
         assert!(err.contains("frame selection denied"), "{err}");
         assert_eq!(app.ui.ai.prompt, "Original prompt");
         assert_eq!(app.ui.ai.negative_prompt, "Original negative");

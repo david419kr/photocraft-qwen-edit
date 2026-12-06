@@ -276,7 +276,9 @@ mod reveal_label_tests {
         let catalog = crate::shortcut_dispatch::command_rows(&app);
         assert!(catalog.iter().any(|d| d.command.id == id && d.label == reveal_label()), "the shortcut list shows the menu label");
         let de = crate::i18n::Lang::from_code("de").unwrap();
-        for (label, expected) in [("Reveal in Finder", "Im Finder anzeigen"), ("Reveal in Explorer", "Im Explorer anzeigen"), ("Show in Folder", "Im Ordner anzeigen")] {
+        for (label, expected) in
+            [("Reveal in Finder", "Im Finder anzeigen"), ("Reveal in Explorer", "Im Explorer anzeigen"), ("Show in Folder", "Im Ordner anzeigen")]
+        {
             assert_eq!(translated_menu_label(de, id, label), expected);
         }
         // The menu catalogue (and docs/parity-checklist.md) keeps Photoshop's macOS name.
@@ -285,14 +287,12 @@ mod reveal_label_tests {
 
     #[test]
     fn all_platform_reveal_labels_have_independent_german_translations() {
-        let app = PhotocraftApp::new(photocraft_engine::Session::new(), crate::Services::default());
-        let mut item = menu_items(&app).into_iter().find(|item| item.id == "layer.smartObjects.revealInFinder").unwrap();
+        let id = "layer.smartObjects.revealInFinder";
         let de = crate::i18n::Lang::from_code("de").unwrap();
         for (label, expected) in
             [("Reveal in Finder", "Im Finder anzeigen"), ("Reveal in Explorer", "Im Explorer anzeigen"), ("Show in Folder", "Im Ordner anzeigen")]
         {
-            item.label = label.into();
-            assert_eq!(translated_menu_label(de, &item), expected, "{label}");
+            assert_eq!(translated_menu_label(de, id, label), expected, "{label}");
         }
     }
 }

@@ -202,7 +202,8 @@ mod tests {
     #[test]
     fn menu_labels_are_translated() {
         for lang in crate::i18n::Lang::all().filter(|l| l.complete_menus()) {
-            for &(label, _) in ITEMS.iter().filter(|(l, _)| *l != "---") {
+            for &id in ITEMS.iter().flatten() {
+                let label = photocraft_engine::command_specs().iter().find(|c| c.id == id).expect("history command").label;
                 assert!(crate::i18n::has(lang, label), "{}: {label}", lang.code());
             }
         }

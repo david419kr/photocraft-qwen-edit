@@ -1,6 +1,6 @@
-use crate::prefs::SavedPrefsExt;
 use super::*;
 use crate::color_cmds::ColorExt;
+use crate::prefs::SavedPrefsExt;
 use photocraft_color::SampleType;
 
 fn session_depth(depth: u32) -> Session {

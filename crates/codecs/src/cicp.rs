@@ -202,12 +202,7 @@ mod tests {
         let out = linearize(img, hlg).unwrap();
         assert_eq!(
             (out.sample_type(), out.layout(), out.icc.as_deref(), out.cicp),
-            (
-                SampleType::F32,
-                ChannelLayout::Rgba,
-                None,
-                Some(Cicp { primaries: hlg.primaries, transfer: Cicp::TRANSFER_LINEAR, matrix: 0, full_range: true })
-            )
+            (SampleType::F32, ChannelLayout::Rgba, None, Some(Cicp { primaries: hlg.primaries, transfer: Cicp::TRANSFER_LINEAR, matrix: 0, full_range: true }))
         );
         let v = out.to_normalized();
         assert!(v[..3].iter().all(|&x| close(x, 1.0, 0.005)), "{v:?}");

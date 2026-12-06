@@ -326,16 +326,7 @@ fn run_k(st: &State, q: usize, ri_type: i32) -> u32 {
 }
 
 #[allow(clippy::too_many_arguments)]
-fn decode_run(
-    r: &mut BitReader,
-    st: &mut State,
-    p: &Params,
-    prev: &[i32],
-    cur: &mut [i32],
-    ra: i32,
-    x: usize,
-    w: usize,
-) -> Result<usize, CodecError> {
+fn decode_run(r: &mut BitReader, st: &mut State, p: &Params, prev: &[i32], cur: &mut [i32], ra: i32, x: usize, w: usize) -> Result<usize, CodecError> {
     let remaining = w - x;
     let mut run = 0usize;
     while r.bit()? == 1 {
@@ -773,11 +764,7 @@ mod tests {
             1 => vec![if wide { 40_000 } else { 100 }; n],
             _ => (0..n).map(|i| if wide { ((i / 3) * 37 % 65_536) as u16 } else { ((i / 3) % 251) as u16 }).collect(),
         };
-        if wide {
-            Image::from_u16(w, h, layout, &samples).unwrap()
-        } else {
-            Image::from_u8(w, h, layout, samples.iter().map(|&v| v as u8).collect()).unwrap()
-        }
+        if wide { Image::from_u16(w, h, layout, &samples).unwrap() } else { Image::from_u8(w, h, layout, samples.iter().map(|&v| v as u8).collect()).unwrap() }
     }
 
     fn plan(img: &Image) -> Plan {

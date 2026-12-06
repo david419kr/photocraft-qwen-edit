@@ -199,11 +199,7 @@ struct Container<'a> {
 fn parse(file: &[u8]) -> Result<Container<'_>> {
     let top = boxes(file)?;
     let meta = top.iter().find(|(t, _)| t == b"meta").map(|(_, b)| *b).ok_or_else(|| {
-        if top.iter().any(|(t, _)| t == b"moov") {
-            CodecError::unsupported(F, "AVIF image sequences (animated AVIF) aren't read")
-        } else {
-            bad("no meta box")
-        }
+        if top.iter().any(|(t, _)| t == b"moov") { CodecError::unsupported(F, "AVIF image sequences (animated AVIF) aren't read") } else { bad("no meta box") }
     })?;
     let mut c = Container { file, ..Default::default() };
     let meta = meta.get(4..).ok_or_else(|| bad("meta box truncated"))?;
@@ -1158,13 +1154,7 @@ mod tests {
         // each kind once is fine, in any order
         let ok = build(
             &[(1, b"av01", &av1, &[1, 2, 3, 4, 5])],
-            &[
-                ispe(33, 17),
-                bx(b"av1C", &[&[0x81, 0, 0, 0][..], &cfg].concat()),
-                clap_box([33, 1, 17, 1, 0, 1, 0, 1]),
-                bx(b"irot", &[1]),
-                bx(b"imir", &[0]),
-            ],
+            &[ispe(33, 17), bx(b"av1C", &[&[0x81, 0, 0, 0][..], &cfg].concat()), clap_box([33, 1, 17, 1, 0, 1, 0, 1]), bx(b"irot", &[1]), bx(b"imir", &[0])],
             &[],
         );
         assert_eq!(crate::probe_size(&ok).unwrap(), (17, 33));
@@ -1303,8 +1293,7 @@ mod tests {
             (0..w * h)
                 .flat_map(|i| {
                     let (x, y) = (i % w, i / w);
-                    let px =
-                        [(x * 255 / (w - 1)) as u8, (y * 255 / (h - 1)) as u8, if x < w / 4 { 230 } else { 40 }, (255 - x * 200 / (w - 1)) as u8];
+                    let px = [(x * 255 / (w - 1)) as u8, (y * 255 / (h - 1)) as u8, if x < w / 4 { 230 } else { 40 }, (255 - x * 200 / (w - 1)) as u8];
                     px.into_iter().take(ch)
                 })
                 .collect()

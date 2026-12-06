@@ -54,7 +54,8 @@ impl Pipelines {
         let mut kernels = table(acc_format);
         let adapter = device.adapter_info();
         // The general batch shader stalls on WARP. Preserve lazy compilation for every kernel.
-        if adapter.backend == wgpu::Backend::Dx12 && adapter.device_type == wgpu::DeviceType::Cpu
+        if adapter.backend == wgpu::Backend::Dx12
+            && adapter.device_type == wgpu::DeviceType::Cpu
             && let Some(batch) = kernels.iter_mut().find(|batch| batch.kernel == Kernel::LayerBatch)
         {
             batch.entry = "fs_layerbatch_compact";

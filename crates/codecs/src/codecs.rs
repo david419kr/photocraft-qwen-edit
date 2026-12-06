@@ -1,10 +1,10 @@
 pub(crate) mod avif;
+#[cfg(all(feature = "avif-decode", not(target_arch = "wasm32")))]
+pub(crate) mod avif_decode;
 #[cfg(any(not(feature = "avif-decode"), target_arch = "wasm32"))]
 pub(crate) mod avif_fork;
 #[cfg(any(feature = "avif", feature = "avif-decode", test))]
 mod avif_xmp;
-#[cfg(all(feature = "avif-decode", not(target_arch = "wasm32")))]
-pub(crate) mod avif_decode;
 pub(crate) mod bmp;
 #[cfg(feature = "dds")]
 pub(crate) mod dds;

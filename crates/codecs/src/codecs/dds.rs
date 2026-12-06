@@ -15,9 +15,7 @@ fn error(e: DdsError) -> CodecError {
         DdsError::Unsupported(reason) => CodecError::unsupported(Format::Dds, reason),
         DdsError::Encode(reason) => CodecError::encode(Format::Dds, reason),
         DdsError::Alloc(len) => CodecError::LimitExceeded(format!("cannot allocate {len} elements for the image")),
-        DdsError::LimitExceeded { required, limit } => {
-            CodecError::LimitExceeded(format!("decoded texture requires {required} bytes, exceeding limit {limit}"))
-        }
+        DdsError::LimitExceeded { required, limit } => CodecError::LimitExceeded(format!("decoded texture requires {required} bytes, exceeding limit {limit}")),
         other => CodecError::malformed(Format::Dds, other),
     }
 }

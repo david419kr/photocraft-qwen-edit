@@ -1273,6 +1273,52 @@ fn show_with_backends(app: &mut PhotocraftApp, ui: &egui::Ui, index: usize, canv
 
 #[cfg(test)]
 mod tests {
+    use craft::settings::{Location, OpenOptions, SettingsFiles, SettingsStore};
+    use photocraft_engine::prefs::SavedPrefsExt;
+    use std::io;
+    use std::path::{Path, PathBuf};
+    use std::sync::atomic::{AtomicUsize, Ordering};
+
+    #[derive(Default)]
+    struct SavedSettings {
+        files: craft::settings::testing::MemoryFiles,
+        writes: AtomicUsize,
+    }
+
+    impl SettingsFiles for SavedSettings {
+        fn read_bytes(&self, path: &Path) -> io::Result<Option<Vec<u8>>> {
+            self.files.read_bytes(path)
+        }
+        fn write(&self, path: &Path, text: &str) -> io::Result<()> {
+            self.files.write(path, text)?;
+            self.writes.fetch_add(1, Ordering::Relaxed);
+            Ok(())
+        }
+        fn move_aside(&self, path: &Path) -> io::Result<PathBuf> {
+            self.files.move_aside(path)
+        }
+        fn write_backup(&self, path: &Path, text: &str) -> io::Result<()> {
+            self.files.write_backup(path, text)
+        }
+        fn check_writable(&self, path: &Path) -> io::Result<()> {
+            self.files.check_writable(path)
+        }
+    }
+
+    impl SavedSettings {
+        fn services(self: &Arc<Self>) -> Services {
+            let options = OpenOptions::new(Location::Dir("/memory/ai".into())).files(self.clone());
+            Services { settings: Some(SettingsStore::open_with(options)), ..Default::default() }
+        }
+
+        fn restore(&self) -> Session {
+            let mut session = Session::new();
+            let text = self.files.text(Path::new("/memory/ai/config.toml")).expect("preferences written");
+            session.set_saved_prefs(toml::from_str(&text).expect("saved preferences"));
+            session
+        }
+    }
+
     #[cfg(not(target_arch = "wasm32"))]
     #[test]
     fn comfy_port_updates_preserve_host_path_and_default_and_reject_invalid_ports() {
@@ -1286,24 +1332,12 @@ mod tests {
     #[test]
     fn prompt_translation_preferences_persist_and_detection_survives_document_reset() {
         use super::*;
-        use crate::Services;
         use photocraft_engine::Session;
-        let saved = Arc::new(Mutex::new(String::new()));
-        let sink = saved.clone();
-        let mut app = PhotocraftApp::new(
-            Session::new(),
-            Services {
-                save_prefs: Some(Box::new(move |text| {
-                    *sink.lock().unwrap() = text.to_owned();
-                    Ok(())
-                })),
-                ..Default::default()
-            },
-        );
+        let saved = Arc::new(SavedSettings::default());
+        let mut app = PhotocraftApp::new(Session::new(), saved.services());
         set_translation_pref(&mut app, "integrations.comfyuiTranslatePrompt", json!(true)).unwrap();
         set_translation_pref(&mut app, "integrations.comfyuiTranslationModel", json!(ComfyUiTranslationModel::HyMt7Abliterated.name())).unwrap();
-        let mut restored = Session::new();
-        restored.load_prefs_json(&saved.lock().unwrap()).unwrap();
+        let restored = saved.restore();
         assert!(restored.prefs().integrations.comfyui_translate_prompt);
         assert_eq!(restored.prefs().integrations.comfyui_translation_model, ComfyUiTranslationModel::HyMt7Abliterated);
         app.ui.ai.translation_models = ComfyUiTranslationModel::ALL.to_vec();
@@ -1350,18 +1384,8 @@ mod tests {
 
     #[test]
     fn model_settings_save_profiles_encoders_and_preserve_negative_draft_on_cfg_change() {
-        let saved = Arc::new(Mutex::new(String::new()));
-        let sink = saved.clone();
-        let mut app = PhotocraftApp::new(
-            Session::new(),
-            Services {
-                save_prefs: Some(Box::new(move |text| {
-                    *sink.lock().unwrap() = text.into();
-                    Ok(())
-                })),
-                ..Default::default()
-            },
-        );
+        let saved = Arc::new(SavedSettings::default());
+        let mut app = PhotocraftApp::new(Session::new(), saved.services());
         open_model_settings(&mut app);
         app.ui.ai.model_settings_text = "mine.safetensors".into();
         app.ui.ai.model_settings_encoders = "te.safetensors".into();
@@ -1376,8 +1400,7 @@ mod tests {
         app.ui.ai.cfg = Some(1.0);
         assert_eq!(current_cfg(&app), 1.0);
         assert_eq!(app.ui.ai.negative_prompt, "blur");
-        let mut restored = Session::new();
-        restored.load_prefs_json(&saved.lock().unwrap()).unwrap();
+        let restored = saved.restore();
         assert_eq!(restored.prefs().integrations.selected_settings().steps, 17);
         assert_eq!(restored.prefs().integrations.selected_settings().text_encoder.as_deref(), Some("te.safetensors"));
         select_model(&mut app, ComfyUiModel::TurboInt8).unwrap();
@@ -1387,18 +1410,8 @@ mod tests {
 
     #[test]
     fn custom_model_selection_persists_and_counts_individual_files() {
-        let saved = Arc::new(Mutex::new(String::new()));
-        let sink = saved.clone();
-        let mut app = PhotocraftApp::new(
-            Session::new(),
-            Services {
-                save_prefs: Some(Box::new(move |text| {
-                    *sink.lock().unwrap() = text.into();
-                    Ok(())
-                })),
-                ..Default::default()
-            },
-        );
+        let saved = Arc::new(SavedSettings::default());
+        let mut app = PhotocraftApp::new(Session::new(), saved.services());
         set_translation_pref(&mut app, "integrations.comfyuiCustomModels", json!("first.safetensors\nsecond.safetensors")).unwrap();
         select_custom_model(&mut app, "second.safetensors").unwrap();
         app.ui.ai.available = true;
@@ -1406,8 +1419,7 @@ mod tests {
         app.ui.ai.custom_models = vec!["first.safetensors".into(), "second.safetensors".into()];
         assert_eq!(model_count(&app), 2);
         assert!(model_ready(&app, ComfyUiModel::Custom));
-        let mut reopened = Session::new();
-        reopened.load_prefs_json(&saved.lock().unwrap()).unwrap();
+        let reopened = saved.restore();
         assert_eq!(reopened.prefs().integrations.comfyui_custom_model, "second.safetensors");
         assert_eq!(reopened.prefs().integrations.comfyui_model, ComfyUiModel::Custom);
         app.ui.ai.custom_models.pop();
@@ -1419,24 +1431,13 @@ mod tests {
 
     #[test]
     fn model_choice_is_written_immediately_and_restored_in_a_new_session() {
-        let saved = Arc::new(Mutex::new(String::new()));
-        let sink = saved.clone();
-        let mut app = PhotocraftApp::new(
-            Session::new(),
-            Services {
-                save_prefs: Some(Box::new(move |text| {
-                    *sink.lock().unwrap() = text.into();
-                    Ok(())
-                })),
-                ..Default::default()
-            },
-        );
+        let saved = Arc::new(SavedSettings::default());
+        let mut app = PhotocraftApp::new(Session::new(), saved.services());
         app.run("file.new", json!({"width":32,"height":32})).unwrap();
         let revision = app.session.active().unwrap().revision;
         select_model(&mut app, ComfyUiModel::TurboInt8).unwrap();
         assert_eq!(app.session.active().unwrap().revision, revision);
-        let mut reopened = Session::new();
-        reopened.load_prefs_json(&saved.lock().unwrap()).unwrap();
+        let mut reopened = saved.restore();
         assert_eq!(reopened.prefs().integrations.comfyui_model, ComfyUiModel::TurboInt8);
         let mut older = Session::new();
         older.load_prefs_json(r#"{"integrations":{"comfyuiUrl":"http://127.0.0.1:8188"}}"#).unwrap();
@@ -1492,21 +1493,11 @@ mod tests {
         for single in ComfyUiModel::ALL {
             let other = ComfyUiModel::ALL.into_iter().find(|model| *model != single).unwrap();
             let backend = Arc::new(ModelAvailability { models: Mutex::new(vec![single]), requests: Mutex::new(Vec::new()) });
-            let saved = Arc::new(Mutex::new(Vec::<String>::new()));
-            let sink = saved.clone();
+            let saved = Arc::new(SavedSettings::default());
             let mut session = Session::new();
             session.ai_backend = Some(backend.clone());
             session.edit_prefs(|prefs| prefs.integrations.comfyui_model = other);
-            let mut app = PhotocraftApp::new(
-                session,
-                Services {
-                    save_prefs: Some(Box::new(move |text| {
-                        sink.lock().unwrap().push(text.into());
-                        Ok(())
-                    })),
-                    ..Default::default()
-                },
-            );
+            let mut app = PhotocraftApp::new(session, saved.services());
             app.run("file.new", json!({"width":20,"height":20})).unwrap();
             let revision = app.session.active().unwrap().revision;
             let ctx = egui::Context::default();
@@ -1516,13 +1507,12 @@ mod tests {
             assert_eq!(app.ui.ai.available_models, vec![single]);
             assert_eq!(app.session.prefs().integrations.comfyui_model, single);
             assert_eq!(app.session.active().unwrap().revision, revision);
-            let mut reopened = Session::new();
-            reopened.load_prefs_json(saved.lock().unwrap().last().unwrap()).unwrap();
+            let reopened = saved.restore();
             assert_eq!(reopened.prefs().integrations.comfyui_model, single);
             app.ai_probe.next_check = 0.0;
             poll_service(&mut app, &ctx);
             finish_probe(&mut app, &ctx);
-            assert_eq!(saved.lock().unwrap().len(), 1); // Repeated probes do not rewrite preferences.
+            assert_eq!(saved.writes.load(Ordering::Relaxed), 1); // Repeated probes do not rewrite preferences.
             app.run("edit.promptGenerate", json!({"prompt":"blue circle"})).unwrap();
             app.run("select.rect", json!({"x":2,"y":2,"width":4,"height":4})).unwrap();
             app.run("edit.generativeFill", json!({"prompt":""})).unwrap();
@@ -1535,7 +1525,7 @@ mod tests {
             finish_probe(&mut app, &ctx);
             assert_eq!(app.ui.ai.available_models.len(), ComfyUiModel::ALL.len());
             assert_eq!(app.session.prefs().integrations.comfyui_model, other);
-            assert_eq!(saved.lock().unwrap().len(), 2);
+            assert_eq!(saved.writes.load(Ordering::Relaxed), 2);
 
             backend.models.lock().unwrap().clear();
             app.ui.ai.open = true;
@@ -1620,23 +1610,13 @@ mod tests {
     #[test]
     fn upscale_reset_restores_defaults_and_save_persists_them() {
         use egui_kittest::{Harness, kittest::Queryable};
-        let saved = Arc::new(Mutex::new(String::new()));
-        let sink = saved.clone();
+        let saved = Arc::new(SavedSettings::default());
         let mut session = Session::new();
         session.edit_prefs(|prefs| {
             prefs.integrations.upscale.model = "custom".into();
             prefs.integrations.upscale.profiles.insert("custom".into(), photocraft_engine::upscale::Settings { tile: 256, ..Default::default() });
         });
-        let mut app = PhotocraftApp::new(
-            session,
-            Services {
-                save_prefs: Some(Box::new(move |text| {
-                    *sink.lock().unwrap() = text.into();
-                    Ok(())
-                })),
-                ..Default::default()
-            },
-        );
+        let mut app = PhotocraftApp::new(session, saved.services());
         open_model_settings(&mut app);
         app.ui.ai.model_settings_upscale_tab = true;
         let mut h = Harness::builder().with_size(vec2(1000.0, 700.0)).build_ui_state(|ui, app| model_settings_window(app, ui.ctx()), app);
@@ -1647,8 +1627,7 @@ mod tests {
         assert_eq!(h.state().ui.ai.upscale_settings, photocraft_engine::upscale::Preferences::default());
         h.get_by_label("Save").click();
         h.run();
-        let mut restored = Session::new();
-        restored.load_prefs_json(&saved.lock().unwrap()).unwrap();
+        let restored = saved.restore();
         assert_eq!(restored.prefs().integrations.upscale, photocraft_engine::upscale::Preferences::default());
     }
 

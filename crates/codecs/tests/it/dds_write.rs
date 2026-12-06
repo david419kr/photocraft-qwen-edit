@@ -1,9 +1,7 @@
 //! Writing DDS textures: every storage read back through the reader, the header fields, sizes
 //! that aren't a multiple of four, the mip chain, and the block-compression error on ramps.
 
-use craft_image_codecs::{
-    ChannelLayout, DdsCompression, DdsOptions, EncodeOptions, FidelityWarning, Format, Image, decode, encode, fidelity_warnings_with,
-};
+use craft_image_codecs::{ChannelLayout, DdsCompression, DdsOptions, EncodeOptions, FidelityWarning, Format, Image, decode, encode, fidelity_warnings_with};
 
 const DDSD_PITCH: u32 = 0x8;
 const DDSD_MIPMAPCOUNT: u32 = 0x2_0000;
@@ -69,8 +67,7 @@ fn max_colour_diff(a: &Image, b: &Image) -> u8 {
 
 /// A 2D gradient: red across, green down and blue along the diagonal, opaque.
 fn gradient(w: u32, h: u32) -> Image {
-    let data =
-        (0..h).flat_map(|y| (0..w).flat_map(move |x| [(x * 4).min(255) as u8, (y * 4).min(255) as u8, ((x + y) * 2).min(255) as u8, 255])).collect();
+    let data = (0..h).flat_map(|y| (0..w).flat_map(move |x| [(x * 4).min(255) as u8, (y * 4).min(255) as u8, ((x + y) * 2).min(255) as u8, 255])).collect();
     Image::from_u8(w, h, ChannelLayout::Rgba, data).unwrap()
 }
 

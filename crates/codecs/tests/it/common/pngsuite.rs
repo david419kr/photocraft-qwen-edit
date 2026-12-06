@@ -88,7 +88,6 @@ pub fn pinned_pngs(dir: &Path, manifest: &str) -> Result<Vec<(String, Vec<u8>)>,
 /// The pinned PNGs of `corpus/pngsuite/`. A missing or changed file fails the calling test.
 pub fn pngs() -> Vec<(String, Vec<u8>)> {
     let dir = dir();
-    pinned_pngs(&dir, MANIFEST).unwrap_or_else(|e| {
-        panic!("{}: {e}; extract the archive named in tests/it/common/pngsuite.tsv into this folder (see the crate README)", dir.display())
-    })
+    pinned_pngs(&dir, MANIFEST)
+        .unwrap_or_else(|e| panic!("{}: {e}; extract the archive named in tests/it/common/pngsuite.tsv into this folder (see the crate README)", dir.display()))
 }

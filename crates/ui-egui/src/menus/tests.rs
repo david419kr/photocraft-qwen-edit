@@ -229,7 +229,7 @@ fn copy_css_puts_the_layers_css_on_the_clipboard() {
 
 #[test]
 fn help_search_matches_the_ui_language_and_english() {
-    use craft::ui::menu::search::{rank, SearchIndex, SearchWords, Synonyms};
+    use craft::ui::menu::search::{SearchIndex, SearchWords, Synonyms, rank};
     use craft::ui::runtime::env::Env;
     let mut app = PhotocraftApp::new(photocraft_engine::Session::new(), crate::Services::default());
     let ctx = app.ctx().clone();

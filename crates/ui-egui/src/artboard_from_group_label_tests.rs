@@ -24,7 +24,7 @@ fn the_menu_entry_has_no_ellipsis_and_sits_between_artboard_and_artboard_from_la
 
 #[test]
 fn the_command_label_has_no_ellipsis() {
-    let specs = photocraft_engine::cmd::command_specs();
+    let specs = photocraft_engine::command_specs();
     let spec = specs.iter().find(|s| s.id == ID).expect("command spec");
     assert_eq!(spec.label, LABEL);
 }

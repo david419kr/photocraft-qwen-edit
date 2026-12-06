@@ -237,7 +237,8 @@ fn wasm_set() -> Result<Vec<String>, String> {
 
 /// Optional codec features, also checked for wasm32 when enabled:
 /// (package, feature).
-const WASM_FEATURES: &[(&str, &str)] = &[("photocraft-io", "heif"), ("craft-image-codecs", "avif-decode"), ("craft-image-codecs", "avif"), ("craft-image-codecs", "heif")];
+const WASM_FEATURES: &[(&str, &str)] =
+    &[("photocraft-io", "heif"), ("craft-image-codecs", "avif-decode"), ("craft-image-codecs", "avif"), ("craft-image-codecs", "heif")];
 
 /// One `cargo check` for the whole set: each crate is checked once, and `--keep-going` still
 /// reports every failing crate. Features unify across the set, so each crate is checked with the

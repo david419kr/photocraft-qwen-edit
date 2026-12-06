@@ -43,9 +43,8 @@ fn unsupported_jpx_content(bytes: &[u8]) -> bool {
         if depth >= 16 {
             return true;
         }
-        boxes(data).any(|(ty, child)| {
-            matches!(ty, b"jp2c" | b"jpch" | b"jplh" | b"comp" | b"ftbl") || (ty == b"asoc" && association_has_content(child, depth + 1))
-        })
+        boxes(data)
+            .any(|(ty, child)| matches!(ty, b"jp2c" | b"jpch" | b"jplh" | b"comp" | b"ftbl") || (ty == b"asoc" && association_has_content(child, depth + 1)))
     }
     let mut codestreams = 0u8;
     for (ty, data) in boxes(bytes) {
@@ -104,8 +103,7 @@ fn channel_definitions(bytes: &[u8]) -> Option<u64> {
     let Some(entries) = cdef.get(2..).filter(|rest| count > 0 && rest.len() == count * 6) else {
         return Some(0);
     };
-    let mut defs: Vec<[u16; 3]> =
-        entries.as_chunks::<6>().0.iter().map(|&[a, b, c, d, e, f]| [[a, b], [c, d], [e, f]].map(u16::from_be_bytes)).collect();
+    let mut defs: Vec<[u16; 3]> = entries.as_chunks::<6>().0.iter().map(|&[a, b, c, d, e, f]| [[a, b], [c, d], [e, f]].map(u16::from_be_bytes)).collect();
     defs.sort_unstable();
     let opacity = defs.last().is_some_and(|&[_, kind, association]| kind == 1 && association == 0);
     let colors = defs.len() - usize::from(opacity);
@@ -113,8 +111,7 @@ fn channel_definitions(bytes: &[u8]) -> Option<u64> {
     let layout_ok = defs.iter().enumerate().all(|(i, &[channel, kind, association])| {
         usize::from(channel) == i
             && (i >= colors
-                || (kind == 0
-                    && usize::from(association).checked_sub(1).and_then(|slot| seen.get_mut(slot)).is_some_and(|s| !std::mem::replace(s, true))))
+                || (kind == 0 && usize::from(association).checked_sub(1).and_then(|slot| seen.get_mut(slot)).is_some_and(|s| !std::mem::replace(s, true))))
     });
     Some(if layout_ok { defs.len() as u64 } else { 0 })
 }
@@ -220,16 +217,11 @@ pub(crate) fn decode(bytes: &[u8], limits: &Limits) -> Result<Image, CodecError>
     let plane_channels = codestream_channels.max(stride).max(palette.unwrap_or(0));
     let pixels = u64::from(w).checked_mul(u64::from(h)).ok_or_else(|| CodecError::LimitExceeded("pixel count overflow".into()))?;
     let size = pixels.checked_mul(stride).ok_or_else(|| CodecError::LimitExceeded("sample count overflow".into()))?;
-    let plane_bytes =
-        pixels.checked_mul(plane_channels).and_then(|n| n.checked_mul(4)).ok_or_else(|| CodecError::LimitExceeded("plane overflow".into()))?;
-    let scratch_bytes = plane_bytes
-        .checked_mul(2)
-        .and_then(|n| n.checked_add(pixels.checked_mul(8)?))
-        .ok_or_else(|| CodecError::LimitExceeded("scratch overflow".into()))?;
-    let working = size
-        .checked_add(plane_bytes)
-        .and_then(|n| n.checked_add(scratch_bytes))
-        .ok_or_else(|| CodecError::LimitExceeded("memory overflow".into()))?;
+    let plane_bytes = pixels.checked_mul(plane_channels).and_then(|n| n.checked_mul(4)).ok_or_else(|| CodecError::LimitExceeded("plane overflow".into()))?;
+    let scratch_bytes =
+        plane_bytes.checked_mul(2).and_then(|n| n.checked_add(pixels.checked_mul(8)?)).ok_or_else(|| CodecError::LimitExceeded("scratch overflow".into()))?;
+    let working =
+        size.checked_add(plane_bytes).and_then(|n| n.checked_add(scratch_bytes)).ok_or_else(|| CodecError::LimitExceeded("memory overflow".into()))?;
     if working > max_alloc {
         return Err(CodecError::LimitExceeded(format!("working set {working} exceeds max_alloc {max_alloc}")));
     }

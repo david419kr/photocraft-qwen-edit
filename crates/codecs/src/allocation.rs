@@ -59,8 +59,7 @@ fn jpeg_bounds(bytes: &[u8]) -> Result<(u32, u32), CodecError> {
         if matches!(marker, 0xd8 | 0xd9 | 0x01 | 0xd0..=0xd7) {
             continue;
         }
-        let length =
-            usize::from(u16::from_be_bytes(bytes.get(at..at.checked_add(2).ok_or_else(bad)?).ok_or_else(bad)?.try_into().map_err(|_| bad())?));
+        let length = usize::from(u16::from_be_bytes(bytes.get(at..at.checked_add(2).ok_or_else(bad)?).ok_or_else(bad)?.try_into().map_err(|_| bad())?));
         if length < 2 {
             return Err(bad());
         }
@@ -93,8 +92,7 @@ fn gif_bounds(bytes: &[u8]) -> Result<(u32, u32), CodecError> {
     }
     let packed = *bytes.get(10).ok_or_else(bad)?;
     let (mut width, mut height) = (u32::from(u16_le(bytes, 6).ok_or_else(bad)?), u32::from(u16_le(bytes, 8).ok_or_else(bad)?));
-    let table_len =
-        if packed & 0x80 != 0 { 3usize.checked_mul(1usize.checked_shl(u32::from((packed & 7) + 1)).ok_or_else(bad)?).ok_or_else(bad)? } else { 0 };
+    let table_len = if packed & 0x80 != 0 { 3usize.checked_mul(1usize.checked_shl(u32::from((packed & 7) + 1)).ok_or_else(bad)?).ok_or_else(bad)? } else { 0 };
     let mut at = 13usize.checked_add(table_len).ok_or_else(bad)?;
     if bytes.get(..at).is_none() || width == 0 || height == 0 {
         return Err(bad());

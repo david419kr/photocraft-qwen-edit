@@ -247,8 +247,7 @@ mod tests {
         let srgb = builtin::srgb().to_bytes().to_vec();
         for sample in [SampleType::U16, SampleType::F32] {
             let img = Image::from_normalized(n as u32, 1, ChannelLayout::Rgb, sample, &vals).unwrap_or_else(|e| panic!("{e}"));
-            let to_p3 =
-                |img: &Image| img.to_display_rgba8(Builtin::DisplayP3.profile(), opts(), &Limits::default()).unwrap_or_else(|e| panic!("{e}"));
+            let to_p3 = |img: &Image| img.to_display_rgba8(Builtin::DisplayP3.profile(), opts(), &Limits::default()).unwrap_or_else(|e| panic!("{e}"));
             let untagged = to_p3(&img);
             let tagged = to_p3(&img.clone().with_icc(Some(srgb.clone())));
             assert_eq!(untagged, tagged, "{sample:?}");

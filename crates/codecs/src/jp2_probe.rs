@@ -101,10 +101,8 @@ pub fn probe_jpx(bytes: &[u8]) -> Result<JpxProbe, JpxProbeError> {
             && r.len() >= 10
         {
             let part = |n: u16, d: u16, e: i8| if d == 0 { 0.0 } else { n as f64 / d as f64 * 10f64.powi(e as i32) * 0.0254 };
-            let (v, hz) = (
-                part(be16(r, 0).unwrap_or(0), be16(r, 2).unwrap_or(0), r[8] as i8),
-                part(be16(r, 4).unwrap_or(0), be16(r, 6).unwrap_or(0), r[9] as i8),
-            );
+            let (v, hz) =
+                (part(be16(r, 0).unwrap_or(0), be16(r, 2).unwrap_or(0), r[8] as i8), part(be16(r, 4).unwrap_or(0), be16(r, 6).unwrap_or(0), r[9] as i8));
             if v > 1.0 && hz > 1.0 {
                 dpi = (hz, v);
             }

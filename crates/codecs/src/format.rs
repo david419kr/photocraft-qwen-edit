@@ -82,10 +82,7 @@ pub struct FormatCaps {
 /// Formats that are enabled but intentionally not symmetric, with the reason.
 /// The test-suite asserts that every other enabled format is read+write.
 pub const ASYMMETRIC_EXCEPTIONS: &[(Format, &str)] = &[
-    (
-        Format::Xpm,
-        "XPM is a legacy Unix icon interchange format. Reading existing XPM icons is supported; writing modern image assets should use PNG instead.",
-    ),
+    (Format::Xpm, "XPM is a legacy Unix icon interchange format. Reading existing XPM icons is supported; writing modern image assets should use PNG instead."),
     (
         Format::Dicom,
         "DICOM single-frame images are imported for medical review; this crate has no DICOM writer, so save an imported frame as TIFF or PNG instead.",
@@ -322,23 +319,11 @@ fn format_caps(format: Format) -> FormatCaps {
         lossy: false,
     };
     match format {
-        Format::Png => FormatCaps {
-            depths: &[S::U8, S::U16],
-            layouts: RGB_GRAY,
-            icc: true,
-            exif: true,
-            xmp: true,
-            dpi: true,
-            text: true,
-            animation: true,
-            ..base
-        },
-        Format::Jpeg => {
-            FormatCaps { layouts: &[L::Gray, L::Rgb, L::Cmyk], alpha: false, icc: true, exif: true, xmp: true, dpi: true, lossy: true, ..base }
+        Format::Png => {
+            FormatCaps { depths: &[S::U8, S::U16], layouts: RGB_GRAY, icc: true, exif: true, xmp: true, dpi: true, text: true, animation: true, ..base }
         }
-        Format::Tiff => {
-            FormatCaps { depths: &[S::U8, S::U16, S::F32], layouts: TIFF_LAYOUTS, icc: true, exif: true, xmp: true, dpi: true, text: true, ..base }
-        }
+        Format::Jpeg => FormatCaps { layouts: &[L::Gray, L::Rgb, L::Cmyk], alpha: false, icc: true, exif: true, xmp: true, dpi: true, lossy: true, ..base },
+        Format::Tiff => FormatCaps { depths: &[S::U8, S::U16, S::F32], layouts: TIFF_LAYOUTS, icc: true, exif: true, xmp: true, dpi: true, text: true, ..base },
         // Resolution travels in EXIF (WebP has no field of its own).
         Format::WebP => FormatCaps { icc: true, exif: true, xmp: true, dpi: true, animation: true, ..base },
         Format::Gif => FormatCaps { layouts: &[L::Rgba], animation: true, lossy: true, ..base },
@@ -354,9 +339,7 @@ fn format_caps(format: Format) -> FormatCaps {
         Format::Qoi => base,
         Format::OpenExr => FormatCaps { depths: &[S::F16, S::F32], layouts: RGB_GRAY, ..base },
         Format::Hdr => FormatCaps { depths: &[S::F32], layouts: &[L::Rgb], alpha: false, lossy: true, ..base },
-        Format::Avif => {
-            FormatCaps { read: cfg!(feature = "avif-decode"), write: cfg!(feature = "avif"), xmp: true, animation: true, lossy: true, ..base }
-        }
+        Format::Avif => FormatCaps { read: cfg!(feature = "avif-decode"), write: cfg!(feature = "avif"), xmp: true, animation: true, lossy: true, ..base },
         Format::Heif => {
             FormatCaps { read: cfg!(feature = "heif"), write: false, depths: &[S::U8, S::U16], icc: true, exif: true, xmp: true, lossy: true, ..base }
         }
@@ -374,24 +357,16 @@ fn format_caps(format: Format) -> FormatCaps {
         Format::Cineon => FormatCaps { depths: &[S::U16], layouts: &[L::Gray, L::Rgb], alpha: false, ..base },
         Format::Dicom => FormatCaps { read: true, write: false, depths: &[S::U8, S::U16], layouts: &[L::Gray, L::Rgb], alpha: false, ..base },
         Format::Iff => FormatCaps { depths: &[S::U8], layouts: &[L::Rgb, L::Rgba], alpha: true, ..base },
-        Format::SunRaster => FormatCaps {
-            read: cfg!(feature = "sunraster"),
-            write: cfg!(feature = "sunraster"),
-            layouts: &[L::Gray, L::Rgb, L::Rgba],
-            alpha: true,
-            ..base
-        },
+        Format::SunRaster => {
+            FormatCaps { read: cfg!(feature = "sunraster"), write: cfg!(feature = "sunraster"), layouts: &[L::Gray, L::Rgb, L::Rgba], alpha: true, ..base }
+        }
         Format::Sgi => {
             FormatCaps { read: cfg!(feature = "sgi"), write: cfg!(feature = "sgi"), depths: &[S::U8, S::U16], layouts: RGB_GRAY, alpha: true, ..base }
         }
         Format::JpegLs => FormatCaps { depths: &[S::U8, S::U16], layouts: &[L::Gray, L::Rgb], alpha: false, ..base },
-        Format::Jp2 => FormatCaps {
-            read: cfg!(feature = "jp2"),
-            write: false,
-            layouts: &[L::Gray, L::GrayA, L::Rgb, L::Rgba, L::Cmyk, L::CmykA],
-            icc: true,
-            ..base
-        },
+        Format::Jp2 => {
+            FormatCaps { read: cfg!(feature = "jp2"), write: false, layouts: &[L::Gray, L::GrayA, L::Rgb, L::Rgba, L::Cmyk, L::CmykA], icc: true, ..base }
+        }
     }
 }
 

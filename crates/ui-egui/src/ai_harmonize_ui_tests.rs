@@ -116,7 +116,7 @@ fn bottom_bar_and_layer_menu_open_the_same_dialog_in_english_and_korean() {
                 h.event(egui::Event::PointerMoved(at));
                 h.step();
                 for pressed in [true, false] {
-                    h.event(egui::Event::PointerButton {pos: at, button: egui::PointerButton::Secondary, pressed, modifiers: egui::Modifiers::NONE});
+                    h.event(egui::Event::PointerButton { pos: at, button: egui::PointerButton::Secondary, pressed, modifiers: egui::Modifiers::NONE });
                     h.step();
                 }
                 h.run_steps(4);

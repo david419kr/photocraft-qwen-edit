@@ -19,10 +19,7 @@ fn feature_config_jpeg_xl_is_export_only_without_the_jxl_feature_and_detects_bot
     assert!(ASYMMETRIC_EXCEPTIONS.iter().any(|(format, reason)| *format == Format::Jxl && !reason.is_empty()));
     let err = decode(&[0xff, 0x0a]);
     #[cfg(not(feature = "jxl"))]
-    assert!(
-        matches!(&err, Err(CodecError::Unsupported { format: Format::Jxl, reason }) if reason.contains("isn't included in this build")),
-        "{err:?}"
-    );
+    assert!(matches!(&err, Err(CodecError::Unsupported { format: Format::Jxl, reason }) if reason.contains("isn't included in this build")), "{err:?}");
     #[cfg(feature = "jxl")]
     assert!(matches!(err, Err(CodecError::Malformed { format: Format::Jxl, .. })), "{err:?}");
 }
@@ -31,8 +28,7 @@ fn feature_config_jpeg_xl_is_export_only_without_the_jxl_feature_and_detects_bot
 #[test]
 fn jpeg_xl_encoding_is_deterministic_and_converts_float_to_integer() {
     let input =
-        Image::from_u8(3, 2, ChannelLayout::Rgba, vec![0, 255, 17, 127, 20, 40, 80, 255, 255, 0, 2, 0, 10, 20, 30, 64, 0, 0, 0, 1, 90, 80, 70, 128])
-            .unwrap();
+        Image::from_u8(3, 2, ChannelLayout::Rgba, vec![0, 255, 17, 127, 20, 40, 80, 255, 255, 0, 2, 0, 10, 20, 30, 64, 0, 0, 0, 1, 90, 80, 70, 128]).unwrap();
     let opts = EncodeOptions::default();
     let one = encode(&input, Format::Jxl, &opts).unwrap();
     let two = encode(&input, Format::Jxl, &opts).unwrap();

@@ -115,7 +115,7 @@ pub(crate) fn show(app: &mut PhotocraftApp, ctx: &egui::Context) {
 /// Shows an informational release in the snapshot harness.
 #[doc(hidden)]
 pub fn preview_release(app: &mut PhotocraftApp, version: &str, url: &str) {
-    app.session.updates.status = Status::Available { release: photocraft_engine::updates_cmds::Release {version: version.into(), url: url.into()} };
+    app.session.updates.status = Status::Available { release: photocraft_engine::updates_cmds::Release { version: version.into(), url: url.into() } };
     app.ui.updates_open = true;
 }
 
@@ -301,7 +301,7 @@ mod tests {
         let call = |app: &mut PhotocraftApp, method: &str, params: Value| {
             let (req, _) = crate::control::ControlRequest::new(method, params);
             match crate::control::handle(app, &ctx, &req) {
-                crate::control::Outcome::Done(value) => value,
+                crate::control::Reply::Done(value) => value,
                 _ => panic!("expected an immediate reply"),
             }
         };

@@ -1,5 +1,4 @@
-# Integration 0.23.0: retained fork wording plus translated new source labels.
-# craft-i18n e02939ef009218e81c44e8ec001fbb7603461de4 with fork overrides from 05d1bbbbcc6da1bea29b205831ddd25bfd798bf9.
+# PhotoCraft v0.24.1: craft-i18n e56d26244bbac099bfd42e23fb12f78a4be418a7 with retained fork overrides.
 # MIT OR Apache-2.0; see LICENSE-translations.txt and ATTRIBUTION.md.
 	% of all commits	% wszystkich commitów
 	(No neutral color exists for {mode} mode.)	(Dla trybu {mode} nie istnieje kolor neutralny.)
@@ -4513,3 +4512,5 @@ smartSvg	AI/PDF/EPS contents will be edited as SVG. Saving replaces the embedded
 	Delete the currently selected count group	Usuń aktualnie wybraną grupę zliczania
 	Toggle Character and Paragraph panels	Pokaż lub ukryj panele Znak i Akapit
 	Toggle visibility of count group	Przełącz widoczność grupy zliczania
+	Rotate View Left	Obróć widok w lewo
+	Rotate View Right	Obróć widok w prawo

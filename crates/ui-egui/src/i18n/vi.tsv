@@ -1,5 +1,4 @@
-# Integration 0.23.0: retained fork wording plus translated new source labels.
-# craft-i18n e02939ef009218e81c44e8ec001fbb7603461de4 with fork overrides from 05d1bbbbcc6da1bea29b205831ddd25bfd798bf9.
+# PhotoCraft v0.24.1: craft-i18n e56d26244bbac099bfd42e23fb12f78a4be418a7 with retained fork overrides.
 # MIT OR Apache-2.0; see LICENSE-translations.txt and ATTRIBUTION.md.
 	% of all commits	% tổng số commit
 	(No neutral color exists for {mode} mode.)	(Không có màu trung tính cho chế độ {mode}.)
@@ -4362,3 +4361,5 @@ smartSvg	Updates wait while another document or an editing dialog is active.	Cá
 	Delete the currently selected count group	Xóa nhóm đếm đang được chọn
 	Toggle Character and Paragraph panels	Hiện/ẩn các bảng Ký tự và Đoạn văn
 	Toggle visibility of count group	Bật/tắt hiển thị nhóm đếm
+	Rotate View Left	Xoay chế độ xem sang trái
+	Rotate View Right	Xoay chế độ xem sang phải

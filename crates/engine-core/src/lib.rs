@@ -59,9 +59,9 @@ pub mod shell_commands;
 pub mod shortcut_sets;
 mod slots;
 pub mod snap;
+mod state;
 pub mod updates_cmds;
 pub mod upscale;
-mod state;
 pub use variables_cmds::{
     DATA_SET_FILE_MISSING, DATA_SET_LAYER_LOCKED, DataSetsExportReport, StoppedDataSet, data_set_preview, export_data_sets_report_with, export_data_sets_with,
     import_data_sets_text,

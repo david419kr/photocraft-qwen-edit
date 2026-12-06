@@ -119,7 +119,8 @@ pub(crate) fn button(ui: &mut egui::Ui, name: &'static str, side: f32, selected:
     use craft::ui::contract::{Props as _, Show as _};
     ui.allocate_ui(egui::vec2(side, side), |ui| {
         IconButton::new(IconId::new(name)).selected(selected).label(label.to_owned()).tooltip(label.to_owned()).show(ui).response
-    }).inner
+    })
+    .inner
 }
 
 pub(crate) fn lock(ui: &mut egui::Ui) {

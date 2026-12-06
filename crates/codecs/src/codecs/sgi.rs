@@ -139,10 +139,7 @@ pub(crate) fn decode(b: &[u8], limits: &Limits) -> Result<Image, CodecError> {
             if h.rle {
                 let start = be32(b, HEADER + index * 4) as usize;
                 let len = be32(b, HEADER + rows * 4 + index * 4) as usize;
-                let end = start
-                    .checked_add(len)
-                    .filter(|&e| e <= b.len() && start >= HEADER + table)
-                    .ok_or_else(|| bad("RLE row lies outside the file"))?;
+                let end = start.checked_add(len).filter(|&e| e <= b.len() && start >= HEADER + table).ok_or_else(|| bad("RLE row lies outside the file"))?;
                 read_rle_row(&b[start..end], h.wide, &mut row)?;
             } else {
                 let start = HEADER + index * w * bps;
@@ -158,11 +155,7 @@ pub(crate) fn decode(b: &[u8], limits: &Limits) -> Result<Image, CodecError> {
             }
         }
     }
-    if h.wide {
-        Image::from_u16(h.width, h.height, layout, &out)
-    } else {
-        Image::from_u8(h.width, h.height, layout, out.iter().map(|&v| v as u8).collect())
-    }
+    if h.wide { Image::from_u16(h.width, h.height, layout, &out) } else { Image::from_u8(h.width, h.height, layout, out.iter().map(|&v| v as u8).collect()) }
 }
 
 /// Append one run-length encoded row (one packet list and a terminator).
