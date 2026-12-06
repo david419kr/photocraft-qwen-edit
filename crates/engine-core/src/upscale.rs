@@ -107,7 +107,7 @@ pub fn specs() -> Vec<CommandSpec> {
         label: "Upscale",
         menu: &[],
         shortcut: None,
-        params: "{model?:id,options?:{gpu,tiling,tile,overlap,noise,alpha,tta,batch,workspaceMib}} → {width,height,layer}; resize current document in one undo step",
+        params: "{\"model\":str?,\"options\":json? (gpu, tiling, tile, overlap, noise, alpha, tta, batch, workspaceMib)} → {width,height,layer}; resize current document in one undo step",
         enabled: |s| {
             s.active().ok_or("No document")?;
             if catalog().is_empty() { Err("No local upscaler installed".into()) } else { Ok(()) }

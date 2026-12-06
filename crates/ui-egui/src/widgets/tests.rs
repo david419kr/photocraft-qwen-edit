@@ -5,11 +5,11 @@ use egui_kittest::{Harness, kittest::Queryable};
 fn hover_wheel_changes_integer_field_without_taking_focus() {
     let mut h = Harness::new_ui_state(
         |ui, value: &mut u32| {
-            crate::PhotocraftApp::setup_context(ui.ctx(), Default::default());
             super::integer_value_field(ui, value, 1..=1000, 80.0).accessible_name("Sampling steps");
         },
         25,
     );
+    crate::PhotocraftApp::setup_context(&h.ctx, Default::default());
     h.run();
     h.hover_at(h.get_by_role(egui::accesskit::Role::SpinButton).rect().center());
     h.event(egui::Event::MouseWheel {
@@ -37,11 +37,11 @@ fn hover_wheel_changes_integer_field_without_taking_focus() {
 fn integer_field_small_range_keeps_whole_sampling_steps() {
     let mut h = Harness::new_ui_state(
         |ui, value: &mut u32| {
-            crate::PhotocraftApp::setup_context(ui.ctx(), Default::default());
             super::integer_value_field(ui, value, 1..=8, 80.0).accessible_name("Sampling steps");
         },
         4,
     );
+    crate::PhotocraftApp::setup_context(&h.ctx, Default::default());
     h.run();
     h.hover_at(h.get_by_role(egui::accesskit::Role::SpinButton).rect().center());
     h.event(egui::Event::MouseWheel {
