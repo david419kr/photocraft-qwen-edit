@@ -6,11 +6,11 @@ use std::ops::RangeInclusive;
 
 pub fn integer_value_field(ui: &mut egui::Ui, value: &mut u32, range: RangeInclusive<u32>, width: f32) -> egui::Response {
     let old = *value;
-    let (_, rect) = ui.allocate_space(egui::vec2(width, ui.spacing().interact_size.y));
     let field = with_env(
         ui,
         |scope| scope.wheel = Some(WheelScope::Free),
         |ui| {
+            let (_, rect) = ui.allocate_space(egui::vec2(width, ui.spacing().interact_size.y.max(24.0)));
             NumberField::new("", Bind::given(Some(f64::from(old))))
                 .range(f64::from(*range.start())..=f64::from(*range.end()))
                 .whole_only(true)

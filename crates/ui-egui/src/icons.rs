@@ -38,19 +38,16 @@ pub fn tool_icon(t: Tool) -> IconId {
 }
 
 /// A labeled toolbar action used by the fork's AI controls.
-pub(crate) fn button(ui: &mut egui::Ui, name: &'static str, side: f32, selected: bool, label: &str) -> egui::Response {
+pub(crate) fn button(ui: &mut egui::Ui, name: &'static str, _side: f32, selected: bool, label: &str) -> egui::Response {
     use craft::ui::buttons::IconButton;
     use craft::ui::contract::{Props as _, Show as _};
-    ui.allocate_ui(egui::vec2(side, side), |ui| {
-        IconButton::new(IconId::new(name))
-            .id_salt((name, ui.next_auto_id().value()))
-            .selected(selected)
-            .label(label.to_owned())
-            .tooltip(label.to_owned())
-            .show(ui)
-            .response
-    })
-    .inner
+    IconButton::new(IconId::new(name))
+        .id_salt((name, ui.next_auto_id().value()))
+        .selected(selected)
+        .label(label.to_owned())
+        .tooltip(label.to_owned())
+        .show(ui)
+        .response
 }
 
 pub(crate) fn lock(ui: &mut egui::Ui) {
