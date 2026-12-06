@@ -114,19 +114,21 @@ mod tests {
     #[test]
     fn every_icon_id_literal_in_the_sources_resolves() {
         register();
-        let form = concat!("IconId", "::new(\"");
+        let forms = [concat!("IconId", "::new(\""), "crate::icons::button(ui, \""];
         let mut files = Vec::new();
         sources(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src"), &mut files);
         let (mut seen, mut unknown) = (0, Vec::new());
         for file in files.iter().filter(|file| !file.ends_with("icons.rs")) {
             let text = std::fs::read_to_string(file).expect("source reads");
             for (number, line) in text.lines().enumerate().filter(|(_, line)| !line.trim_start().starts_with("//")) {
-                for (at, _) in line.match_indices(form) {
-                    let rest = &line[at + form.len()..];
-                    let Some(end) = rest.find('"') else { continue };
-                    seen += 1;
-                    if !has_icon(&IconId::new(String::leak(rest[..end].to_owned()))) {
-                        unknown.push(format!("{}:{}: {:?}", file.display(), number + 1, &rest[..end]));
+                for form in forms {
+                    for (at, _) in line.match_indices(form) {
+                        let rest = &line[at + form.len()..];
+                        let Some(end) = rest.find('"') else { continue };
+                        seen += 1;
+                        if !has_icon(&IconId::new(String::leak(rest[..end].to_owned()))) {
+                            unknown.push(format!("{}:{}: {:?}", file.display(), number + 1, &rest[..end]));
+                        }
                     }
                 }
             }

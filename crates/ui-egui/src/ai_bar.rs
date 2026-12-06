@@ -769,7 +769,7 @@ fn current_cfg(app: &PhotocraftApp) -> f64 {
 fn cfg_controls(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
     let mut cfg = current_cfg(app) as f32;
     ui.add_enabled_ui(app.session.prefs().integrations.comfyui_model != ComfyUiModel::TurboInt8, |ui| {
-        if ui.add_sized([42.0, 0.0], egui::DragValue::new(&mut cfg).range(1.0..=100.0).fixed_decimals(2).speed(0.01)).on_hover_text("CFG").changed() {
+        if ui.add_sized([42.0, 24.0], egui::DragValue::new(&mut cfg).range(1.0..=100.0).fixed_decimals(2).speed(0.01)).on_hover_text("CFG").changed() {
             app.ui.ai.cfg = Some(f64::from(cfg));
         }
     });
@@ -831,7 +831,7 @@ fn step_controls(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
     {
         app.ui.ai.steps = Some(steps);
     }
-    if crate::icons::button(ui, "rotate-cw", 16.0, false, &format!("{} ({default})", tl!("Reset steps to model default"))).clicked() {
+    if crate::icons::button(ui, "rotate_cw", 16.0, false, &format!("{} ({default})", tl!("Reset steps to model default"))).clicked() {
         app.ui.ai.steps = None;
     }
 }
@@ -1114,7 +1114,7 @@ fn show_with_backends(app: &mut PhotocraftApp, ui: &egui::Ui, index: usize, canv
                             if let Some((_, model)) = repeat {
                                 ui.add_enabled_ui(model_ready(app, model), |ui| {
                                     reroll =
-                                        crate::icons::button(ui, "rotate-cw", 24.0, false, &format!("{} · {}", tl!("Regenerate"), model.label())).clicked();
+                                        crate::icons::button(ui, "rotate_cw", 24.0, false, &format!("{} · {}", tl!("Regenerate"), model.label())).clicked();
                                 });
                             }
                             crate::ai_prompt_info::button(app, ui);
@@ -1183,7 +1183,7 @@ fn show_with_backends(app: &mut PhotocraftApp, ui: &egui::Ui, index: usize, canv
                         close = ui.add_enabled(!busy, egui::Button::new(tl!("Cancel"))).clicked();
                         if let Some((_, model)) = repeat {
                             ui.add_enabled_ui(!busy && model_ready(app, model), |ui| {
-                                reroll = crate::icons::button(ui, "rotate-cw", 24.0, false, &format!("{} · {}", tl!("Regenerate"), model.label())).clicked();
+                                reroll = crate::icons::button(ui, "rotate_cw", 24.0, false, &format!("{} · {}", tl!("Regenerate"), model.label())).clicked();
                             });
                         }
                     });
