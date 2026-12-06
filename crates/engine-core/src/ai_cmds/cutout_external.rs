@@ -224,14 +224,27 @@ pub(crate) fn run(s: &mut Session, id: photocraft_doc::LayerId) -> Result<Value>
 }
 
 fn run_with(s: &mut Session, id: photocraft_doc::LayerId, backend: Backend) -> Result<Value> {
+    run_target(s, id, backend, false)
+}
+
+pub(crate) fn select_subject(s: &mut Session, id: photocraft_doc::LayerId) -> Result<Value> {
+    let backend = discover(Kind::Cutout).ok_or_else(|| EngineError::Other("External cutout backend is unavailable".into()))?;
+    run_target(s, id, backend, true)
+}
+
+fn run_target(s: &mut Session, id: photocraft_doc::LayerId, backend: Backend, selection: bool) -> Result<Value> {
     crate::jobs::edit_job(
         s,
-        "Remove Background",
+        if selection { "Select Subject" } else { "Remove Background" },
         move |doc, _, ctx| {
             let input = source_png(doc, id)?;
             let max_output = u64::from(doc.size.width).saturating_mul(u64::from(doc.size.height)).saturating_mul(16).saturating_add(1_048_576);
             let output = spawn(&backend, &input, None, max_output, ctx)?;
             let surface = mask_from_png(&output, doc.size.width, doc.size.height, ctx)?;
+            if selection {
+                doc.selection = Some(surface);
+                return Ok(());
+            }
             let mask = crate::commands::mask_at_depth(LayerMask { surface, ..LayerMask::reveal_all() }, doc.depth)?;
             crate::extra_cmds::background_to_layer_for_mask(doc, id);
             doc.layer_mut(id).ok_or(EngineError::NoLayer(id))?.mask = Some(mask);
@@ -282,6 +295,26 @@ mod tests {
         let ctx = JobCtx::new();
         ctx.cancel();
         assert!(matches!(spawn(&backend, &[], None, 1024, &ctx), Err(EngineError::Cancelled)));
+    }
+
+    #[test]
+    fn external_subject_selection_keeps_the_source_layer() {
+        let dir = tempfile::tempdir().unwrap();
+        let backend = Backend {
+            root: dir.path().to_path_buf(),
+            executable: std::env::current_exe().unwrap(),
+            args: vec!["--exact".into(), "ai_cmds::cutout_external::tests::mock_backend_process".into()],
+            label: "Test".into(),
+        };
+        let mut s = crate::session();
+        s.execute("file.new", json!({"width":2,"height":2,"background":"white"})).unwrap();
+        let before = s.active().unwrap().doc.layers.clone();
+        let id = s.active().unwrap().active_layer.unwrap();
+        run_target(&mut s, id, backend, true).unwrap();
+        assert_eq!(s.active().unwrap().doc.layers, before);
+        assert!(s.active().unwrap().doc.selection.as_ref().unwrap().sample_channel(1, 0, 0) > 0.99);
+        s.undo();
+        assert!(s.active().unwrap().doc.selection.is_none());
     }
 
     #[test]

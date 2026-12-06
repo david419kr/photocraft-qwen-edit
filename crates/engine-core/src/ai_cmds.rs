@@ -101,6 +101,7 @@ enum Operation {
     Edit,
     Fill,
     Cutout(photocraft_doc::LayerId),
+    Subject(photocraft_doc::LayerId),
 }
 
 impl Operation {
@@ -108,17 +109,32 @@ impl Operation {
         match self {
             Self::Generate => EditMode::PromptGenerate,
             Self::Fill => EditMode::GenerativeFill,
-            Self::Edit | Self::Cutout(_) => EditMode::PromptEdit,
+            Self::Edit | Self::Cutout(_) | Self::Subject(_) => EditMode::PromptEdit,
         }
     }
     fn cutout(self) -> Option<photocraft_doc::LayerId> {
-        if let Self::Cutout(id) = self { Some(id) } else { None }
+        match self {
+            Self::Cutout(id) | Self::Subject(id) => Some(id),
+            _ => None,
+        }
     }
     fn command(self) -> &'static str {
-        if self.cutout().is_some() { REMOVE_BACKGROUND_COMMAND } else { self.mode().command() }
+        if matches!(self, Self::Subject(_)) {
+            "select.subject"
+        } else if self.cutout().is_some() {
+            REMOVE_BACKGROUND_COMMAND
+        } else {
+            self.mode().command()
+        }
     }
     fn label(self) -> &'static str {
-        if self.cutout().is_some() { "Remove Background" } else { self.mode().label() }
+        if matches!(self, Self::Subject(_)) {
+            "Select Subject"
+        } else if self.cutout().is_some() {
+            "Remove Background"
+        } else {
+            self.mode().label()
+        }
     }
     fn name(self) -> &'static str {
         match self {
@@ -126,6 +142,7 @@ impl Operation {
             Self::Edit => "promptEdit",
             Self::Fill => "generativeFill",
             Self::Cutout(_) => "backgroundRemoval",
+            Self::Subject(_) => "subjectSelection",
         }
     }
 }
@@ -504,8 +521,15 @@ pub fn edit_preflight(s: &Session) -> Result<Value> {
 fn remove_background(s: &mut Session, p: &Value) -> Result<Value> {
     cutout::enabled(s).map_err(EngineError::Other)?;
     let mut params = p.as_object().cloned().ok_or_else(|| bad(REMOVE_BACKGROUND_COMMAND, "params must be an object"))?;
+    let backend = p.get("backend").and_then(Value::as_str);
+    if backend == Some("builtin") {
+        return s.execute("layer.removeBackground", json!({"backend":"builtin"}));
+    }
+    if backend.is_some_and(|b| !matches!(b, "qwen" | "external")) {
+        return Err(bad(REMOVE_BACKGROUND_COMMAND, "invalid backend"));
+    }
     #[cfg(not(target_arch = "wasm32"))]
-    if s.prefs().integrations.external_cutout && cutout_external::label().is_some() {
+    if backend == Some("external") || (backend.is_none() && s.prefs().integrations.external_cutout && cutout_external::label().is_some()) {
         let id = crate::active_layer_of(s).map_err(EngineError::Other)?.id;
         return cutout_external::run(s, id);
     }
@@ -513,6 +537,22 @@ fn remove_background(s: &mut Session, p: &Value) -> Result<Value> {
     params.entry("name").or_insert_with(|| json!("Remove Background"));
     let id = crate::active_layer_of(s).map_err(EngineError::Other)?.id;
     run(s, &Value::Object(params), Operation::Cutout(id))
+}
+
+pub(crate) fn select_subject(s: &mut Session, p: &Value) -> Result<Value> {
+    cutout::enabled(s).map_err(EngineError::Other)?;
+    let id = crate::active_layer_of(s).map_err(EngineError::Other)?.id;
+    match p.get("backend").and_then(Value::as_str) {
+        #[cfg(not(target_arch = "wasm32"))]
+        Some("external") => cutout_external::select_subject(s, id),
+        Some("qwen") => {
+            let mut params = p.as_object().cloned().ok_or_else(|| bad("select.subject", "use an object"))?;
+            params.insert("prompt".into(), json!(REMOVE_BACKGROUND_PROMPT));
+            params.insert("name".into(), json!("Select Subject"));
+            run(s, &Value::Object(params), Operation::Subject(id))
+        }
+        _ => Err(bad("select.subject", "invalid backend")),
+    }
 }
 
 fn prompt_edit(s: &mut Session, p: &Value) -> Result<Value> {
@@ -813,6 +853,14 @@ fn regenerate(s: &mut Session, p: &Value) -> Result<Value> {
 }
 
 fn apply_result(s: &mut Session, mut layer: Layer, mut last: LastRun, replace: Option<photocraft_doc::LayerId>, label: &str) -> Result<Value> {
+    if matches!(last.operation, Operation::Subject(_)) {
+        let mask = layer.mask.take().ok_or_else(|| EngineError::Other("Model returned no subject mask".into()))?;
+        s.edit("Select Subject", move |doc, _| {
+            doc.selection = Some(mask.surface);
+            Ok(())
+        })?;
+        return Ok(json!({"selected":true,"backend":"qwen"}));
+    }
     let mode = last.request.mode;
     if let Some(id) = replace {
         layer.id = id;

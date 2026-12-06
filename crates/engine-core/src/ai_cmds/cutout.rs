@@ -182,6 +182,23 @@ mod tests {
     }
 
     #[test]
+    fn model_subject_selection_preserves_layers_and_undoes() {
+        for depth in [8, 16, 32] {
+            let mut s = super::super::tests::session(depth);
+            let before = s.active().unwrap().doc.layers.clone();
+            s.ai_backend = Some(Arc::new(Coverage(AtomicUsize::new(0))));
+            s.execute("select.subject", json!({"backend":"qwen"})).unwrap();
+            let st = s.active().unwrap();
+            assert!((st.doc.selection.as_ref().unwrap().sample_channel(0, 0, 0) - 127.0 / 255.0).abs() < 0.005);
+            assert_eq!(st.doc.layers, before);
+            s.undo();
+            assert!(s.active().unwrap().doc.selection.is_none());
+            assert_eq!(s.active().unwrap().doc.layers, before);
+            assert!(s.execute("select.subject", json!({"backend":"unknown"})).is_err());
+        }
+    }
+
+    #[test]
     fn preserves_native_pixels_masks_other_layers_and_reroll_undo() {
         for depth in [8, 16, 32] {
             let mut s = super::super::tests::session(depth);

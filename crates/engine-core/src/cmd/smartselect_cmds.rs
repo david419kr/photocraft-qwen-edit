@@ -677,6 +677,9 @@ impl SubjectCache {
 }
 
 fn select_subject(s: &mut Session, p: &Value) -> Result<Value> {
+    if p.get("backend").is_some_and(|b| b != "builtin") {
+        return crate::ai_cmds::select_subject(s, p);
+    }
     // The selected layer's pixels; the composite only when no pixel layer is selected.
     let all_layers = b(p, "sampleAllLayers", false);
     let d = s.active().ok_or(EngineError::NoDocument)?;
@@ -909,7 +912,7 @@ pub fn specs() -> Vec<CommandSpec> {
             "select.subject",
             "Subject",
             ["Select"],
-            r##"{"sampleAllLayers":bool=false,"mode":"replace|add|subtract|intersect"="replace"} (samples the selected layer; the composite when no pixel layer is selected)"##,
+            r##"{"backend":"builtin|qwen|external"="builtin","sampleAllLayers":bool=false,"mode":"replace|add|subtract|intersect"="replace"} (model backends replace the selection; builtin samples the selected layer; the composite when no pixel layer is selected)"##,
             has_doc,
             select_subject
         ),
