@@ -129,6 +129,10 @@ fn prompt_history_tracks_all_modes_translation_undo_redo_and_saved_files() {
     assert_eq!(ai_prompts::read(s.active().unwrap().doc.metadata.xmp.as_deref()).unwrap().len(), 3);
     s.execute("edit.redo", json!({})).unwrap();
     assert_eq!(ai_prompts::read(s.active().unwrap().doc.metadata.xmp.as_deref()).unwrap(), entries);
+    let import = |name: &str, bytes: &[u8]| {
+        let memory = photocraft_io::memory::MemorySnapshot { available_ram: Some(8 << 30), swap_free: None, commit_headroom: None };
+        photocraft_io::memory::with_mock_memory(memory, || photocraft_io::import(name, bytes)).unwrap().document
+    };
     for name in ["out.png", "out.jpg", "out.webp", "out.tif", "out.psd", "out.pcraft", "out.avif"] {
         if name.ends_with("avif") && (!photocraft_codecs::Format::Avif.caps().write || !photocraft_codecs::Format::Avif.caps().read) {
             continue;
@@ -136,15 +140,14 @@ fn prompt_history_tracks_all_modes_translation_undo_redo_and_saved_files() {
         for xmp in [photocraft_io::XmpEmbed::All, photocraft_io::XmpEmbed::None] {
             let options = photocraft_io::ExportOptions { xmp, ..Default::default() };
             let file = photocraft_io::export(&s.active().unwrap().doc, name, &options).unwrap_or_else(|e| panic!("{name}: {e}"));
-            let memory = photocraft_io::memory::MemorySnapshot { available_ram: Some(8 << 30), swap_free: None, commit_headroom: None };
-            let restored = photocraft_io::memory::with_mock_memory(memory, || photocraft_io::import(name, &file.bytes)).unwrap().document;
+            let restored = import(name, &file.bytes);
             let expected = if xmp == photocraft_io::XmpEmbed::All { entries.clone() } else { Vec::new() };
             assert_eq!(ai_prompts::read(restored.metadata.xmp.as_deref()).unwrap(), expected, "{name}");
         }
     }
     let options = photocraft_io::ExportOptions { tiff_layers: true, xmp: photocraft_io::XmpEmbed::None, ..Default::default() };
     let file = photocraft_io::export(&s.active().unwrap().doc, "layered.tif", &options).unwrap();
-    let restored = photocraft_io::import("layered.tif", &file.bytes).unwrap().document;
+    let restored = import("layered.tif", &file.bytes);
     assert!(ai_prompts::read(restored.metadata.xmp.as_deref()).unwrap().is_empty(), "metadata None removes layered TIFF prompts");
     assert_eq!(restored.layers.len(), s.active().unwrap().doc.layers.len());
     s.execute("edit.undo", json!({})).unwrap();
