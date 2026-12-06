@@ -58,7 +58,7 @@ fn confirmation_resets_only_known_warnings_and_persists_even_if_preferences_is_c
     seed(h.state_mut());
     crate::prefs_ui::save_preferences(h.state_mut())?;
     let button = h.get_by_role_and_label(Role::Button, LABEL);
-    let last_option = h.get_by_role_and_label(Role::CheckBox, "Automatically Check for Updates");
+    let last_option = h.get_by_role_and_label(Role::CheckBox, "Automatically check for updates");
     assert!(button.rect().top() > last_option.rect().top());
     assert!(!button.accesskit_node().is_disabled());
     button.click();
