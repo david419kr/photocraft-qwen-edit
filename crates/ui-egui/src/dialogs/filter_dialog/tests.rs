@@ -692,7 +692,7 @@ fn match_color_source_layer_preview_and_ok_edit_only_the_target() {
             if let Some(layer) = layer {
                 set(&mut app, id, "sourceLayer", json!(layer));
             }
-            let params = params_json(&fields_of(&app, id));
+            let params = preview_command_params(command, &fields_of(&app, id));
             let preview = preview_document_for_target(
                 &target,
                 Some(target.layers[0].id),
