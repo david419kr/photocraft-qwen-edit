@@ -1102,40 +1102,45 @@ pub fn show(app: &mut PhotocraftApp, ui: &egui::Ui, index: usize, canvas: Rect, 
     );
 }
 
+fn show_offline(app: &mut PhotocraftApp, ui: &egui::Ui, index: usize, canvas: Rect, image: Rect, backends: [Option<String>; 2]) {
+    let Some(st) = app.session.documents().get(index) else { return };
+    let doc = st.doc.clone();
+    let offline_mode = (!app.ui.ai.available).then(|| contextual_mode(&app.session, st));
+    let has_history = crate::ai_prompt_info::has_history(app, &doc, st.revision);
+    let [cutout_label, erase_label] = backends;
+    let mode = if offline_mode == Some(EditMode::GenerativeFill) && erase_label.is_some() { EditMode::GenerativeFill } else { EditMode::PromptEdit };
+    let external = if mode == EditMode::GenerativeFill { erase_label.as_deref() } else { cutout_label.as_deref() };
+    let busy = app.session.job_on(doc.id).is_some();
+    let mut quick = false;
+    let at = bar_position(app, pos2(image.center().x, (image.bottom() + 10.0).min(canvas.bottom() - 40.0)));
+    let area = egui::Area::new(egui::Id::unique(("ai-external-only", doc.id.0)))
+        .order(egui::Order::Foreground)
+        .pivot(if app.ui.ai.bar_pinned && app.ui.ai.bar_at.is_some() { egui::Align2::LEFT_TOP } else { egui::Align2::CENTER_TOP })
+        .fixed_pos(at)
+        .constrain_to(canvas)
+        .show(ui.ctx(), |ui| {
+            offline_bar_frame(ui.ctx()).show(ui, |ui| {
+                quick = external_only_controls(app, ui, mode, external.unwrap_or(""), busy, has_history);
+            });
+        });
+    record_bar_rect(app, area.response.rect);
+    if quick && let Err(error) = quick_action(app, mode) {
+        crate::notices::error(app, error);
+    }
+}
+
 fn show_with_backends(app: &mut PhotocraftApp, ui: &egui::Ui, index: usize, canvas: Rect, image: Rect, selection: Option<Rect>, backends: [Option<String>; 2]) {
     model_settings_window(app, ui.ctx());
     let submitted = app.ui.ai.submit.take();
     let Some(st) = app.session.documents().get(index) else { return };
     let doc = st.doc.clone();
-    let revision = st.revision;
-    let offline_mode = (!app.ui.ai.available).then(|| contextual_mode(&app.session, st));
     let fresh_fill = photocraft_engine::ai_cmds::harmonize::immediate(&app.session);
     if fresh_fill && !app.framework.dialogs.is_empty() {
         app.session.note_action();
     }
-    let has_history = crate::ai_prompt_info::has_history(app, &doc, revision);
     let [cutout_label, erase_label] = backends;
     if !app.ui.ai.available || supported_document(&doc).is_err() {
-        let mode = if offline_mode == Some(EditMode::GenerativeFill) && erase_label.is_some() { EditMode::GenerativeFill } else { EditMode::PromptEdit };
-        let external = if mode == EditMode::GenerativeFill { erase_label.as_deref() } else { cutout_label.as_deref() };
-        let busy = app.session.job_on(doc.id).is_some();
-        let mut quick = false;
-        let at = bar_position(app, pos2(image.center().x, (image.bottom() + 10.0).min(canvas.bottom() - 40.0)));
-        let area = egui::Area::new(egui::Id::unique(("ai-external-only", doc.id.0)))
-            .order(egui::Order::Foreground)
-            .pivot(if app.ui.ai.bar_pinned && app.ui.ai.bar_at.is_some() { egui::Align2::LEFT_TOP } else { egui::Align2::CENTER_TOP })
-            .fixed_pos(at)
-            .constrain_to(canvas)
-            .show(ui.ctx(), |ui| {
-                offline_bar_frame(ui.ctx()).show(ui, |ui| {
-                    quick = external_only_controls(app, ui, mode, external.unwrap_or(""), busy, has_history);
-                });
-            });
-        let r = area.response.rect;
-        record_bar_rect(app, r);
-        if quick && let Err(error) = quick_action(app, mode) {
-            crate::notices::error(app, error);
-        }
+        show_offline(app, ui, index, canvas, image, [cutout_label, erase_label]);
         return;
     }
     let Some(st) = app.session.documents().get(index) else { return };
