@@ -265,7 +265,7 @@ mod tests {
             label: "Test".into(),
         };
         for depth in [8, 16, 32] {
-            let mut s = Session::new();
+            let mut s = crate::session();
             s.execute("file.new", json!({"width":2,"height":2,"depth":depth,"background":"white"})).unwrap();
             let id = s.active().unwrap().active_layer.unwrap();
             let bounds = s.active().unwrap().doc.bounds();

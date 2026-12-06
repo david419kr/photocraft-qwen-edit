@@ -31,7 +31,7 @@ impl AiBackend for Backend {
 }
 
 fn fixture(depth: u32, mode: &str, backend: Arc<Backend>) -> Session {
-    let mut s = Session::new();
+    let mut s = crate::session();
     s.ai_backend = Some(backend);
     s.execute("file.new", json!({"width":960,"height":384,"depth":depth,"mode":mode,"background":"#b4a08c"})).unwrap();
     s.edit("Selection", |doc, _| {

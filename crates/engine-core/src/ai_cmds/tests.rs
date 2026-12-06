@@ -3,11 +3,11 @@ use crate::prefs::SavedPrefsExt;
 
 #[test]
 fn external_cutout_preference_round_trips() {
-    let mut s = Session::new();
+    let mut s = crate::session();
     assert!(!s.prefs().integrations.external_cutout);
     s.execute("prefs.set", json!({"path":"integrations.externalCutout","value":true})).unwrap();
     let saved = s.prefs_to_json();
-    let mut reopened = Session::new();
+    let mut reopened = crate::session();
     reopened.load_prefs_json(&saved).unwrap();
     assert!(reopened.prefs().integrations.external_cutout);
 }
@@ -33,7 +33,7 @@ fn negative_translation_history_and_regeneration_capture_the_resolved_model_sett
         }
     }
     let backend = Arc::new(Backend(Mutex::new(Vec::new())));
-    let mut s = Session::new();
+    let mut s = crate::session();
     s.ai_backend = Some(backend.clone());
     s.execute("file.new", json!({"width":32,"height":32,"background":"transparent"})).unwrap();
     s.execute("prefs.set", json!({"path":"integrations.comfyuiTranslatePrompt","value":true})).unwrap();
@@ -92,7 +92,7 @@ fn prompt_history_tracks_all_modes_translation_undo_redo_and_saved_files() {
             Solid.generate(request, ctx)
         }
     }
-    let mut s = Session::new();
+    let mut s = crate::session();
     s.execute("file.new", json!({"width":96,"height":96,"background":"white"})).unwrap();
     s.ai_backend = Some(Arc::new(Translated));
     s.execute("prefs.set", json!({"path":"integrations.comfyuiTranslatePrompt","value":true})).unwrap();
@@ -160,7 +160,7 @@ fn prompt_history_tracks_all_modes_translation_undo_redo_and_saved_files() {
 
 #[test]
 fn prompt_history_query_is_read_only_and_rejects_invalid_params_without_a_backend() {
-    let mut s = Session::new();
+    let mut s = crate::session();
     assert!(s.execute("document.aiPrompts", json!({})).is_err());
     s.execute("file.new", json!({"width":8,"height":8})).unwrap();
     let revision = s.active().unwrap().revision;
@@ -171,7 +171,7 @@ fn prompt_history_query_is_read_only_and_rejects_invalid_params_without_a_backen
 }
 
 pub(super) fn session(depth: u32) -> Session {
-    let mut s = Session::new();
+    let mut s = crate::session();
     s.execute("file.new", json!({"width":17,"height":13,"depth":depth,"background":"white"})).unwrap();
     s.ai_backend = Some(Arc::new(Solid));
     s
@@ -290,7 +290,7 @@ fn t2i_only_for_transparent_or_pure_white_without_partial_selection() {
         assert_eq!(contextual_mode(&s, s.active().unwrap()), EditMode::PromptEdit);
     }
     for bg in ["transparent", "black"] {
-        let mut s = Session::new();
+        let mut s = crate::session();
         s.execute("file.new", json!({"width":17,"height":13,"background":bg})).unwrap();
         assert_eq!(blank_canvas(&s.active().unwrap().doc), bg == "transparent");
     }
@@ -719,7 +719,7 @@ impl AiBackend for DriftRemoval {
 fn fill_preserves_generated_rgb_and_texture_without_photometric_correction() {
     for depth in [8, 16, 32] {
         for (x, y) in [(2, 2), (0, 0)] {
-            let mut s = Session::new();
+            let mut s = crate::session();
             s.execute("file.new", json!({"width":64,"height":64,"depth":depth,"background":"white"})).unwrap();
             s.execute("edit.fill", json!({"color":"#406080"})).unwrap();
             s.execute("select.rect", json!({"x":x,"y":y,"width":10,"height":8})).unwrap();

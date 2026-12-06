@@ -10,7 +10,7 @@ fn real_turbo4_cutout_probe() {
     let output = std::env::var("PHOTOCRAFT_QWEN_PROBE_OUTPUT").expect("explicit probe output directory required");
     let bytes = std::fs::read(&input).unwrap();
     let imported = photocraft_io::import(&input, &bytes).unwrap();
-    let mut s = Session::new();
+    let mut s = crate::session();
     s.ai_backend = Some(Arc::new(crate::comfyui::ComfyUi::default()));
     s.add_document(imported.document, None);
     s.execute("prefs.set", json!({"path":"integrations.comfyuiModel","value":"turboInt8"})).unwrap();
@@ -58,7 +58,7 @@ impl AiBackend for Backend {
 }
 
 fn fixture(depth: u32, mode: &str, backend: Arc<Backend>) -> Session {
-    let mut s = Session::new();
+    let mut s = crate::session();
     s.ai_backend = Some(backend);
     s.execute("file.new", json!({"width":4097,"height":33,"depth":depth,"mode":mode,"background":"#b4a08c"})).unwrap();
     s

@@ -1,8 +1,8 @@
 use super::*;
-use crate::ai_cmds::{AiBackend, AiRequest, Arc, EditMode, REGENERATE_COMMAND, Session, json, result_layer, selection_signature};
+use crate::ai_cmds::{AiBackend, AiRequest, Arc, EditMode, REGENERATE_COMMAND, json, result_layer, selection_signature};
 
 fn document(width: u32, height: u32, selected: Rect) -> Document {
-    let mut session = Session::new();
+    let mut session = crate::session();
     session.execute("file.new", json!({"width":width,"height":height,"background":"white"})).unwrap();
     session.execute("select.rect", json!({"x":selected.x0,"y":selected.y0,"width":selected.width(),"height":selected.height()})).unwrap();
     session.active().unwrap().doc.as_ref().clone()
@@ -23,7 +23,7 @@ fn context_preserves_origin_and_shifts_at_edges_without_clipping_selection() {
 
 #[test]
 fn fixed_size_off_canvas_selection_keeps_its_outline_but_limits_fill_to_canvas() {
-    let mut session = Session::new();
+    let mut session = crate::session();
     session.execute("file.new", json!({"width":100,"height":100,"background":"white"})).unwrap();
     for selected in [Rect::new(50, 25, 150, 75), Rect::new(-50, -25, 50, 25), Rect::new(-25, -25, 125, 125), Rect::new(150, 25, 250, 75)] {
         session
@@ -155,7 +155,7 @@ fn translucent_lineart_outside_selection_survives_an_adversarial_model_at_every_
         }
     }
     for depth in [8, 16, 32] {
-        let mut s = Session::new();
+        let mut s = crate::session();
         s.execute("file.new", json!({"width":65,"height":65,"depth":depth,"background":"transparent"})).unwrap();
         s.edit("Translucent line-art fixture", |doc, _| {
             let mut mask = Surface::new(gray_float());
@@ -396,7 +396,7 @@ fn command_and_reroll_keep_the_same_crop_filter_selection_and_history_location()
             Ok(output)
         }
     }
-    let mut s = Session::new();
+    let mut s = crate::session();
     s.execute("file.new", json!({"width":2200,"height":1800,"background":"white"})).unwrap();
     s.execute("select.rect", json!({"x":1400,"y":900,"width":128,"height":128})).unwrap();
     s.execute("prefs.set", json!({"path":"general.imageInterpolation","value":"nearestNeighbor"})).unwrap();

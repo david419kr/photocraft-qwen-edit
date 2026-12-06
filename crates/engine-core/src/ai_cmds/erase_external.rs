@@ -128,7 +128,7 @@ mod tests {
         };
         for depth in [8, 16, 32] {
             for mode in ["rgb", "gray", "cmyk", "lab"] {
-                let mut s = Session::new();
+                let mut s = crate::session();
                 s.execute("file.new", json!({"width":2,"height":2,"depth":depth,"mode":mode,"background":"white"})).unwrap();
                 s.execute("select.rect", json!({"x":0,"y":0,"width":1,"height":1})).unwrap();
                 assert!(s.ai_backend.is_none());
@@ -164,7 +164,7 @@ mod tests {
         for depth in [8, 16, 32] {
             for mode in ["cmyk", "lab"] {
                 for alpha in [1.0, 0.5] {
-                    let mut s = Session::new();
+                    let mut s = crate::session();
                     s.execute("file.new", json!({"width":2,"height":2,"depth":depth,"mode":mode})).unwrap();
                     let mut doc = (*s.active().unwrap().doc).clone();
                     let fmt = PixelFormat::new(doc.mode, doc.depth, true);
@@ -192,7 +192,7 @@ mod tests {
 
     #[test]
     fn removal_rejects_bad_output_and_preserves_partial_alpha() {
-        let mut s = Session::new();
+        let mut s = crate::session();
         s.execute("file.new", json!({"width":2,"height":2,"depth":32,"background":"white"})).unwrap();
         let doc = &s.active().unwrap().doc;
         let source = vec![[0.1, 0.2, 0.3, 0.5]; 4];

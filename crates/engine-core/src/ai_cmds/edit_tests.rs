@@ -2,14 +2,14 @@ use super::*;
 use std::sync::Mutex;
 
 fn source(w: u32, h: u32) -> Session {
-    let mut s = Session::new();
+    let mut s = crate::session();
     s.execute("file.new", json!({"width":w,"height":h,"background":"white"})).unwrap();
     s.ai_backend = Some(Arc::new(super::tests::Solid));
     s
 }
 
 fn attach(s: &mut Session, color: &str) {
-    let mut input = Session::new();
+    let mut input = crate::session();
     input.execute("file.new", json!({"width":33,"height":17,"background":color})).unwrap();
     let file = photocraft_io::export(&input.active().unwrap().doc, "reference.png", &Default::default()).unwrap();
     s.execute(reference::SET, json!({"name":"reference.png","data":photocraft_paint::tile::b64_encode(&file.bytes)})).unwrap();
@@ -172,7 +172,7 @@ fn approved_resize_rejects_oversized_hidden_pixels_without_editing_or_generating
 fn approved_resize_preserves_native_formats_profile_and_maps_samplers_only_once() {
     for mode in ["rgb", "gray", "cmyk", "lab"] {
         for depth in [8, 16, 32] {
-            let mut s = Session::new();
+            let mut s = crate::session();
             s.ai_backend = Some(Arc::new(super::tests::Solid));
             s.execute("file.new", json!({"width":4101,"height":65,"mode":mode,"depth":depth,"background":"#b4a08c"})).unwrap();
             if mode == "rgb" {

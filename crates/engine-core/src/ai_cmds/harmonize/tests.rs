@@ -20,7 +20,7 @@ fn fixture(depth: u32) -> Session {
 }
 
 fn fixture_mode(depth: u32, mode: &str) -> Session {
-    let mut session = Session::new();
+    let mut session = crate::session();
     session.ai_backend = Some(Arc::new(Shift));
     session.execute("file.new", json!({"width":32,"height":32,"depth":depth,"mode":mode,"background":"#b4a08c"})).unwrap();
     session.execute("select.rect", json!({"x":8,"y":8,"width":12,"height":12})).unwrap();
