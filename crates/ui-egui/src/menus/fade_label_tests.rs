@@ -45,8 +45,12 @@ fn nothing_to_fade_reads_plain_fade_and_is_greyed() {
 #[test]
 fn fade_sits_in_its_own_group() {
     let rows = menu_rows(&app());
-    let edit: Vec<&str> = rows.iter().filter(|r| r.path == ["Edit"]).map(|r| r.label.as_str()).take(7).collect();
-    assert_eq!(edit, ["Undo", "Redo", "Toggle Last State", "---", "Fade…", "---", "Cut"], "{edit:?}");
+    let edit: Vec<&str> = rows.iter().filter(|r| r.path == ["Edit"]).map(|r| r.label.as_str()).take(11).collect();
+    assert_eq!(
+        edit,
+        ["Prompt Edit…", "Prompt Generate…", "Regenerate AI Result", "Generative Fill…", "Undo", "Redo", "Toggle Last State", "---", "Fade…", "---", "Cut"],
+        "{edit:?}"
+    );
 }
 
 /// CodeRabbit on #15091: the label comes from the engine, so hiding Fade in Edit › Menus (which drops its row
