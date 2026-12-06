@@ -359,6 +359,12 @@ fn can_regenerate(s: &Session) -> std::result::Result<(), String> {
     if regeneration(s).is_some() { Ok(()) } else { Err("no unchanged AI result to regenerate".into()) }
 }
 
+macro_rules! ai_input_schema {
+    ($extra:literal) => {
+        concat!("{\"prompt\":str (blank removes content for Generative Fill),\"cfg\":number? (1..100; stock Turbo fixed 1),\"negativePrompt\":str? (used above CFG 1),\"steps\":u32? (1..1000; model settings default),\"seed\":u64?,\"name\":str?}", $extra, " → {layer,mode,seed,steps,workingSize,workingRect,contentSize}")
+    };
+}
+
 pub fn specs() -> Vec<CommandSpec> {
     let mut commands: Vec<_> = [EditMode::PromptGenerate, EditMode::PromptEdit, EditMode::GenerativeFill]
         .into_iter()
@@ -371,7 +377,10 @@ pub fn specs() -> Vec<CommandSpec> {
             },
             menu: &["Edit"],
             shortcut: None,
-            params: "{\"prompt\":str (blank removes content for Generative Fill),\"cfg\":number? (1..100; stock Turbo fixed 1),\"negativePrompt\":str? (used above CFG 1),\"steps\":u32? (1..1000; model settings default),\"seed\":u64?,\"name\":str?} → {layer,mode,seed,steps,workingSize,workingRect,contentSize}",
+            params: match mode {
+                EditMode::PromptEdit => ai_input_schema!(r#" + {"resizeApproval":json?}"#),
+                _ => ai_input_schema!(""),
+            },
             enabled: match mode {
                 EditMode::PromptGenerate => can_generate,
                 EditMode::PromptEdit => can_edit,
