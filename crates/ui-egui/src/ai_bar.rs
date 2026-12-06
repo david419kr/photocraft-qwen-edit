@@ -396,6 +396,14 @@ fn bar_position(app: &PhotocraftApp, default: egui::Pos2) -> egui::Pos2 {
     default + vec2(app.ui.ai.bar_offset[0], app.ui.ai.bar_offset[1])
 }
 
+fn record_bar_rect(app: &mut PhotocraftApp, rect: Rect) {
+    app.ui.ai.rect = Some([rect.min.x, rect.min.y, rect.max.x, rect.max.y]);
+    // Availability probes can clear last frame's hit rect; pin the actual bar just drawn.
+    if app.ui.ai.bar_pinned && app.ui.ai.bar_at.is_none() {
+        app.ui.ai.bar_at = Some([rect.min.x, rect.min.y]);
+    }
+}
+
 fn bar_handle(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
     let (rect, response) = ui.allocate_exact_size(vec2(24.0, 24.0), egui::Sense::click_and_drag());
     response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, ui.is_enabled(), tl!("Move bar")));
@@ -1124,11 +1132,7 @@ fn show_with_backends(app: &mut PhotocraftApp, ui: &egui::Ui, index: usize, canv
                 });
             });
         let r = area.response.rect;
-        app.ui.ai.rect = Some([r.min.x, r.min.y, r.max.x, r.max.y]);
-        // Availability probes can clear last frame's hit rect; pin the actual bar just drawn.
-        if app.ui.ai.bar_pinned && app.ui.ai.bar_at.is_none() {
-            app.ui.ai.bar_at = Some([r.min.x, r.min.y]);
-        }
+        record_bar_rect(app, r);
         if quick && let Err(error) = quick_action(app, mode) {
             crate::notices::error(app, error);
         }
@@ -1340,11 +1344,7 @@ fn show_with_backends(app: &mut PhotocraftApp, ui: &egui::Ui, index: usize, canv
                 });
         });
     let r = area.response.rect;
-    app.ui.ai.rect = Some([r.min.x, r.min.y, r.max.x, r.max.y]);
-    // Availability probes can clear last frame's hit rect; pin the actual bar just drawn.
-    if app.ui.ai.bar_pinned && app.ui.ai.bar_at.is_none() {
-        app.ui.ai.bar_at = Some([r.min.x, r.min.y]);
-    }
+    record_bar_rect(app, r);
     if close {
         app.ui.ai.open = false;
     }
