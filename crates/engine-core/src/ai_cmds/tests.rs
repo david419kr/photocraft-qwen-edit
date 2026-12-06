@@ -136,7 +136,8 @@ fn prompt_history_tracks_all_modes_translation_undo_redo_and_saved_files() {
         for xmp in [photocraft_io::XmpEmbed::All, photocraft_io::XmpEmbed::None] {
             let options = photocraft_io::ExportOptions { xmp, ..Default::default() };
             let file = photocraft_io::export(&s.active().unwrap().doc, name, &options).unwrap_or_else(|e| panic!("{name}: {e}"));
-            let restored = photocraft_io::import(name, &file.bytes).unwrap().document;
+            let memory = photocraft_io::memory::MemorySnapshot { available_ram: Some(8 << 30), swap_free: None, commit_headroom: None };
+            let restored = photocraft_io::memory::with_mock_memory(memory, || photocraft_io::import(name, &file.bytes)).unwrap().document;
             let expected = if xmp == photocraft_io::XmpEmbed::All { entries.clone() } else { Vec::new() };
             assert_eq!(ai_prompts::read(restored.metadata.xmp.as_deref()).unwrap(), expected, "{name}");
         }
@@ -720,10 +721,14 @@ fn fill_preserves_generated_rgb_and_texture_without_photometric_correction() {
     for depth in [8, 16, 32] {
         for (x, y) in [(2, 2), (0, 0)] {
             let mut s = crate::session();
-            s.execute("file.new", json!({"width":64,"height":64,"depth":depth,"background":"white"})).unwrap();
-            s.execute("edit.fill", json!({"color":"#406080"})).unwrap();
+            s.execute("file.new", json!({"width":64,"height":64,"depth":depth,"background":"#406080"})).unwrap();
             s.execute("select.rect", json!({"x":x,"y":y,"width":10,"height":8})).unwrap();
-            s.execute("edit.fill", json!({"color":"#ffffff"})).unwrap();
+            s.edit("white selection fixture", |doc, _| {
+                let bounds = doc.selection.as_ref().unwrap().content_bounds();
+                doc.layers[0].surface_mut().unwrap().fill_rect(bounds, &[1.0; 4]);
+                Ok(())
+            })
+            .unwrap();
             let before = s.active().unwrap().doc.clone();
             s.ai_backend = Some(Arc::new(DriftRemoval));
             s.execute("edit.generativeFill", json!({"prompt":""})).unwrap();
