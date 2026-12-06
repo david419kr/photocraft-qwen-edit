@@ -11,6 +11,54 @@ use std::cell::RefCell;
 use std::rc::Rc;
 use std::sync::Arc;
 
+#[test]
+fn many_background_opens_wait_for_capacity_and_preserve_order() {
+    use std::sync::atomic::{AtomicBool, Ordering};
+    use std::time::Duration;
+
+    let dir = tempfile::tempdir().unwrap();
+    let image =
+        photocraft_io::export(&Document::new("fixture", Size::new(4, 4), ColorMode::Rgb, SampleType::U8), "fixture.png", &Default::default()).unwrap().bytes;
+    let paths: Vec<_> = (0..40)
+        .map(|i| {
+            let path = dir.path().join(format!("{i}.png"));
+            std::fs::write(&path, &image).unwrap();
+            path.to_string_lossy().into_owned()
+        })
+        .collect();
+    let mut app = PhotocraftApp::new(photocraft_engine::Session::new(), Services::default());
+    app.background_jobs = true;
+    let gate = Arc::new(AtomicBool::new(false));
+    for _ in 0..16 {
+        let gate = gate.clone();
+        app.session
+            .start_job(
+                "test.capacity",
+                json!({}),
+                "Hold",
+                false,
+                move |ctx| {
+                    while !gate.load(Ordering::Acquire) {
+                        ctx.check()?;
+                        std::thread::sleep(Duration::from_millis(1));
+                    }
+                    Ok(())
+                },
+                |_, ()| Ok(json!({})),
+            )
+            .unwrap();
+    }
+    assert_eq!(app.open_paths(&paths), 40);
+    app.open_path(&paths[0]).unwrap();
+    assert_eq!(app.session.jobs().len(), 16, "queued opens must not exceed the worker limit");
+    gate.store(true, Ordering::Release);
+    let ctx = app.ctx().clone();
+    tick_until(&mut app, &ctx, |app| !app.session.has_jobs());
+    assert_eq!(app.session.documents().len(), 40, "a queued path must not open twice");
+    assert_eq!(app.session.documents().iter().map(|d| d.path.as_deref().unwrap()).collect::<Vec<_>>(), paths.iter().map(String::as_str).collect::<Vec<_>>());
+    assert!(!app.ui.status_error);
+}
+
 /// Writes recorded by the fake writer: (path, bytes).
 type Written = Rc<RefCell<Vec<(String, Vec<u8>)>>>;
 

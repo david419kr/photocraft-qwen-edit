@@ -322,7 +322,11 @@ impl PhotocraftApp {
         if !is_template(name) {
             return name.to_string();
         }
-        untitled_name(tl!("Untitled"), |n| self.session.documents().iter().any(|d| d.doc.name == n) || self.jobs.opens.iter().any(|o| o.name == n))
+        untitled_name(tl!("Untitled"), |n| {
+            self.session.documents().iter().any(|d| d.doc.name == n)
+                || self.jobs.opens.iter().any(|o| o.name == n)
+                || self.jobs.queued_opens.iter().any(|o| o.name == n)
+        })
     }
 
     /// Read and open the file at `path` (see [`open_file`](Self::open_file)).
@@ -420,6 +424,9 @@ impl PhotocraftApp {
             // prompt and a second open for the same file. A template still opens again as
             // another Untitled, like one that is still loading.
             crate::open_prompt::advance_memory(self);
+            self.ui.chrome.home = None;
+            return true;
+        } else if self.jobs.queued_opens.iter().any(|o| o.path.as_deref().is_some_and(|p| !is_template(p) && same(p))) {
             self.ui.chrome.home = None;
             return true;
         } else {

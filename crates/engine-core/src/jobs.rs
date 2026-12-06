@@ -861,12 +861,7 @@ fn new_job<T: Send + 'static>(
     if s.jobs.pending.is_some() {
         return Err(EngineError::Other(format!("`{label}` started a second background job in one command")));
     }
-    #[cfg(not(target_arch = "wasm32"))]
-    s.reap_draining_jobs();
-    let admitted = s.jobs.running.len();
-    #[cfg(not(target_arch = "wasm32"))]
-    let admitted = admitted.saturating_add(s.jobs.draining.len());
-    if admitted >= MAX_BACKGROUND_JOBS {
+    if !s.background_job_available() {
         return Err(EngineError::Other(format!(
             "too many background jobs ({MAX_BACKGROUND_JOBS}); wait for a running or cancelling job to finish before starting another"
         )));
@@ -1079,6 +1074,16 @@ pub struct PendingPsdPreflight {
 }
 
 impl Session {
+    /// Whether another background worker can start, counting cancelled workers still exiting.
+    pub fn background_job_available(&mut self) -> bool {
+        #[cfg(not(target_arch = "wasm32"))]
+        self.reap_draining_jobs();
+        let admitted = self.jobs.running.len();
+        #[cfg(not(target_arch = "wasm32"))]
+        let admitted = admitted.saturating_add(self.jobs.draining.len());
+        self.jobs.pending.is_none() && admitted < MAX_BACKGROUND_JOBS
+    }
+
     /// A recording mode change must not reclassify an in-flight stroke from this take.
     pub(crate) fn tool_stroke_job_running(&self) -> bool {
         self.jobs.running.iter().any(|job| job.started_in_take == Some(self.recording.take) && crate::actions_record::tool_stroke(&job.command))

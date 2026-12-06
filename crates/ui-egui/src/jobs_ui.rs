@@ -19,6 +19,7 @@
 //!
 //! The canvas keeps showing the pre-job state: workers never touch the session's documents.
 
+use std::collections::VecDeque;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -168,6 +169,8 @@ pub struct SaveJob {
 /// The shell's job bookkeeping.
 #[derive(Default)]
 pub struct JobsUi {
+    /// Opens waiting for a worker slot; paths are read only when their turn starts.
+    pub(crate) queued_opens: VecDeque<QueuedOpen>,
     /// Background opens, in tab order.
     pub opens: Vec<OpenTab>,
     /// Source bytes of a pathless raw background open, kept until its job ends (#12415).
@@ -191,6 +194,15 @@ pub struct JobsUi {
     pub place: Option<PlaceJob>,
     /// Content-Aware Fill settings waiting for their background fill: remembered when it is applied (#14254).
     pub(crate) caf_settings: Vec<(JobId, Value)>,
+}
+
+pub(crate) struct QueuedOpen {
+    pub name: String,
+    pub path: Option<String>,
+    source: OpenSource,
+    error_source: Option<String>,
+    slot: Option<usize>,
+    order: Option<OpenOrder>,
 }
 
 /// A fresh identity for one failed file. Kept with the window's open bookkeeping, not persisted.
@@ -301,8 +313,20 @@ pub fn start_open(
     order: Option<OpenOrder>,
 ) -> Result<(), String> {
     let source_name = name;
-    let name = &app.open_name(source_name);
+    let name = app.open_name(source_name);
     let error_source = (path.is_none() && name.as_str() != source_name).then(|| source_name.to_string());
+    let open = QueuedOpen { name, path, source, error_source, slot, order };
+    if app.background_jobs && (!app.jobs.queued_opens.is_empty() || !app.session.background_job_available()) {
+        app.jobs.queued_opens.push_back(open);
+        app.ui.chrome.home = None;
+        return Ok(());
+    }
+    start_queued_open(app, open)
+}
+
+fn start_queued_open(app: &mut PhotocraftApp, open: QueuedOpen) -> Result<(), String> {
+    let QueuedOpen { name, path, source, error_source, slot, order } = open;
+    let name = &name;
     app.sync_document_snap();
     // A pathless open (drop, paste) of a raw has nothing to read again: keep its bytes until the job
     // ends so Camera Raw can re-develop it (#12415). Any other file holds no second copy.
@@ -360,7 +384,7 @@ pub(crate) fn start_open_as_smart_object(app: &mut PhotocraftApp, path: &str, or
 pub(crate) fn begin_batch(app: &mut PhotocraftApp) -> u64 {
     let id = app.jobs.next_batch;
     app.jobs.next_batch = app.jobs.next_batch.wrapping_add(1);
-    let base = app.session.documents().len() + app.jobs.opens.len();
+    let base = app.session.documents().len() + app.jobs.opens.len() + app.jobs.queued_opens.len();
     app.jobs.batches.push(OpenBatch { id, base, opened: Vec::new() });
     id
 }
@@ -379,8 +403,12 @@ pub(crate) fn opened_in_order(jobs: &mut JobsUi, order: OpenOrder) {
 pub(crate) fn end_batch(app: &mut PhotocraftApp) {
     let waiting: Vec<u64> =
         app.held_memory_prompts.iter().filter_map(|m| m.order.map(|o| o.batch)).chain(app.held_opens.iter().filter_map(|h| h.order.map(|o| o.batch))).collect();
-    let JobsUi { opens, batches, .. } = &mut app.jobs;
-    batches.retain(|b| opens.iter().any(|o| o.order.is_some_and(|x| x.batch == b.id)) || waiting.contains(&b.id));
+    let JobsUi { opens, batches, queued_opens, .. } = &mut app.jobs;
+    batches.retain(|b| {
+        opens.iter().any(|o| o.order.is_some_and(|x| x.batch == b.id))
+            || queued_opens.iter().any(|o| o.order.is_some_and(|x| x.batch == b.id))
+            || waiting.contains(&b.id)
+    });
 }
 
 /// The tab position for a member of a set that just opened: after the members before it that
@@ -530,6 +558,15 @@ pub fn tick(app: &mut PhotocraftApp, ctx: &egui::Context) {
     for e in app.session.poll_jobs() {
         on_event(app, ctx, e);
     }
+    while !app.jobs.queued_opens.is_empty() && app.session.background_job_available() {
+        let Some(open) = app.jobs.queued_opens.pop_front() else { break };
+        let name = open.name.clone();
+        // Start directly while draining so later files cannot jump ahead of this queue.
+        if let Err(error) = start_queued_open(app, open) {
+            app.open_failed(&name, &error);
+            end_batch(app);
+        }
+    }
     // A focused open tab that ended (or was cancelled elsewhere) gives way to the documents.
     if app.jobs.focus.is_some_and(|j| !app.jobs.opens.iter().any(|o| o.job == j)) {
         app.jobs.focus = app.jobs.opens.last().map(|o| o.job);
@@ -564,7 +601,7 @@ pub fn tick(app: &mut PhotocraftApp, ctx: &egui::Context) {
 /// unapplied on an otherwise idle event loop (notably Wayland): its document would remain locked,
 /// making Undo and Redo appear unavailable.
 pub fn keep_polling(app: &PhotocraftApp, ctx: &egui::Context) -> bool {
-    if !app.session.has_jobs() {
+    if !app.session.has_jobs() && app.jobs.queued_opens.is_empty() {
         return false;
     }
     // Animate progress and poll for results at display rate; the UI thread only draws.
