@@ -4917,3 +4917,9 @@ theme	Appearance	Motiv
 	Open as Smart Object	Otevřít jako chytrý objekt
 	Sharpen amount	Míra doostření
 	New Document from State	Vytvořit nový dokument z aktuálního stavu
+cameraData	Image Size	Velikost obrazu
+cameraData	Orientation	Orientace
+cameraData	Resolution	Rozlišení
+	{chord} is used by {label}. Accept takes it from there.	Zkratku {chord} používá příkaz {label}. Kliknutím na Přijmout ji tomuto příkazu odeberete.
+	Accept	Přijmout
+	Search:	Hledat:

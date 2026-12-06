@@ -4848,3 +4848,6 @@ theme	Appearance	Vormgeving
 	Open as Smart Object	Openen als slim object
 	Sharpen amount	Hoeveelheid verscherping
 	New Document from State	Nieuw document maken op basis van huidige staat
+cameraData	Image Size	Afbeeldingsgrootte
+cameraData	Orientation	Richting
+cameraData	Resolution	Resolutie

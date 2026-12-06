@@ -5115,3 +5115,6 @@ theme	Appearance	Apariencia
 	Open as Smart Object	Abrir como objeto inteligente
 	Sharpen amount	Cantidad de enfoque
 	New Document from State	Crear un documento nuevo a partir del estado actual
+cameraData	Image Size	Tamaño de imagen
+cameraData	Orientation	Orientación
+cameraData	Resolution	Resolución

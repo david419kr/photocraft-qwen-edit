@@ -5002,3 +5002,6 @@ navigator	Zoom	תקריב
 	Sharpen amount	מידת חידוד
 	New Document from State	צור מסמך חדש מהמצב הנוכחי
 	Resize for AI editing	שינוי גודל לעריכה באמצעות בינה מלאכותית
+cameraData	Image Size	גודל תמונה
+cameraData	Orientation	כיוון
+cameraData	Resolution	רזולוציה

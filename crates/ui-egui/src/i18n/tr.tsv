@@ -4923,3 +4923,6 @@ smartSvg	Updates wait while another document or an editing dialog is active.	Ba�
 	Open as Smart Object	Akıllı nesne olarak aç
 	Sharpen amount	Keskinleştirme Miktarı
 	New Document from State	Geçerli durumdan yeni belge oluştur
+cameraData	Image Size	Görüntü Boyutu
+cameraData	Orientation	Oryantasyon
+cameraData	Resolution	Çözünürlük

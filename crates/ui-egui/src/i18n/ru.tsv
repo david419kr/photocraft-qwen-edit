@@ -5259,3 +5259,6 @@ unit	{n} TiB	{n} ТиБ
 	Open as Smart Object	Открывать как смарт-объект
 	Sharpen amount	Величина резкости
 	New Document from State	Создать новый документ из текущего состояния
+cameraData	Image Size	Размер изображения
+cameraData	Orientation	Ориентация
+cameraData	Resolution	Разрешение

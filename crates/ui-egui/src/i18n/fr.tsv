@@ -5257,3 +5257,5 @@ unit	{n} TiB	{n} Tio
 	Open as Smart Object	Ouvrir en tant qu'objet intelligent
 	Sharpen amount	Quantité de netteté
 	New Document from State	Créer un nouveau document à partir de l'état actuel
+cameraData	Image Size	Taille de l'image
+cameraData	Resolution	Résolution

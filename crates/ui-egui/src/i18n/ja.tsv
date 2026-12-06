@@ -4898,3 +4898,7 @@ theme	Appearance	外観
 	Profile Xml	プロファイルの XML
 	Table Order	テーブルの並び順
 cameraData	Owner	カメラの所有者
+cameraData	Image Size	画像サイズ
+cameraData	Orientation	方向
+cameraData	Resolution	解像度
+cameraData	Flash	フラッシュ

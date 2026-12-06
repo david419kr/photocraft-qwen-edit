@@ -4325,3 +4325,6 @@ theme	Appearance	Tampilan
 @plural	{n} commit|{n} commits	{n} commit
 	Open as Smart Object	Buka sebagai smart object
 	New Document from State	Buat dokumen baru dari kondisi saat ini
+cameraData	Image Size	Ukuran Gambar
+cameraData	Orientation	Orientasi
+cameraData	Resolution	Resolusi

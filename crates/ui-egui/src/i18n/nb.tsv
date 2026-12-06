@@ -5276,3 +5276,6 @@ theme	Appearance	Utseende
 	Sharpen amount	Skjerpingsmengde
 	New Document from State	Opprett nytt dokument fra gjeldende tilstand
 	Resize for AI editing	Endre størrelse for AI-redigering
+cameraData	Image Size	Bildestørrelse
+cameraData	Orientation	Retning
+cameraData	Resolution	Oppløsning

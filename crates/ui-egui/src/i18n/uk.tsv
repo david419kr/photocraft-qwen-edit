@@ -4861,3 +4861,6 @@ unit	{n} TiB	{n} ТіБ
 	Open as Smart Object	Відкривати як смартоб'єкт
 	Sharpen amount	Величина різкості
 	New Document from State	Створити новий документ із поточного стану
+cameraData	Image Size	Розмір зображення
+cameraData	Orientation	Орієнтація
+cameraData	Resolution	Роздільність

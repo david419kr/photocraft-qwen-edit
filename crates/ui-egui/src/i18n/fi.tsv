@@ -5151,3 +5151,6 @@ theme	Appearance	Ulkoasu
 	Sharpen amount	Terävöityksen määrä
 	New Document from State	Luo uusi asiakirja nykyisestä tilasta
 	Resize for AI editing	Muuta kokoa tekoälymuokkausta varten
+cameraData	Image Size	Kuvan koko
+cameraData	Orientation	Suunta
+cameraData	Resolution	Resoluutio

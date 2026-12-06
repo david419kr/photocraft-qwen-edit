@@ -4359,3 +4359,6 @@ theme	Appearance	Erscheinungsbild
 @plural	{n} commit|{n} commits	{n} Commit|{n} Commits
 	Open as Smart Object	Als Smart-Objekt öffnen
 	New Document from State	Neues Dokument aus aktuellem Status erstellen
+cameraData	Image Size	Bildgröße
+cameraData	Orientation	Ausrichtung
+cameraData	Resolution	Auflösung

@@ -5116,3 +5116,6 @@ theme	Appearance	Kinézet
 	Open as Smart Object	Megnyitás intelligens objektumként
 	Sharpen amount	Élesítés mértéke
 	New Document from State	Új dokumentum az aktuális állapotból
+cameraData	Image Size	Képméret
+cameraData	Orientation	Tájolás
+cameraData	Resolution	Felbontás

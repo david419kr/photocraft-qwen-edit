@@ -5294,3 +5294,6 @@ theme	Appearance	Izgled
 	Open as Smart Object	Otvori kao pametni objekat
 	Sharpen amount	Količina izoštravanja
 	New Document from State	Kreiraj novi dokument iz trenutnog stanja
+cameraData	Image Size	Veličina slike
+cameraData	Orientation	Orijentacija
+cameraData	Resolution	Rezolucija

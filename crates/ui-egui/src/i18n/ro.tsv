@@ -4833,3 +4833,6 @@ navigator	Zoom	Zoom
 	Sharpen amount	Cantitate clarificare
 	New Document from State	Creare document nou din starea curentă
 	Resize for AI editing	Redimensionare pentru editare AI
+cameraData	Image Size	Dimensiune imagine
+cameraData	Orientation	Orientare
+cameraData	Resolution	Rezoluție

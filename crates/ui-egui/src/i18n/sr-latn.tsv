@@ -5051,3 +5051,6 @@ smartSvg	Updates wait while another document or an editing dialog is active.	Až
 	Open as Smart Object	Otvori kao pametni objekat
 	Sharpen amount	Količina izoštravanja
 	New Document from State	Napravi novi dokument od tekućeg stanja
+cameraData	Image Size	Veličina slike
+cameraData	Orientation	Orijentacija
+cameraData	Resolution	Rezolucija

@@ -4098,3 +4098,6 @@ layerLabel	No Color	بلا لون
 	Open as Smart Object	فتح ككائن ذكي
 	New Document from State	إنشاء مستند جديد من الحالة الحالية
 	Resize for AI editing	تغيير الحجم للتحرير بالذكاء الاصطناعي
+cameraData	Image Size	حجم الصورة
+cameraData	Orientation	الاتجاه
+cameraData	Resolution	الدقة

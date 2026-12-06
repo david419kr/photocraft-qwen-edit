@@ -5251,3 +5251,6 @@ smartSvg	AI/PDF/EPS contents will be edited as SVG. Saving replaces the embedded
 	Open as Smart Object	Apri come oggetto avanzato
 	Sharpen amount	Quantità contrasto
 	New Document from State	Crea nuovo documento dallo stato corrente
+cameraData	Image Size	Dimensione immagine
+cameraData	Orientation	Orientamento
+cameraData	Resolution	Risoluzione

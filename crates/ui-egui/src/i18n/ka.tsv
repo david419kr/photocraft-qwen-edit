@@ -5079,3 +5079,6 @@ smartSvg	Updates wait while another document or an editing dialog is active.	გ
 	Open as Smart Object	ჭკვიან ობიექტად გახსნა
 	Sharpen amount	გამკვეთრების ოდენობა
 	New Document from State	ახალი დოკუმენტის შექმნა მიმდინარე მდგომარეობიდან
+cameraData	Image Size	გამოსახულების ზომა
+cameraData	Orientation	ორიენტაცია
+cameraData	Resolution	გარჩევადობა

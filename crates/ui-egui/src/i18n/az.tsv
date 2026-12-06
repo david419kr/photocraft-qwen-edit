@@ -4974,3 +4974,6 @@ smartSvg	Updates wait while another document or an editing dialog is active.	Yen
 	Sharpen amount	Məbləği kəskinləşdirin
 	New Document from State	Cari vəziyyətdən yeni sənəd yaradın
 	Resize for AI editing	Süni intellektlə redaktə üçün ölçünü dəyişdir
+cameraData	Image Size	Şəkil ölçüsü
+cameraData	Orientation	Orientasiya
+cameraData	Resolution	Ayırdetmə

@@ -4890,3 +4890,7 @@ theme	Appearance	외관
 	Profile Xml	프로필 XML
 	Table Order	테이블 순서
 cameraData	Owner	카메라 소유자
+cameraData	Image Size	이미지 크기
+cameraData	Orientation	방향
+cameraData	Resolution	해상도
+cameraData	Flash	플래시

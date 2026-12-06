@@ -4860,3 +4860,6 @@ theme	Appearance	Εμφάνιση
 	Open as Smart Object	Άνοιγμα ως έξυπνο αντικείμενο
 	Sharpen amount	Ένταση όξυνσης
 	New Document from State	Δημιουργία εγγράφου από την τρέχουσα κατάσταση
+cameraData	Image Size	Μέγεθος εικόνας
+cameraData	Orientation	Προσανατολισμός
+cameraData	Resolution	Ανάλυση

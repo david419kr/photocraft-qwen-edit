@@ -4146,3 +4146,6 @@ smartSvg	AI/PDF/EPS contents will be edited as SVG. Saving replaces the embedded
 @plural	{n} commit|{n} commits	{n} 次提交
 	Open as Smart Object	作为智能对象打开
 	New Document from State	从当前状态创建文档
+cameraData	Image Size	图像大小
+cameraData	Orientation	方向
+cameraData	Resolution	分辨率

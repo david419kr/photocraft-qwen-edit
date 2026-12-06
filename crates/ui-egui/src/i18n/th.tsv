@@ -4960,3 +4960,6 @@ shape	Appearance	ลักษณะที่ปรากฏ
 	Sharpen amount	เพิ่มความคมชัด
 	New Document from State	สร้างเอกสารใหม่จากสถานะปัจจุบัน
 	Resize for AI editing	ปรับขนาดเพื่อแก้ไขด้วย AI
+cameraData	Image Size	ขนาดภาพ
+cameraData	Orientation	ปฐมนิเทศ
+cameraData	Resolution	ความละเอียด

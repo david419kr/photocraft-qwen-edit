@@ -4846,3 +4846,6 @@ theme	Appearance	Wygląd
 	Open as Smart Object	Otwieraj jako obiekt inteligentny
 	Sharpen amount	Wielkość wyostrzania
 	New Document from State	Utwórz nowy dokument z bieżącego stanu
+cameraData	Image Size	Rozmiar obrazu
+cameraData	Orientation	Orientacja
+cameraData	Resolution	Rozdzielczość

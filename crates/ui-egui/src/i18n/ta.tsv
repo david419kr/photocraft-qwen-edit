@@ -4763,3 +4763,6 @@ navigator	Zoom	பெரிதாக்கல்
 	Sharpen amount	கூர்மையாக்கும் அளவு
 	New Document from State	தற்போதைய நிலையிலிருந்து புதிய ஆவணத்தை உருவாக்கு
 	Resize for AI editing	AI திருத்தத்திற்காக அளவை மாற்று
+cameraData	Image Size	பட அளவு
+cameraData	Orientation	திசையமைவு
+cameraData	Resolution	தெளிவுத்திறன்

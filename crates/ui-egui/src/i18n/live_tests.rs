@@ -281,10 +281,12 @@ fn fill_dialog_and_contour_choices_have_translations_and_draw_in_the_selected_la
         crate::menus::invoke(h.state_mut(), &ctx, crate::fill_ui::COMMAND, json!({})).expect("fill dialog");
         h.run_steps(4);
         let text = drawn_text(&h);
-        for want in ["Conteúdo:", "Cor de primeiro plano", "Modo:", "Opacidade:"] {
-            assert!(text.iter().any(|text| text == want), "missing {want}: {text:?}");
+        let dialog = &text[text.iter().rposition(|label| label == "Preenchimento").expect("Fill dialog title") + 1..];
+        for want in ["Conteúdo", "Modo", "Opacidade"] {
+            assert!(dialog.windows(2).any(|parts| parts[0] == want && parts[1] == ":"), "missing {want}: in {dialog:?}");
         }
-        assert!(!text.iter().any(|text| text == "Contents:" || text == "Foreground Color"));
+        assert!(dialog.iter().any(|label| label == "Cor de primeiro plano"), "{dialog:?}");
+        assert!(!dialog.iter().any(|label| matches!(label.as_str(), "Contents" | "Contents:" | "Foreground Color")));
     });
 }
 
@@ -606,7 +608,8 @@ fn czech_shortcut_conflicts_keep_warning_state_and_shortcut_codes() {
         crate::menus::invoke(h.state_mut(), &ctx, "edit.keyboardShortcuts", json!({})).unwrap();
         h.run_steps(4);
         // The shortcut list virtualizes rows; search for the command before recording its key.
-        h.get_by_role(egui::accesskit::Role::TextInput).click();
+        let words = h.state().framework.host().words().set::<craft::menu::shortcuts::ShortcutWords>();
+        h.get_by_role_and_label(egui::accesskit::Role::TextInput, words.search.as_str()).click();
         h.event(egui::Event::Text("Nový".to_owned()));
         h.run_steps(3);
         h.get_by_label_contains("Nový…:").click();
