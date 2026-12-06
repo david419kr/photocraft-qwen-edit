@@ -322,6 +322,8 @@ fn file_info_camera_data_has_translations_and_draws_read_only() {
             })
             .expect("exif");
         h.state_mut().run("prefs.set", json!({"path": "interface.language", "value": "de"})).expect("language");
+        // File Info snapshots translated EXIF labels when it opens. Apply the preference frame first.
+        h.run_steps(1);
         let ctx = h.ctx.clone();
         let dialog = crate::file_info_ui::open(h.state_mut()).unwrap();
         let opened = h.state().framework.dialogs.open_dialogs().into_iter().find(|d| d.id == dialog).unwrap();

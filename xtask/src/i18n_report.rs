@@ -680,7 +680,7 @@ mod tests {
         }
     }
 
-    fn unexpected_source_gaps<'a>(code: &str, keys: &'a BTreeSet<Key>, translations: &BTreeSet<Key>) -> Vec<&'a Key> {
+    fn unexpected_source_gaps<'a>(code: &str, keys: &'a BTreeSet<Key>, translations: &'a BTreeSet<Key>) -> Vec<&'a Key> {
         keys.difference(translations).filter(|key| !super::parity::allows("xtask", code, &key.context, &key.source)).collect()
     }
 

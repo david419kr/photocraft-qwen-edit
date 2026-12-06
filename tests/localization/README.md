@@ -31,6 +31,8 @@ Counts below are distinct missing (locale, context, source) tuples within each c
 | Select dialogs | 70 | 70 |
 | xtask source keys with contexts and plurals | 12,394 | 10,308 |
 
+The two rendered-UI probes used the fork assertions on otherwise pristine v0.24.1 application code. The brush probe found “Smoothing” in English in the options bar, alongside the translated Brush Settings row. Its shared test harness had only set PhotoCraft’s thread language; the framework read its own English frame host. The File Info probe found the translated German category and correct EXIF values, but saw “Make” because the test opened the dialog before the language preference had taken effect. Both harnesses now exercise the selected language through the normal frame lifecycle and keep the rendering assertions.
+
 ## Updating for a release
 
 1. Record the release commit, its pinned craft-i18n commit, and the fork comparison commit. Use isolated worktrees and the pinned font and catalog inputs with embedding required.
