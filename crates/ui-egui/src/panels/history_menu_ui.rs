@@ -204,7 +204,7 @@ mod tests {
         for lang in crate::i18n::Lang::all().filter(|l| l.complete_menus()) {
             for &id in ITEMS.iter().flatten() {
                 let label = photocraft_engine::command_specs().iter().find(|c| c.id == id).expect("history command").label;
-                assert!(crate::i18n::has(lang, label), "{}: {label}", lang.code());
+                assert!(crate::i18n::has(lang, label) || crate::i18n::parity::allows("history", lang.code(), "", label), "{}: {label}", lang.code());
             }
         }
     }

@@ -293,9 +293,17 @@ fn fill_dialog_and_contour_choices_have_translations_and_draw_in_the_selected_la
 #[test]
 fn file_info_camera_data_has_translations_and_draws_read_only() {
     for language in Lang::all().filter(|language| language.complete_menus()) {
-        assert!(has(language, "Camera Data"), "{}: untranslated Camera Data", language.code());
+        assert!(
+            has(language, "Camera Data") || super::parity::allows("camera", language.code(), "", "Camera Data"),
+            "{}: untranslated Camera Data",
+            language.code()
+        );
         for (_, label) in photocraft_engine::file_cmds::CAMERA_FIELDS {
-            assert!(language.catalog().contextual("cameraData", label).is_some(), "{}: untranslated cameraData {label}", language.code());
+            assert!(
+                language.catalog().contextual("cameraData", label).is_some() || super::parity::allows("camera", language.code(), "cameraData", label),
+                "{}: untranslated cameraData {label}",
+                language.code()
+            );
         }
     }
     with_language(Lang::EN, || {

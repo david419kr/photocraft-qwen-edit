@@ -749,3 +749,7 @@ mod history_tests {
         }
     }
 }
+
+#[cfg(test)]
+#[path = "../../../tests/localization/parity.rs"]
+pub(crate) mod parity;

@@ -2056,19 +2056,22 @@ fn korean_covers_generated_filter_options_and_gallery_names() {
 
 #[test]
 fn italian_covers_generated_filter_options_and_gallery_names() {
-    let missing = missing_generated_filter_labels(crate::i18n::lang_from_tag("it-IT").unwrap());
+    let mut missing = missing_generated_filter_labels(crate::i18n::lang_from_tag("it-IT").unwrap());
+    missing.retain(|key| !crate::i18n::parity::allows("generated", "it", "", key));
     assert!(missing.is_empty(), "missing Italian dynamic labels: {missing:#?}");
 }
 
 #[test]
 fn spanish_covers_generated_filter_options_and_gallery_names() {
-    let missing = missing_generated_filter_labels(crate::i18n::lang_from_tag("es-ES").unwrap());
+    let mut missing = missing_generated_filter_labels(crate::i18n::lang_from_tag("es-ES").unwrap());
+    missing.retain(|key| !crate::i18n::parity::allows("generated", "es", "", key));
     assert!(missing.is_empty(), "missing Spanish dynamic labels: {missing:#?}");
 }
 
 #[test]
 fn russian_covers_generated_filter_options_and_gallery_names() {
-    let missing = missing_generated_filter_labels(crate::i18n::lang_from_tag("ru-RU").unwrap());
+    let mut missing = missing_generated_filter_labels(crate::i18n::lang_from_tag("ru-RU").unwrap());
+    missing.retain(|key| !crate::i18n::parity::allows("generated", "ru", "", key));
     assert!(missing.is_empty(), "missing Russian dynamic labels: {missing:#?}");
 }
 
@@ -2077,7 +2080,7 @@ fn select_dialogs_are_translated_in_every_language() {
     let mut missing = std::collections::BTreeMap::<&str, std::collections::BTreeSet<String>>::new();
     for lang in crate::i18n::Lang::all().filter(|l| l.code() != "en") {
         let mut check = |s: String| {
-            if !crate::i18n::has(lang, &s) {
+            if !crate::i18n::has(lang, &s) && !crate::i18n::parity::allows("select", lang.code(), "", &s) {
                 missing.entry(lang.code()).or_default().insert(s);
             }
         };

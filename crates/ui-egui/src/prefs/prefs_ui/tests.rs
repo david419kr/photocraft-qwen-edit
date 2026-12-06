@@ -1793,6 +1793,7 @@ fn preference_labels_are_translated() {
         }
         missing.sort();
         missing.dedup();
+        missing.retain(|key| !crate::i18n::parity::allows("preferences", lang.code(), "", key));
         if !missing.is_empty() {
             all_missing.push((lang.code(), missing));
         }

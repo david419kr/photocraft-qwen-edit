@@ -680,6 +680,35 @@ mod tests {
         }
     }
 
+    fn unexpected_source_gaps<'a>(code: &str, keys: &'a BTreeSet<Key>, translations: &BTreeSet<Key>) -> Vec<&'a Key> {
+        keys.difference(translations).filter(|key| !super::parity::allows("xtask", code, &key.context, &key.source)).collect()
+    }
+
+    #[test]
+    fn restored_translations_are_removed_from_the_parity_baseline() {
+        let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../crates/ui-egui/src/i18n");
+        let mut catalogs = BTreeMap::new();
+        for line in include_str!("../../tests/localization/upstream-gaps.jsonl").lines() {
+            let (gate, context, source, locales): (String, String, String, Vec<String>) = serde_json::from_str(line).expect("baseline row");
+            let key = Key { context, source };
+            for locale in locales {
+                let catalog = catalogs.entry(locale.clone()).or_insert_with(|| {
+                    let path = dir.join(format!("{locale}.tsv"));
+                    parse_catalog(&path, &fs::read_to_string(&path).expect("read locale")).expect("valid locale")
+                });
+                assert!(!catalog.contains(&key), "{gate}/{locale}: remove the restored translation {key:?} from the parity baseline");
+            }
+        }
+    }
+
+    #[test]
+    fn missing_fork_only_source_key_fails_coverage() {
+        let key = Key { context: String::new(), source: "Fork-only test command".into() };
+        let keys = tl_keys(&[(PathBuf::from("fork_command.rs"), r#"tl!("Fork-only test command")"#.to_owned())]);
+        assert_eq!(unexpected_source_gaps("ko", &keys, &BTreeSet::new()), [&key]);
+        assert!(unexpected_source_gaps("ko", &keys, &keys).is_empty());
+    }
+
     #[test]
     fn source_key_set_is_covered_by_complete_catalogs() {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap_or(Path::new("."));
@@ -705,7 +734,7 @@ mod tests {
             let catalog_path = root.join("crates/ui-egui/src/i18n").join(path);
             let text = fs::read_to_string(&catalog_path).expect("read complete catalog");
             let translations = parse_catalog(&catalog_path, &text).expect("parse complete catalog");
-            let missing: Vec<_> = keys.difference(&translations).collect();
+            let missing = unexpected_source_gaps(code, &keys, &translations);
             assert!(missing.is_empty(), "{code}: missing source keys: {missing:#?}");
         }
     }
@@ -828,3 +857,7 @@ C";
         assert_eq!(plural_keys(&sources), BTreeSet::from([Key { context: "@plural".into(), source: "Saved {n} file|Saved {n} files".into() }]));
     }
 }
+
+#[cfg(test)]
+#[path = "../../tests/localization/parity.rs"]
+mod parity;

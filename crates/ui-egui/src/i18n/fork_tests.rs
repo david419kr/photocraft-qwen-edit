@@ -1045,7 +1045,7 @@ fn complete_languages_translate_every_menu_string() {
     strings.remove("---");
     for l in LANGUAGES.iter().filter(|l| l.complete_menus) {
         let cat = l.catalog();
-        let missing: Vec<_> = strings.iter().filter(|s| cat.plain(s).is_none()).collect();
+        let missing: Vec<_> = strings.iter().filter(|s| cat.plain(s).is_none() && !parity::allows("menu", l.code, "", s)).collect();
         assert!(missing.is_empty(), "{}: untranslated menu strings: {missing:#?}", l.code);
     }
 }
@@ -1260,7 +1260,8 @@ fn every_tl_literal_is_translated() {
     assert!(literals.len() > 300, "scan found only {} literals", literals.len());
     for l in LANGUAGES.iter().filter(|l| l.complete_menus) {
         let cat = l.catalog();
-        let missing: Vec<_> = literals.iter().filter(|s| !KEEP_AS_IS.contains(&s.as_str()) && cat.plain(s).is_none()).collect();
+        let missing: Vec<_> =
+            literals.iter().filter(|s| !KEEP_AS_IS.contains(&s.as_str()) && cat.plain(s).is_none() && !parity::allows("literal", l.code, "", s)).collect();
         assert!(missing.is_empty(), "{}: untranslated tl! strings: {missing:#?}", l.code);
     }
 }

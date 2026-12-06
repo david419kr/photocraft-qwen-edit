@@ -606,6 +606,10 @@ fn app_harness() -> Harness<'static, Box<PhotocraftApp>> {
 fn app_harness_with_language(lang: crate::i18n::Lang) -> Harness<'static, Box<PhotocraftApp>> {
     let mut app = app();
     app.ui.tool = crate::state::Tool::Brush;
+    // The settings panel reads the app locale; the options bar reads the frame host.
+    let framework_lang = crate::i18n::framework_i18n().from_code(lang.code()).expect("registered brush harness locale");
+    let host = std::sync::Arc::new(app.framework.host().with_lang(framework_lang));
+    craft::ui::runtime::frame::set_input(app.ctx(), craft::ui::runtime::frame::FrameInput::new(Default::default()).host(host));
     let mut h = Harness::builder().with_context(app.ctx().clone()).with_size(vec2(1400.0, 900.0)).build_app(
         move |ui, app: &mut PhotocraftApp| {
             let ctx = ui.ctx().clone();
