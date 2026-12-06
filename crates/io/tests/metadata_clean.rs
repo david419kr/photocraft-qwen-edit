@@ -5,7 +5,7 @@ use photocraft_io::{ExportOptions, XmpEmbed, export, import};
 fn metadata_none_removes_private_chunks_and_alpha_bits_only_in_the_export() {
     let image = Image::from_u8(4, 1, ChannelLayout::Rgba, vec![30, 60, 90, 0, 30, 60, 90, 2, 30, 60, 90, 254, 30, 60, 90, 255])
         .unwrap()
-        .with_icc(Some(photocraft_cms::Builtin::Srgb.profile().to_bytes().to_vec()))
+        .with_icc(Some(craft_cms::Builtin::Srgb.profile().to_bytes().to_vec()))
         .with_meta(Metadata {
             xmp: Some("<private>prompt history</private>".into()),
             text: vec![("parameters".into(), "secret prompt".into())],
@@ -66,7 +66,7 @@ fn exif_only_keeps_camera_metadata_without_prompt_history_or_alpha_scrubbing() {
     use photocraft_color::{Color, ColorMode, SampleType};
     use photocraft_doc::{Document, Size};
     let mut doc = Document::with_background("exif", Size::new(2, 1), ColorMode::Rgb, SampleType::U8, Color::rgba(0.2, 0.4, 0.6, 0.0));
-    doc.icc_profile = Some(photocraft_cms::Builtin::Srgb.profile().to_bytes());
+    doc.icc_profile = Some(craft_cms::Builtin::Srgb.profile().to_bytes());
     doc.resolution_dpi = 300.0;
     doc.metadata.exif = Some(vec![1, 2, 3].into());
     doc.metadata.xmp = Some("<private>한국어 prompt history</private>".into());
