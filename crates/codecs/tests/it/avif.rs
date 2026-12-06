@@ -3,10 +3,10 @@
 
 use craft_image_codecs::*;
 
-const RGB: &[u8] = include_bytes!("data/avif/rgb.avif");
-const RGBA: &[u8] = include_bytes!("data/avif/rgba.avif");
-const TEN_BIT: &[u8] = include_bytes!("data/avif/ten-bit.avif");
-const TWELVE_BIT: &[u8] = include_bytes!("data/avif/twelve-bit.avif");
+const RGB: &[u8] = include_bytes!("../data/avif/rgb.avif");
+const RGBA: &[u8] = include_bytes!("../data/avif/rgba.avif");
+const TEN_BIT: &[u8] = include_bytes!("../data/avif/ten-bit.avif");
+const TWELVE_BIT: &[u8] = include_bytes!("../data/avif/twelve-bit.avif");
 
 #[cfg(feature = "avif")]
 #[test]

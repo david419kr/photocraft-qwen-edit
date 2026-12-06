@@ -45,9 +45,9 @@ def main():
         ("ui-catalogs", ["-p", "photocraft-ui-egui", "--lib", "i18n::"]),
         ("ui-preference-labels", ["-p", "photocraft-ui-egui", "--lib", "preference_labels_are_translated"]),
         ("ui-documented-tools", ["-p", "photocraft-ui-egui", "--lib", "documented_tool_list_matches_tool_all"]),
-        ("avif", ["-p", "craft-image-codecs", "--features", "avif,avif-decode", "--test", "avif"]),
-        ("png-metadata", ["-p", "craft-image-codecs", "--test", "png_clean_metadata"]),
-        ("io-metadata", ["-p", "photocraft-io", "--test", "metadata_clean"]),
+        ("avif", ["-p", "craft-image-codecs", "--features", "avif,avif-decode", "--test", "it", "avif::"]),
+        ("png-metadata", ["-p", "craft-image-codecs", "--test", "it", "png_clean_metadata::"]),
+        ("io-metadata", ["-p", "photocraft-io", "--test", "it", "metadata_clean::"]),
         ("io-streamed-metadata", ["-p", "photocraft-io", "--lib", "streamed_png_metadata_none"]),
         ("io-xmp", ["-p", "photocraft-io", "--test", "it", "xmp_export::"]),
         ("io-flat", ["-p", "photocraft-io", "--test", "it", "flat::"]),
@@ -72,7 +72,9 @@ def main():
         print(f"{name}: {passed} passed, {failed} failed, {ignored} ignored, exit {completed.returncode}", flush=True)
         if not ok:
             print(text[-12000:])
-            raise SystemExit(f"{name} failed or selected no executed tests; remaining cases were not run")
+    unsuccessful = [result["name"] for result in results if not result["ok"]]
+    if unsuccessful:
+        raise SystemExit("Failed or selected no executed tests: " + ", ".join(unsuccessful))
 
 
 if __name__ == "__main__":

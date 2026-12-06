@@ -41,6 +41,7 @@ mod large_psb;
 mod layer_labels;
 mod layer_xmp;
 mod measurement_scale_tiff;
+mod metadata_clean;
 mod modes;
 mod multichannel;
 mod native_vector_preview;

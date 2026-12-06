@@ -1,5 +1,6 @@
 //! The crate's integration tests, linked into one test binary.
 
+mod avif;
 mod bmp_resolution;
 #[cfg(feature = "tiff")]
 mod camera_raw;
@@ -34,6 +35,7 @@ mod malformed;
 mod metadata;
 mod orientation;
 mod pcx;
+mod png_clean_metadata;
 mod png_jpeg;
 #[cfg(feature = "pnm")]
 mod pnm_headers;
