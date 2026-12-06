@@ -89,6 +89,7 @@ fn escape_cancels_targa_options_before_deselecting() {
         PhotocraftApp::setup_context(&cc.egui_ctx, crate::theme::AppTheme::pro());
         let mut app = PhotocraftApp::with_context(cc.egui_ctx.clone(), photocraft_engine::Session::new(), Default::default());
         app.run("file.new", json!({"width": 8, "height": 8})).unwrap();
+        app.ui.tool = crate::state::Tool::Move;
         app
     });
     let writes = targa_writes(h.state_mut());

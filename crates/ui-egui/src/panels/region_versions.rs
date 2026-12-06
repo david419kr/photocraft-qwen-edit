@@ -471,6 +471,7 @@ mod tests {
     #[test]
     fn the_tool_and_the_target_move_every_version() {
         let mut app = PhotocraftApp::new(photocraft_engine::Session::new(), Default::default());
+        app.ui.tool = Tool::Move;
         let all = |app: &PhotocraftApp| (options_bar(app), panel(app, "layers"), title_bar(app));
         let every = |app: &mut PhotocraftApp, name: &str, change: &dyn Fn(&mut PhotocraftApp)| {
             let before = all(app);

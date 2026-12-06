@@ -693,6 +693,7 @@ fn escape_resets_rotation_before_idle_deselection_for_paint_tools() {
 #[test]
 fn escape_deselects_when_nothing_else_needs_cancelling() {
     let mut h = harness();
+    h.state_mut().ui.tool = crate::state::Tool::Move;
     h.state_mut().run("select.all", json!({})).unwrap();
     h.run_steps(1);
     assert!(h.state().session.active().unwrap().doc.selection.is_some());

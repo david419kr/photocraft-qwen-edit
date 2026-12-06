@@ -19,6 +19,7 @@ fn app(auto: Option<bool>) -> H {
         PhotocraftApp::setup_context(&cc.egui_ctx, AppTheme::pro());
         let mut app = PhotocraftApp::with_context(cc.egui_ctx.clone(), session, Default::default());
         app.background_jobs = false;
+        app.ui.tool = crate::state::Tool::Move;
         app
     });
     h.run_steps(6);
