@@ -606,10 +606,11 @@ fn app_harness() -> Harness<'static, Box<PhotocraftApp>> {
 fn app_harness_with_language(lang: crate::i18n::Lang) -> Harness<'static, Box<PhotocraftApp>> {
     let mut app = app();
     app.ui.tool = crate::state::Tool::Brush;
-    // The settings panel reads the app locale; the options bar reads the frame host.
-    let framework_lang = crate::i18n::framework_i18n().from_code(lang.code()).expect("registered brush harness locale");
-    let host = std::sync::Arc::new(app.framework.host().with_lang(framework_lang));
-    craft::ui::runtime::frame::set_input(app.ctx(), craft::ui::runtime::frame::FrameInput::new(Default::default()).host(host));
+    // This partial shell bypasses the app's per-frame host hook. Supply the real catalog
+    // to the framework options bar as well as setting the app locale for the settings panel.
+    let catalog = crate::i18n::framework_i18n();
+    let language = catalog.from_code(lang.code()).expect("registered brush harness locale");
+    let words = std::sync::Arc::new(craft::ui::runtime::env::Words::from_i18n(catalog.clone(), language));
     let mut h = Harness::builder().with_context(app.ctx().clone()).with_size(vec2(1400.0, 900.0)).build_app(
         move |ui, app: &mut PhotocraftApp| {
             let ctx = ui.ctx().clone();
@@ -619,7 +620,11 @@ fn app_harness_with_language(lang: crate::i18n::Lang) -> Harness<'static, Box<Ph
             let previous = crate::i18n::current();
             crate::i18n::set_current(lang);
             crate::shortcuts::handle(app, &ctx);
-            crate::panels::options_bar(app, ui);
+            craft::ui::runtime::env::with_env(
+                ui,
+                |set| set.words = Some(craft::ui::runtime::env::WordsOverride::Replace(words.clone())),
+                |ui| crate::panels::options_bar(app, ui),
+            );
             if crate::panels::panel_docking::is_shown(app, "brushSettings") {
                 super::super::brush_settings::brush_settings(app, ui);
             }
