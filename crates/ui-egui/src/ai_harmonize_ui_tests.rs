@@ -16,10 +16,11 @@ impl AiBackend for Shift {
     }
 }
 
-fn fixture_in(ctx: egui::Context) -> Box<PhotocraftApp> {
+fn fixture_in(ctx: egui::Context, lang: crate::i18n::Lang) -> Box<PhotocraftApp> {
     let mut session = photocraft_engine::Session::new();
     session.ai_backend = Some(Arc::new(Shift));
     let mut app = PhotocraftApp::with_context(ctx, session, Default::default());
+    app.run("prefs.set", json!({"path":"interface.language","value":lang.code()})).unwrap();
     app.run("file.new", json!({"width":32,"height":32,"background":"#b4a08c"})).unwrap();
     app.run("select.rect", json!({"x":8,"y":8,"width":12,"height":12})).unwrap();
     app.run("edit.generativeFill", json!({"prompt":"","seed":1})).unwrap();
@@ -28,7 +29,7 @@ fn fixture_in(ctx: egui::Context) -> Box<PhotocraftApp> {
 }
 
 fn fixture() -> Box<PhotocraftApp> {
-    fixture_in(egui::Context::default())
+    fixture_in(egui::Context::default(), crate::i18n::Lang::EN)
 }
 
 fn assert_harmonize_open(app: &PhotocraftApp) {
@@ -49,7 +50,7 @@ fn original_comparison_is_preview_only_and_confirm_cancel_and_reopen_are_consist
     let compare = preview_command_params(harmonize::COMMAND, &fields);
     let commit = command_params(harmonize::COMMAND, &fields);
     assert_eq!(compare, json!({"strength":0}));
-    assert_eq!(commit, json!({"strength":35}));
+    assert_eq!(commit, json!({"strength":35.0}));
     let ctx = photocraft_engine::jobs::JobCtx::new();
     let preview = preview_document_for_target(
         &original,
@@ -101,9 +102,7 @@ fn bottom_bar_and_layer_menu_open_the_same_dialog_in_english_and_korean() {
         for menu in [false, true] {
             let mut h = Harness::builder().with_size(egui::vec2(1100.0, 720.0)).with_max_steps(64).build_eframe(|cc| {
                 PhotocraftApp::setup_context(&cc.egui_ctx, Default::default());
-                let mut app = fixture_in(cc.egui_ctx.clone());
-                app.run("prefs.set", json!({"path":"interface.language","value":lang.code()})).unwrap();
-                app
+                fixture_in(cc.egui_ctx.clone(), lang)
             });
             h.run_steps(6);
             if menu {
