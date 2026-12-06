@@ -10,7 +10,10 @@ pub(crate) fn drawn_title(app_name: &str, document: Option<(&str, bool)>, show_f
     let Some((name, dirty)) = document else { return app_name.into() };
     let label = if show_file_name { name } else { app_name };
     let channel = if show_file_name && mark_document_channel { format!(" \u{2014} {app_name}") } else { String::new() };
-    format!("{label}{channel}{}", if dirty { "  •" } else { "" })
+    // The shell takes plain text. Give a composite caption a left-to-right paragraph
+    // while letting the renderer order words within the document name.
+    let direction = if !channel.is_empty() && !name.is_ascii() { "\u{200e}" } else { "" };
+    format!("{direction}{label}{channel}{}", if dirty { "  •" } else { "" })
 }
 
 #[cfg(test)]
