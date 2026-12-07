@@ -1500,7 +1500,8 @@ pub fn merged_composite(file: &PsdFile) -> Result<Vec<[f32; 4]>, IoError> {
     // CMYK goes through the colour-managed model conversion (the PSD crate's RGBA preview is a
     // naive, profile-free conversion).
     if let (Some(img), false) = (img, matches!(h.color_mode, craft_psd::ColorMode::Lab | craft_psd::ColorMode::Cmyk)) {
-        let unmatte = file.merged_has_alpha();
+        // craft-psd already returns straight grayscale samples from composite_rgba8.
+        let unmatte = file.merged_has_alpha() && h.color_mode != craft_psd::ColorMode::Grayscale;
         return Ok(img
             .data
             .as_chunks::<4>()

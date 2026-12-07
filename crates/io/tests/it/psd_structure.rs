@@ -784,6 +784,19 @@ fn merged_composite_unmattes_photoshop_white() {
 }
 
 #[test]
+fn grayscale_composite_removes_the_white_matte_once() {
+    let mut f = testgen::merged_only(Version::Psd, ColorMode::Grayscale, 8, Compression::Raw, 1, 1);
+    f.header.channels = 2;
+    // Gray 0.5 at half opacity is stored as gray 0.75 over white.
+    f.image_data = craft_psd::ImageData::new(Compression::Raw, vec![191, 128]);
+    let pixel = merged_composite(&f).unwrap()[0];
+    for component in &pixel[..3] {
+        assert!((*component - 0.5).abs() <= 1.0 / 255.0, "{pixel:?}");
+    }
+    assert_eq!(pixel[3], 128.0 / 255.0);
+}
+
+#[test]
 fn vector_rendered_mask_not_doubled_on_shapes() {
     use craft_psd::{LayerRecord, TaggedBlock};
     let mut f = testgen::small(Version::Psd, Compression::Raw);

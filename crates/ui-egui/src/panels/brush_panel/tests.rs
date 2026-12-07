@@ -174,8 +174,9 @@ fn every_section_round_trips_through_set_brush() {
         // And the engine's view (`brush.get`) reads back the same settings.
         let got = app.session.execute("brush.get", json!({})).unwrap();
         assert_eq!(serde_json::from_value::<BrushSettings>(got).unwrap(), after, "section {i}");
-        // Replaying the journaled call onto a fresh session gives the same brush (drivable).
+        // A sparse command replays from the same starting tool preset.
         let mut s = photocraft_engine::Session::new();
+        *s.tools.brush = before;
         s.execute(&id, p).unwrap();
         assert_eq!(*s.tools.brush, after, "replay of section {i}");
     }
@@ -898,7 +899,7 @@ fn panel_events_map_to_their_commands() {
     // A section's flag and lock edit only their own field and leave as one `tools.setBrush` of that field;
     // a switch keeps its options (Smoothing keeps its amount).
     let mut app = app();
-    app.run("tools.setBrush", json!({"brush": {"smoothing": {"amount": 0.65, "pulledString": true}}})).unwrap();
+    app.run("tools.setBrush", json!({"brush": {"shapeDynamics": {"enabled": false}, "smoothing": {"amount": 0.65, "pulledString": true}}})).unwrap();
     let cases: [(BrushSectionEvent<usize>, Value); 4] = [
         (BrushSectionEvent::enable(1, true), json!({"shapeDynamics": {"enabled": true}})),
         (BrushSectionEvent::lock(3, true), json!({"locks": {"texture": true}})),

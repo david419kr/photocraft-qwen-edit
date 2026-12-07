@@ -58,7 +58,9 @@ fn the_first_brush_selection_initializes_the_live_startup_owner_without_resettin
 
 #[test]
 fn picking_another_tool_first_preserves_its_inheritance_and_still_initializes_brush() {
-    let mut app = app();
+    // Start with a non-brush tool so the Brush preset has genuinely never been selected.
+    let mut app = stored(json!({"selectedTool": "Move"}));
+    assert_eq!(app.ui.tool, Tool::Move);
     let before = (*app.session.tools.brush).clone();
     invoke(&mut app, "tools.select.blur", json!({}));
     assert_eq!(app.session.tools.brush.shape_dynamics, before.shape_dynamics, "Blur keeps its inherited settings");

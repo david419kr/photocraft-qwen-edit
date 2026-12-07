@@ -143,9 +143,11 @@ fn spot_healing_trail_is_the_coverage_the_heal_uses() {
     // #2364: a soft brush with pen-pressure size showed as a hard footprint at full size.
     let mut app = PhotocraftApp::new(photocraft_engine::Session::new(), Default::default());
     app.run("file.new", json!({"width": 120, "height": 60})).unwrap();
+    let ctx = app.ctx().clone();
+    crate::menus::invoke(&mut app, &ctx, "tools.select.spotHealing", json!({})).unwrap();
+    assert_eq!(app.ui.brush_tool, Tool::SpotHealing);
     let brush = json!({"size": 30, "hardness": 0.0, "shapeDynamics": {"enabled": true, "size": {"control": "penPressure"}}});
     app.run("tools.setBrush", json!({ "brush": brush })).unwrap();
-    app.ui.tool = Tool::SpotHealing;
     tool_event(&mut app, ToolEvent::Down { x: 20.0, y: 30.0, pressure: 0.5 }, M);
     for x in [40.0, 60.0, 80.0] {
         tool_event(&mut app, ToolEvent::Move { x, y: 30.0, pressure: 0.5 }, M);
