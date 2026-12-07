@@ -59,6 +59,8 @@ fn pattern_preview_repeats_the_document_on_gpu_and_cpu_canvases() {
     let _gpu = photocraft_testkit::gpu_lock();
     let Some(mut h) = harness() else { return };
     let app = h.state_mut();
+    // Sample the repeated document: the floating image-actions bar covers the tile below it.
+    app.ui.panels.context_task_bar = false;
     app.run("file.new", json!({"width": 200, "height": 100, "mode": "rgb", "depth": 8})).expect("new");
     app.run("edit.fill", json!({"color": "#2050d0"})).expect("fill");
     // A red band along the left edge only, so the copy to the right shows it beside the right edge.
