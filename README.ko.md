@@ -30,6 +30,10 @@ https://github.com/user-attachments/assets/b1adb633-e5b2-4351-b3a0-af4eb670736e
 
 [상세 설치 안내·스크립트 소스](qwen-image21-installer/README.md)
 
+## 이전 설치본 업데이트
+
+0.23.x 릴리스와 최초 `261207-0.24.1` 릴리스는 ZIP 안의 EXE가 256MiB를 넘으면 업데이트를 거부합니다. `Invalid executable entry in the update ZIP.` 오류가 나면 PhotoCraft를 종료하고, 업데이터 수정이 포함된 빌드의 ZIP에서 `photocraft.exe`를 꺼내 수동 교체하세요. 백엔드 폴더와 설정은 유지합니다. 이 수동 업데이트를 한 번 적용한 뒤에는 ZIP 다운로드 제한은 256MiB, 압축 해제된 EXE 제한은 512MiB가 됩니다.
+
 ## AI 모델 설정
 
 AI 바의 톱니바퀴에서 **ComfyUI 포트**, 추가 `.safetensors` 모델 파일명과 모델별 **텍스트 인코더·CFG·스텝 수·일반/Turbo 샘플링 방식**을 설정합니다. 감지된 공식 일반/Turbo 모델과 기본 인코더는 고정 항목입니다. 추가 모델 파일은 ComfyUI에 미리 설치해야 하며, 파일명 등록이 다운로드나 호환성 검증을 수행하지는 않습니다.

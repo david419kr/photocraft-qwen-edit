@@ -12,6 +12,7 @@ use sha2::{Digest, Sha256};
 
 const REPO: &str = photocraft_engine::build_info::FORK_REPOSITORY;
 const MAX_ARCHIVE: u64 = 256 * 1024 * 1024;
+const MAX_EXECUTABLE: u64 = 512 * 1024 * 1024;
 const API_LIMIT: u64 = 1024 * 1024;
 
 #[derive(Deserialize)]
@@ -138,10 +139,13 @@ fn extract(archive: &Path, destination: &Path) -> Result<(), String> {
         return Err("The ZIP must contain exactly one root photocraft.exe.".into());
     }
     let mut exe = zip.by_name("photocraft.exe").map_err(|e| e.to_string())?;
-    if exe.is_dir() || exe.size() == 0 || exe.size() > MAX_ARCHIVE || exe.unix_mode().is_some_and(|mode| mode & 0o170000 == 0o120000) {
+    if exe.is_dir() || exe.size() == 0 || exe.unix_mode().is_some_and(|mode| mode & 0o170000 == 0o120000) {
         return Err("Invalid executable entry in the update ZIP.".into());
     }
-    let bytes = bounded(&mut exe, MAX_ARCHIVE)?;
+    if exe.size() > MAX_EXECUTABLE {
+        return Err("The update executable exceeds the size limit.".into());
+    }
+    let bytes = bounded(&mut exe, MAX_EXECUTABLE)?;
     verify_pe(&bytes)?;
     let mut output = std::fs::OpenOptions::new().write(true).create_new(true).open(destination).map_err(|e| e.to_string())?;
     output.write_all(&bytes).and_then(|_| output.sync_all()).map_err(|e| e.to_string())
@@ -379,5 +383,38 @@ mod tests {
         assert_eq!(std::fs::read(output).unwrap(), pe);
         assert!(!dir.path().join("scripts").exists());
         assert_eq!(std::fs::read_dir(dir.path()).unwrap().count(), 2);
+    }
+
+    #[test]
+    fn compressed_update_accepts_a_larger_exe_but_keeps_an_executable_limit() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("large.zip");
+        let mut writer = zip::ZipWriter::new(std::fs::File::create(&path).unwrap());
+        let options = zip::write::SimpleFileOptions::default().compression_method(zip::CompressionMethod::Deflated).compression_level(Some(1));
+        writer.start_file("photocraft.exe", options).unwrap();
+        let mut pe = vec![0; 128];
+        pe[..2].copy_from_slice(b"MZ");
+        pe[0x3c..0x40].copy_from_slice(&64u32.to_le_bytes());
+        pe[64..70].copy_from_slice(b"PE\0\0\x64\x86");
+        writer.write_all(&pe).unwrap();
+        let size = MAX_ARCHIVE + 1;
+        std::io::copy(&mut std::io::repeat(0).take(size - pe.len() as u64), &mut writer).unwrap();
+        writer.finish().unwrap();
+        assert!(std::fs::metadata(&path).unwrap().len() < MAX_ARCHIVE);
+        let output = dir.path().join("new.exe");
+        extract(&path, &output).unwrap();
+        assert_eq!(std::fs::metadata(&output).unwrap().len(), size);
+        let mut header = vec![0; pe.len()];
+        std::fs::File::open(&output).unwrap().read_exact(&mut header).unwrap();
+        assert_eq!(header, pe);
+
+        // Reject oversized advertised output before decompression or destination creation.
+        let mut bytes = std::fs::read(&path).unwrap();
+        let central = bytes.windows(4).rposition(|w| w == b"PK\x01\x02").unwrap();
+        bytes[central + 24..central + 28].copy_from_slice(&u32::try_from(MAX_EXECUTABLE + 1).unwrap().to_le_bytes());
+        std::fs::write(&path, bytes).unwrap();
+        let too_large = dir.path().join("too-large.exe");
+        assert_eq!(extract(&path, &too_large).unwrap_err(), "The update executable exceeds the size limit.");
+        assert!(!too_large.exists());
     }
 }
