@@ -27,6 +27,8 @@ fn document(layers: &[(&str, [i64; 4])]) -> Box<PhotocraftApp> {
         app.run("select.deselect", json!({})).unwrap();
     }
     app.sync_views();
+    // The synthetic drag must reach the canvas, including when the floating image actions cover its start.
+    app.ui.panels.context_task_bar = false;
     app.ui.tool = Tool::Move;
     app.ui.tool_options.move_auto_select = false;
     app.ui.extras.snap = true;

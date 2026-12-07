@@ -106,6 +106,8 @@ fn command_clicks_with_nothing_pending_pick_and_place_no_corner() {
 #[test]
 fn command_stays_with_a_quad_clicked_corners_and_the_alt_box() {
     let (mut app, _, mover) = app();
+    // Exercise the canvas gesture without the contextual action bar intercepting its pointer events.
+    app.ui.panels.context_task_bar = false;
     let before = bounds(&app, mover);
     drag(&mut app, [150.0, 100.0], [250.0, 200.0], Modifiers::NONE);
     let drawn = quad(&app).expect("a quad");

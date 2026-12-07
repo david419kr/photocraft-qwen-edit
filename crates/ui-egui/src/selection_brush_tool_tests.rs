@@ -137,6 +137,8 @@ fn alt_at_the_press_subtracts_and_the_ring_shows_it() {
 #[test]
 fn shift_click_strokes_a_line_from_the_previous_stroke() {
     let mut app = app();
+    // Exercise the canvas gesture without the contextual action bar intercepting its pointer events.
+    app.ui.panels.context_task_bar = false;
     app.session.tools.brush.size = 100.0;
     // The first Shift+click in a document is a single dab.
     drag(&mut app, (700.0, 100.0), (700.0, 100.0), Modifiers::SHIFT);

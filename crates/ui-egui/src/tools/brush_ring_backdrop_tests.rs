@@ -22,7 +22,7 @@ fn harness(new: Value, size: f32) -> H {
     app.run("file.new", params).unwrap();
     // The startup update check's prompt would cover the canvas once it answers, and the ring is drawn only over the
     // canvas.
-    app.run("prefs.set", json!({"path": "general.automaticallyCheckUpdates", "value": false})).unwrap();
+    app.run("prefs.set", json!({"path": "general.automaticUpdateCheck", "value": false})).unwrap();
     app.sync_views();
     app.ui.extras.rulers = false;
     app.ui.tool = Tool::Brush;
