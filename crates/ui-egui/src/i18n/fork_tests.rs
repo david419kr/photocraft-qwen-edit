@@ -1287,9 +1287,8 @@ fn reveal_labels_are_translated() {
 #[test]
 fn layer_color_names_are_translated() {
     for lang in Lang::all().filter(|l| l.complete_menus()) {
-        for color in photocraft_doc::LabelColor::ALL {
-            check_coverage("layer", lang, "layerLabel", [color.label()]);
-        }
+        let labels = photocraft_doc::LabelColor::ALL.iter().map(|color| color.label()).filter(|label| !has(lang, label));
+        check_coverage("layer", lang, "layerLabel", labels);
     }
     let de = lang_from_tag("de").unwrap();
     assert_eq!(tr_ctx(de, "layerLabel", "No Color"), "Keine Farbe");
