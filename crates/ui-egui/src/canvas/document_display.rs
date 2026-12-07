@@ -219,6 +219,8 @@ pub(crate) struct CanvasPass<'a> {
     pub ppp: f32,
     pub flip: bool,
     pub aspect: f32,
+    /// Whether this pass carries the document's interactive chrome.
+    pub primary: bool,
 }
 
 /// What a canvas pass leaves for the caller.
@@ -374,7 +376,7 @@ pub(crate) fn show(app: &mut PhotocraftApp, ui: &mut egui::Ui, view: &mut View, 
         }
         // What the controls report for the host's pass.
         let mut body_shown = tools::BodyShown::default();
-        let live = canvas_controls(app, ui, body.rect, host, &space, &mut turned, &mut body_shown);
+        let live = canvas_controls(app, ui, body.rect, pass, &space, &mut turned, &mut body_shown);
         // The Free Transform preview joins the picture slot after the document, which is prepared after the tools.
         let transform_picture = std::mem::take(&mut body_shown.transform_picture);
         // The body can run more than once in a frame; a report from any of its runs counts.
@@ -595,11 +597,12 @@ fn canvas_controls(
     app: &mut PhotocraftApp,
     ui: &mut egui::Ui,
     rect: Rect,
-    host: CanvasHost,
+    pass: &CanvasPass<'_>,
     space: &CanvasSpace,
     turned: &mut Option<CanvasView>,
     reported: &mut tools::BodyShown,
 ) -> Option<(photocraft_doc::LayerId, photocraft_doc::Fill)> {
+    let host = pass.host;
     let pointer = ui.input(|i| i.pointer.hover_pos());
     let now = ui.input(|i| i.time);
     crate::distort_ui::show_in_canvas(app, ui, rect);
@@ -672,9 +675,25 @@ fn canvas_controls(
             drawn |= crate::tools::adjustment_brush::task_bar(app, ui, bar_area);
         }
         drawn |= crate::frame_tool::task_bar::show(ui, app, bar_area);
-        // The image bar is the fallback: a pass where another bar drew (one that ended in it, say) shows none.
-        // Image quick actions are provided by the unified AI bar.
-        let _ = drawn;
+        if primary && pass.primary {
+            // A tool's task bar owns its editing context; image actions are the fallback.
+            if drawn || !crate::tools::place_action_bar::eligible(app) || app.ui.view.hides_chrome() {
+                app.ui.ai.rect = None;
+            } else {
+                let state = &app.session.documents()[host.idx];
+                if let Some(layer) = state.active_layer {
+                    app.ui.enter_task_bar_context(crate::state::TaskBarContext::Image { doc: state.doc.id.0, layer: layer.0 });
+                }
+                let doc = &state.doc;
+                let bounds = |r: photocraft_geom::Rect| {
+                    let r = Rect64::new(f64::from(r.x0), f64::from(r.y0), f64::from(r.x1), f64::from(r.y1));
+                    Rect::from_points(&space.view.quad(r))
+                };
+                let image = bounds(doc.bounds());
+                let selection = doc.selection.as_ref().map(|mask| bounds(mask.content_bounds().intersect(&doc.bounds())));
+                crate::ai_bar::show(app, ui, host.idx, bar_area, image, selection);
+            }
+        }
     }
     crate::vector_ui::shapes::show_preview(app, ui, rect, &space.view);
     crate::tools::brush_feedback::show(ui, app, rect, pointer);

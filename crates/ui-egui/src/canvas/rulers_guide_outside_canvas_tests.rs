@@ -121,7 +121,9 @@ fn a_guide_dragged_onto_the_pasteboard_moves_and_stays_movable() {
 
     // Picked again on the pasteboard, to the right of the canvas, and moved further out.
     let off = first[0];
-    let (from, to) = (canvas_at(&h, 260.0, off), canvas_at(&h, 260.0, off + 20.0));
+    // Keep the guide pickup clear of the wider unified image-actions bar.
+    let outside_x = f64::from(SIZE[0]) * 2.0;
+    let (from, to) = (canvas_at(&h, outside_x, off), canvas_at(&h, outside_x, off + 20.0));
     drag(&mut h, from, to);
     let second = guides(h.state()).1;
     assert!(second.len() == 1 && second[0] > off, "the guide outside the canvas moved again: {second:?}");
@@ -134,7 +136,7 @@ fn a_guide_dragged_onto_the_pasteboard_moves_and_stays_movable() {
     // A guide on the pasteboard dropped on the top ruler is deleted.
     h.state_mut().run("view.moveGuide", json!({"orientation": "horizontal", "index": 0, "position": ht + 30.0})).unwrap();
     h.run_steps(2);
-    let (from, to) = (canvas_at(&h, 260.0, ht + 30.0), ruler_at(&h, true, 260.0, ht + 30.0));
+    let (from, to) = (canvas_at(&h, outside_x, ht + 30.0), ruler_at(&h, true, outside_x, ht + 30.0));
     drag(&mut h, from, to);
     assert!(guides(h.state()).1.is_empty(), "a release over a ruler deletes the guide");
 }

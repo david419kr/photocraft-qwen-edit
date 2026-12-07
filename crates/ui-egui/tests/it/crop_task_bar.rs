@@ -116,9 +116,9 @@ fn shows_only_with_the_crop_tool() {
     let mut h = harness();
     assert!(bar(&h).is_some());
     control(&mut h, "ui.set", json!({"tool": "brush"}));
-    // Another tool hides the Crop bar; on the white Background the image layer's bar takes its place (#16482).
+    // Another tool hides the Crop bar; unified image actions take its place on the white Background.
     assert!(!has(&h, "Straighten"), "another tool hides the Crop bar");
-    assert!(has(&h, "Remove background"), "the image bar shows instead");
+    assert!(has(&h, "Remove Background"), "the unified image bar shows instead");
     // No document: no canvas, no bar (and `ui.inspect` doesn't report the last one drawn).
     control(&mut h, "ui.set", json!({"tool": "crop"}));
     assert!(bar(&h).is_some());

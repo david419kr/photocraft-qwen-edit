@@ -526,8 +526,9 @@ fn notes_panel_empty_state_and_counter() {
 fn a_note_made_with_a_click_takes_the_keyboard() {
     let mut h = notes_harness();
     h.state_mut().ui.tool = Tool::Note;
-    down(h.state_mut(), 200.0, 150.0, egui::Modifiers::NONE);
-    up(h.state_mut(), 200.0, 150.0);
+    // Inside the image, away from the floating image actions on the pasteboard below it.
+    down(h.state_mut(), 100.0, 50.0, egui::Modifiers::NONE);
+    up(h.state_mut(), 100.0, 50.0);
     h.run_steps(3);
     assert_eq!(h.state().ui.analysis.note_selected, Some(2));
     h.event(egui::Event::Text("hello".into()));

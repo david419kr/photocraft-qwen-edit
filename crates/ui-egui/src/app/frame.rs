@@ -214,7 +214,6 @@ impl PhotocraftApp {
         if self.session.active().is_none() {
             crate::ai_bar::clear_document(&mut self.ui.ai);
         }
-        self.ui.ai.rect = None;
         let home_escape_blocked = canvas::start_screen::home_escape_blocked(self, &ctx);
         // Each painting tool keeps its own brush (#218), so switch the active tool's brush in
         // before anything this frame reads it (the cursor, the options bar, a stroke).
@@ -228,6 +227,9 @@ impl PhotocraftApp {
         }
         // Home is only the menu bar and the Home content; the saved panel prefs are untouched.
         let home = self.home_screen_up();
+        if home || self.dialog_open() || self.ui.view.hides_chrome() {
+            self.ui.ai.rect = None;
+        }
         let panels_on = &self.ui.panels;
         let (menu_bar, options_bar, status_bar) = (panels_on.menu_bar, panels_on.options_bar, panels_on.status_bar);
         let window_title = panels::title_bar::window_title(self);
@@ -272,6 +274,7 @@ impl PhotocraftApp {
         // hosted dialog, then the other OS windows' contents.
         jobs_ui::dialog(self, ui);
         updates_ui::show(self, &ctx);
+        crate::ai_bar::model_settings_window(self, &ctx);
         crate::ai_prompt_info::show(self, &ctx);
         crate::updates::show(self, &ctx);
         // The Keyboard Shortcuts dialog draws while its session is open.

@@ -351,13 +351,14 @@ pub(crate) fn canvas(app: &PhotocraftApp) -> u64 {
     let display = crate::monitor_status::view_display(app, app.ctx());
     // The open Brush Preset picker lists the presets and shows the brush.
     let picker = ui.brush_picker.map(|_| brush(app));
+    let ai = serialized(&(crate::ai_bar::canvas_key(app), &app.session.prefs().integrations));
     let gpu = app.gpu.as_ref().map(|gpu| gpu.canvas_budget());
     version(
         app,
         (
             documents,
             views,
-            (windows, ui.tool_options.revision(), tools, picker, app.session.prefs().artboard_names_hidden),
+            (windows, ui.tool_options.revision(), tools, picker, app.session.prefs().artboard_names_hidden, ai),
             sessions,
             editing,
             previews,

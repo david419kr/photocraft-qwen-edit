@@ -218,17 +218,8 @@ pub fn canvas_view(
         tools::end_foreign_gesture(app, &ctx, doc.id.0);
     }
     let flip = app.ui.view.flip_horizontal;
-    let pass = document_display::CanvasPass { ctx: &ctx, host, doc: &doc, output, rect, ppp, flip, aspect };
+    let pass = document_display::CanvasPass { ctx: &ctx, host, doc: &doc, output, rect, ppp, flip, aspect, primary };
     let shown = document_display::show(app, ui, &mut view, &pass);
-    if active && !ui.is_sizing_pass() && !app.ui.view.hides_chrome() {
-        let transform = view.canvas_view(rect, ppp, flip, aspect);
-        let screen_bounds = |r: photocraft_geom::Rect| {
-            let bounds = craft::behavior::kurbo::Rect::new(f64::from(r.x0), f64::from(r.y0), f64::from(r.x1), f64::from(r.y1));
-            Rect::from_points(&transform.quad(bounds))
-        };
-        let selection = doc.selection.as_ref().map(|mask| screen_bounds(mask.content_bounds().intersect(&doc.bounds())));
-        crate::ai_bar::show(app, ui, idx, rect, screen_bounds(doc.bounds()), selection);
-    }
     canvas_tool_menu::run(ui, app, &shown.output, &shown.response, shown.guides.as_ref(), shown.overlay_context);
     // A press on the canvas while a tool letter is held makes that tool temporary (#2672).
     if active && !app.dialog_open() && matches!(shown.output.press.phase, PressPhase::Down { .. }) {
