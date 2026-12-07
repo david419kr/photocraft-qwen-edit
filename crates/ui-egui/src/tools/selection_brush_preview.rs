@@ -110,18 +110,19 @@ impl Preview {
         }
         let area = self.stroke.push(&new);
         let Params { opacity, subtract, .. } = self.params;
-        let mut changed = Rect::EMPTY;
         // Subtracting from no selection leaves none, as the command does.
-        if !area.is_empty() && !(subtract && self.base.is_none()) {
-            // Rows of at most 256 pixels, so a big tip never needs one large buffer.
-            let mut y = area.y0;
-            while y < area.y1 {
-                let r = Rect::new(area.x0, y, area.x1, (y + 256).min(area.y1));
-                y = r.y1;
-                let cov = self.stroke.values(r);
-                if composite_rect(self.base.as_ref(), &mut self.shown, r, &cov, opacity, subtract) {
-                    changed = changed.union(&r);
-                }
+        if area.is_empty() || (subtract && self.base.is_none()) {
+            return;
+        }
+        let mut changed = Rect::EMPTY;
+        // Rows of at most 256 pixels, so a big tip never needs one large buffer.
+        let mut y = area.y0;
+        while y < area.y1 {
+            let r = Rect::new(area.x0, y, area.x1, (y + 256).min(area.y1));
+            y = r.y1;
+            let cov = self.stroke.values(r);
+            if composite_rect(self.base.as_ref(), &mut self.shown, r, &cov, opacity, subtract) {
+                changed = changed.union(&r);
             }
         }
         if changed.is_empty() {
