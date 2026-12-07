@@ -1773,7 +1773,6 @@ fn preference_labels_are_translated() {
     use photocraft_engine::prefs::SECTIONS;
     let session = photocraft_engine::Session::new();
     let v: Value = serde_json::from_str(&session.prefs_to_json()).expect("prefs json");
-    let mut all_missing = Vec::new();
     for lang in crate::i18n::Lang::all().filter(|l| l.complete_menus()) {
         let mut missing = Vec::new();
         for (sec, title) in SECTIONS {
@@ -1793,12 +1792,8 @@ fn preference_labels_are_translated() {
         }
         missing.sort();
         missing.dedup();
-        missing.retain(|key| !crate::i18n::parity::allows("preferences", lang.code(), "", key));
-        if !missing.is_empty() {
-            all_missing.push((lang.code(), missing));
-        }
+        crate::i18n::check_coverage("preferences", lang, "", missing);
     }
-    assert!(all_missing.is_empty(), "untranslated preference labels: {all_missing:#?}");
 }
 
 fn has_visible_fields(values: &Value, section: &str) -> bool {

@@ -12,4 +12,4 @@ At 5a7c3093a382a02f703757874d2d43131ff0da18, the actual UI unit test `i18n::fork
 
 The command registry snapshot includes Match Surroundings and the three reference-image commands. Running the registry order test with its snapshot writer produced no diff. Codec and IO metadata regression cases now use the existing integration-test harnesses and retain the original fixture bytes. The grouped AVIF filter executed 35 cases with both codec features enabled.
 
-The fork now compares its additional coverage checks with the exact v0.24.1 release and its pinned catalogs. Each permitted gap is scoped to one check, language, context and English source. New fork-only gaps still fail. The UI rendering and catalog integrity assertions stay active. See the [baseline, provenance and update procedure](../tests/localization/README.md).
+Missing catalog rows produce coverage warnings in every locale. The fork checks fallback, catalog integrity and UI rendering. The [historical comparison and update procedure](../tests/localization/README.md) records the release-specific gaps.

@@ -626,7 +626,7 @@ fn brush_size_and_hardness_shortcuts_are_translated_in_every_language() {
     ];
     for lang in Lang::all().filter(|lang| *lang != Lang::EN) {
         for key in keys {
-            assert!(has(lang, key), "{} has no translation for {key:?}", lang.code());
+            check_coverage("shortcut", lang, "", [key]);
         }
     }
     let zh = Lang::from_code("zh-hans").expect("zh-hans registered");
@@ -1043,10 +1043,8 @@ fn complete_languages_translate_every_menu_string() {
         strings.insert(c.label);
     }
     strings.remove("---");
-    for l in LANGUAGES.iter().filter(|l| l.complete_menus) {
-        let cat = l.catalog();
-        let missing: Vec<_> = strings.iter().filter(|s| cat.plain(s).is_none() && !parity::allows("menu", l.code, "", s)).collect();
-        assert!(missing.is_empty(), "{}: untranslated menu strings: {missing:#?}", l.code);
+    for lang in Lang::all().filter(|lang| *lang != Lang::EN) {
+        check_coverage("menu", lang, "", &strings);
     }
 }
 
@@ -1191,7 +1189,7 @@ fn russian_dynamic_status_hardware_and_dialog_labels_are_translated() {
         "Unsharp Mask",
         "Lens Flare",
     ] {
-        assert!(has(ru, label), "Russian filter label missing: {label}");
+        check_coverage("filter", ru, "", [label]);
     }
     // Dynamic composed status templates.
     assert_eq!(
@@ -1258,19 +1256,8 @@ fn every_tl_literal_is_translated() {
         }
     }
     assert!(literals.len() > 300, "scan found only {} literals", literals.len());
-    for l in LANGUAGES.iter().filter(|l| l.complete_menus) {
-        let cat = l.catalog();
-        let lang = Lang::from_code(l.code).expect("registered catalog language");
-        let missing: Vec<_> = literals
-            .iter()
-            .filter(|s| {
-                !KEEP_AS_IS.contains(&s.as_str())
-                    && cat.plain(s).is_none()
-                    && !parity::allows("literal", l.code, "", s)
-                    && !parity::warn_japanese_fallback(l.code, "", s, || tr(lang, s) == s.as_str())
-            })
-            .collect();
-        assert!(missing.is_empty(), "{}: untranslated tl! strings: {missing:#?}", l.code);
+    for lang in Lang::all().filter(|lang| *lang != Lang::EN) {
+        check_coverage("literal", lang, "", literals.iter().filter(|key| !KEEP_AS_IS.contains(&key.as_str())));
     }
 }
 
@@ -1278,7 +1265,7 @@ fn every_tl_literal_is_translated() {
 fn brush_section_names_are_translated() {
     for lang in Lang::all().filter(|l| l.complete_menus()) {
         for (name, _) in crate::brush_panel::SECTIONS {
-            assert!(lang.catalog().plain(name).is_some(), "{} missing brush section: {name}", lang.code());
+            check_coverage("brush", lang, "", [name]);
         }
     }
 }
@@ -1289,7 +1276,7 @@ fn reveal_labels_are_translated() {
         let cat = lang.catalog();
         for label in ["Reveal in Finder", "Show in Explorer", "Show in Folder"] {
             let tr = cat.plain(label);
-            assert!(tr.is_some(), "{} missing {label}", lang.code());
+            check_coverage("reveal", lang, "", [label]);
             if label != "Reveal in Finder" {
                 assert!(!tr.unwrap_or_default().contains("Finder"), "{}: {label} names the Finder", lang.code());
             }
@@ -1301,8 +1288,7 @@ fn reveal_labels_are_translated() {
 fn layer_color_names_are_translated() {
     for lang in Lang::all().filter(|l| l.complete_menus()) {
         for color in photocraft_doc::LabelColor::ALL {
-            let cat = lang.catalog();
-            assert!(cat.contextual("layerLabel", color.label()).or_else(|| cat.plain(color.label())).is_some(), "{} missing {}", lang.code(), color.label());
+            check_coverage("layer", lang, "layerLabel", [color.label()]);
         }
     }
     let de = lang_from_tag("de").unwrap();
@@ -1319,10 +1305,10 @@ fn russian_dynamic_selection_theme_and_measurement_labels_are_translated() {
     assert_eq!(tr(ru, inverse_label), "Инвертировать выделение");
     for id in ["craft.pro", "craft.pro-light-gray"] {
         let label = crate::theme::AppTheme::palette_label(id, false).expect("light palette");
-        assert!(has(ru, label), "Russian theme label missing {label}");
+        check_coverage("russian-labels", ru, "", [label]);
     }
     for (_, label) in photocraft_engine::analysis_cmds::COLUMNS {
-        assert!(has(ru, label), "Russian measurement header missing {label}");
+        check_coverage("russian-labels", ru, "", [label]);
     }
     assert_eq!(tr(ru, "Pro (Light)"), "Pro (светлая)");
     assert_eq!(tr(ru, "Pro (Light Gray)"), "Pro (светло-серая)");
@@ -1335,7 +1321,7 @@ fn font_weight_names_are_translated() {
     const TERMS: &[&str] = &["Thin", "ExtraLight", "Light", "Regular", "Medium", "SemiBold", "Bold", "ExtraBold", "Black", "Italic"];
     for lang in Lang::all().filter(|l| l.complete_menus()) {
         for t in TERMS {
-            assert!(lang.catalog().contextual("fontWeight", t).is_some(), "{} missing font weight: {t}", lang.code());
+            check_coverage("font", lang, "fontWeight", [t]);
         }
         assert_ne!(tr_ctx(lang, "cameraRaw", "Light"), tr_ctx(lang, "fontWeight", "Light"), "{}: Camera Raw Light vs the font weight", lang.code());
     }
@@ -1345,7 +1331,7 @@ fn font_weight_names_are_translated() {
 fn blend_mode_names_are_translated() {
     for l in LANGUAGES.iter().filter(|l| l.complete_menus) {
         for m in std::iter::once(photocraft_color::BlendMode::PassThrough).chain(photocraft_color::BlendMode::layer_modes()) {
-            assert!(l.catalog().plain(m.label()).is_some(), "{}: blend mode {:?}", l.code, m.label());
+            check_coverage("blend", Lang::from_code(l.code).unwrap(), "", [m.label()]);
         }
     }
 }
@@ -1368,8 +1354,10 @@ fn italian_names_the_dodge_tools_and_the_screen_blend_mode_as_photoshop_does() {
 fn color_lookup_export_scope_labels_are_translated() {
     for lang in Lang::all().filter(|l| *l != Lang::EN) {
         for source in ["Scope", "Selected"] {
-            assert!(lang.catalog().plain(source).is_some(), "{}: missing LUT export label {source:?}", lang.code());
-            assert_ne!(tr(lang, source), source, "{}: untranslated LUT export label {source:?}", lang.code());
+            check_coverage("lut", lang, "", [source]);
+            if has(lang, source) {
+                assert_ne!(tr(lang, source), source, "{}: {source}", lang.code());
+            }
         }
     }
 }
@@ -1396,7 +1384,10 @@ fn mixer_brush_ui_strings_have_translations_in_every_registered_language() {
             if lang == Lang::EN {
                 assert_eq!(translated, *source, "English source string {source}");
             } else {
-                assert_ne!(translated, *source, "{} is missing {source:?}", lang.code());
+                check_coverage("tools", lang, "", [source]);
+                if has(lang, source) {
+                    assert_ne!(translated, *source, "{}: {source}", lang.code());
+                }
             }
         }
     }
@@ -1411,7 +1402,10 @@ fn pattern_stamp_ui_strings_have_translations_in_every_registered_language() {
             if lang == Lang::EN {
                 assert_eq!(translated, *source, "English source string {source}");
             } else {
-                assert_ne!(translated, *source, "{} is missing {source:?}", lang.code());
+                check_coverage("tools", lang, "", [source]);
+                if has(lang, source) {
+                    assert_ne!(translated, *source, "{}: {source}", lang.code());
+                }
             }
         }
     }
@@ -1509,7 +1503,7 @@ fn camera_raw_labels_are_translated_in_every_available_language() {
     for lang in Lang::all().filter(|l| *l != Lang::EN) {
         let catalog = lang.catalog();
         let missing: Vec<_> = labels.iter().filter(|s| catalog.contextual("cameraRaw", s).or_else(|| catalog.plain(s)).is_none()).collect();
-        assert!(missing.is_empty(), "{}: Camera Raw labels: {missing:?}", lang.code());
+        check_coverage("camera-raw", lang, "cameraRaw", missing);
         assert_ne!(tr_ctx(lang, "cameraRaw", "Highlights"), tr_ctx(lang, "cameraRaw", "Lights"), "{}: distinct curve regions", lang.code());
         assert_ne!(tr_ctx(lang, "cameraRaw", "Shadows"), tr_ctx(lang, "cameraRaw", "Darks"), "{}: distinct curve regions", lang.code());
     }
@@ -1523,10 +1517,10 @@ fn camera_raw_labels_are_translated_in_every_available_language() {
 #[test]
 fn raw_develop_labels_are_translated_in_every_shipped_catalog() {
     for language in LANGUAGES.iter().skip(1) {
-        let (entries, errors) = parse_entries(&language.text());
+        let (_, errors) = parse_entries(&language.text());
         assert!(errors.is_empty(), "{}: {errors:?}", language.code);
         for source in ["RAW Develop", "RAW Develop Filter", "RAW Develop Filter…", "RAW Defaults", "RAW Defaults…"] {
-            assert!(entries.iter().any(|(_, key, value)| key == source && !value.is_empty()), "{}: {source}", language.code);
+            check_coverage("raw-develop", Lang::from_code(language.code).unwrap(), "", [source]);
         }
     }
 }

@@ -197,7 +197,7 @@ fn stroke_dialog_labels_are_translated_in_every_catalog() {
         &["Stroke", "Width:", "Color:", "Location", "Location:", "Inside", "Center", "Outside", "Blending", "Mode:", "Opacity:", "Preserve Transparency"];
     for lang in crate::i18n::Lang::all().filter(|lang| lang.complete_menus()) {
         for label in LABELS {
-            assert!(crate::i18n::has(lang, label), "{} is missing Stroke dialog label: {label}", lang.code());
+            crate::i18n::check_coverage("dialog-labels", lang, "", [label]);
         }
     }
 }

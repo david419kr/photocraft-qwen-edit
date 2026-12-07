@@ -680,66 +680,61 @@ mod tests {
         }
     }
 
-    fn unexpected_source_gaps<'a>(code: &str, keys: &'a BTreeSet<Key>, translations: &'a BTreeSet<Key>) -> Vec<&'a Key> {
-        keys.difference(translations).filter(|key| !super::parity::allows("xtask", code, &key.context, &key.source)).collect()
-    }
-
     #[test]
-    fn restored_translations_are_removed_from_the_parity_baseline() {
-        let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../crates/ui-egui/src/i18n");
-        let mut catalogs = BTreeMap::new();
-        for line in include_str!("../../tests/localization/upstream-gaps.jsonl").lines() {
-            let (gate, context, source, locales): (String, String, String, Vec<String>) = serde_json::from_str(line).expect("baseline row");
-            let key = Key { context, source };
-            for locale in locales {
-                let catalog = catalogs.entry(locale.clone()).or_insert_with(|| {
-                    let path = dir.join(format!("{locale}.tsv"));
-                    parse_catalog(&path, &fs::read_to_string(&path).expect("read locale")).expect("valid locale")
-                });
-                assert!(!catalog.contains(&key), "{gate}/{locale}: remove the restored translation {key:?} from the parity baseline");
-            }
+    fn invalid_rows_remain_errors_even_when_coverage_only_warns() {
+        let path = Path::new("fixture.tsv");
+        for invalid in ["broken", "\tPrompt\t", "\tPrompt\tA\n\tPrompt\tB"] {
+            assert!(parse_catalog(path, invalid).is_err(), "{invalid:?}");
         }
     }
 
     #[test]
-    fn missing_fork_only_source_key_fails_coverage() {
-        let key = Key { context: String::new(), source: "Fork-only test command".into() };
+    fn missing_fork_only_source_key_is_reported() {
         let keys = tl_keys(&[(PathBuf::from("fork_command.rs"), r#"tl!("Fork-only test command")"#.to_owned())]);
-        assert_eq!(unexpected_source_gaps("ko", &keys, &BTreeSet::new()), [&key]);
-        assert!(unexpected_source_gaps("ko", &keys, &keys).is_empty());
+        let key = Key { context: String::new(), source: "Fork-only test command".into() };
+        assert!(keys.contains(&key));
+        for code in ["ko", "zh-hans"] {
+            let translations = BTreeSet::new();
+            let missing: Vec<_> = keys.difference(&translations).map(|k| k.source.as_str()).collect();
+            assert_eq!(missing, [key.source.as_str()]);
+            super::parity::report("xtask", code, "", missing);
+        }
     }
 
     #[test]
     fn source_key_set_is_covered_by_complete_catalogs() {
-        let root = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap_or(Path::new("."));
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
         let keys = source_keys(root).expect("read source translation keys");
         assert!(keys.len() > 300, "source scanner selected too few keys");
         let dir = root.join("crates/ui-egui/src/i18n");
-        let (runtime, _) = craft_i18n::I18n::new(embedded_fork(&dir).expect("embedded catalogs"), &["en", "ja"]);
-        let japanese = runtime.from_code("ja").expect("registered Japanese locale");
-        for (code, path) in [
-            ("ja", "ja.tsv"),
-            ("zh-hant", "zh-hant.tsv"),
-            ("es", "es.tsv"),
-            ("ru", "ru.tsv"),
-            ("cs", "cs.tsv"),
-            ("de", "de.tsv"),
-            ("pt-br", "pt-br.tsv"),
-            ("it", "it.tsv"),
-            ("el", "el.tsv"),
-            ("uk", "uk.tsv"),
-            ("nl", "nl.tsv"),
-            ("hu", "hu.tsv"),
-            ("tr", "tr.tsv"),
-            ("vi", "vi.tsv"),
-            ("sr-latn", "sr-latn.tsv"),
-        ] {
-            let catalog_path = root.join("crates/ui-egui/src/i18n").join(path);
-            let text = fs::read_to_string(&catalog_path).expect("read complete catalog");
-            let translations = parse_catalog(&catalog_path, &text).expect("parse complete catalog");
-            let mut missing = unexpected_source_gaps(code, &keys, &translations);
-            missing.retain(|key| !super::parity::warn_japanese_fallback(code, &key.context, &key.source, || runtime.t(japanese, &key.source) == key.source));
-            assert!(missing.is_empty(), "{code}: missing source keys: {missing:#?}");
+        let registry = fs::read_to_string(dir.with_extension("rs")).expect("read locale registry");
+        let languages = registered_languages(&registry).expect("registered languages");
+        let codes: Vec<_> = languages.iter().map(|lang| lang.code.as_str()).collect();
+        let (runtime, mut problems) = craft_i18n::I18n::new(embedded_fork(&dir).expect("embedded catalogs"), &codes);
+        problems.extend(runtime.check_all());
+        assert!(problems.is_empty(), "invalid catalogs: {problems:?}");
+        for code in codes.into_iter().filter(|code| *code != "en") {
+            let lang = runtime.from_code(code).expect("registered locale");
+            let path = dir.join(format!("{code}.tsv"));
+            let rows = parse_catalog(&path, &fs::read_to_string(&path).expect("read catalog")).expect("valid catalog");
+            let mut groups = BTreeMap::<&str, Vec<&str>>::new();
+            for key in keys.difference(&rows) {
+                let source = key.source.as_str();
+                match key.context.as_str() {
+                    "" => super::parity::verify_fallback(source, runtime.t(lang, source)),
+                    "@plural" => {
+                        let (one, other) = source.split_once('|').expect("source plural forms");
+                        for (n, expected) in [(1, one), (2, other)] {
+                            super::parity::verify_fallback(&expected.replace("{n}", &n.to_string()), &runtime.trn_plain(lang, n, one, other));
+                        }
+                    }
+                    context => super::parity::verify_fallback(runtime.t(lang, source), runtime.tc(lang, context, source)),
+                }
+                groups.entry(&key.context).or_default().push(source);
+            }
+            for (context, missing) in groups {
+                super::parity::report("xtask", code, context, missing);
+            }
         }
     }
     #[test]

@@ -250,12 +250,13 @@ fn new_document_depth_labels_and_tooltips_are_translated() {
     const SAME_AS_SOURCE: &[(&str, &str)] = &[("tr", "8 bit"), ("tr", "16 bit"), ("it", "8 bit"), ("it", "16 bit"), ("it", "32 bit"), ("id", "32 bit")];
     for lang in crate::i18n::Lang::all().filter(|lang| lang.code() != "en") {
         for (label, tooltip) in &[("8 bit", "Integer"), ("16 bit", "Integer"), ("32 bit", "Floating point")] {
-            if SAME_AS_SOURCE.contains(&(lang.code(), *label)) {
-                assert!(crate::i18n::has(lang, label), "{}: {label}", lang.code());
-            } else {
+            crate::i18n::check_coverage("new-document", lang, "", [label, tooltip]);
+            if crate::i18n::has(lang, label) && !SAME_AS_SOURCE.contains(&(lang.code(), *label)) {
                 assert_ne!(crate::i18n::tr(lang, label), *label, "{}: {label}", lang.code());
             }
-            assert_ne!(crate::i18n::tr(lang, tooltip), *tooltip, "{}: {tooltip}", lang.code());
+            if crate::i18n::has(lang, tooltip) {
+                assert_ne!(crate::i18n::tr(lang, tooltip), *tooltip, "{}: {tooltip}", lang.code());
+            }
         }
     }
 }

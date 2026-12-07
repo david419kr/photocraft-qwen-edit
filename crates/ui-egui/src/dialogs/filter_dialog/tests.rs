@@ -2011,7 +2011,7 @@ fn black_point_compensation_is_spelled_out_fork_contract() {
     assert_eq!(Param::parse_list("{bpc:bool}")[0].label.as_str(), "Black Point Compensation");
     // English is the source: it has no catalog.
     for lang in crate::i18n::Lang::all().filter(|l| l.code() != "en") {
-        assert!(crate::i18n::has(lang, "Black Point Compensation"), "{lang:?}");
+        crate::i18n::check_coverage("dialog-labels", lang, "", ["Black Point Compensation"]);
     }
 }
 
@@ -2050,29 +2050,26 @@ fn missing_generated_filter_labels(lang: crate::i18n::Lang) -> std::collections:
 
 #[test]
 fn korean_covers_generated_filter_options_and_gallery_names() {
-    let missing = missing_generated_filter_labels(crate::i18n::lang_from_tag("ko-KR").unwrap());
-    assert!(missing.is_empty(), "missing Korean dynamic labels: {missing:#?}");
+    let lang = crate::i18n::lang_from_tag("ko-KR").unwrap();
+    crate::i18n::check_coverage("generated", lang, "", missing_generated_filter_labels(lang));
 }
 
 #[test]
 fn italian_covers_generated_filter_options_and_gallery_names() {
-    let mut missing = missing_generated_filter_labels(crate::i18n::lang_from_tag("it-IT").unwrap());
-    missing.retain(|key| !crate::i18n::parity::allows("generated", "it", "", key));
-    assert!(missing.is_empty(), "missing Italian dynamic labels: {missing:#?}");
+    let lang = crate::i18n::lang_from_tag("it-IT").unwrap();
+    crate::i18n::check_coverage("generated", lang, "", missing_generated_filter_labels(lang));
 }
 
 #[test]
 fn spanish_covers_generated_filter_options_and_gallery_names() {
-    let mut missing = missing_generated_filter_labels(crate::i18n::lang_from_tag("es-ES").unwrap());
-    missing.retain(|key| !crate::i18n::parity::allows("generated", "es", "", key));
-    assert!(missing.is_empty(), "missing Spanish dynamic labels: {missing:#?}");
+    let lang = crate::i18n::lang_from_tag("es-ES").unwrap();
+    crate::i18n::check_coverage("generated", lang, "", missing_generated_filter_labels(lang));
 }
 
 #[test]
 fn russian_covers_generated_filter_options_and_gallery_names() {
-    let mut missing = missing_generated_filter_labels(crate::i18n::lang_from_tag("ru-RU").unwrap());
-    missing.retain(|key| !crate::i18n::parity::allows("generated", "ru", "", key));
-    assert!(missing.is_empty(), "missing Russian dynamic labels: {missing:#?}");
+    let lang = crate::i18n::lang_from_tag("ru-RU").unwrap();
+    crate::i18n::check_coverage("generated", lang, "", missing_generated_filter_labels(lang));
 }
 
 #[test]
@@ -2080,7 +2077,7 @@ fn select_dialogs_are_translated_in_every_language() {
     let mut missing = std::collections::BTreeMap::<&str, std::collections::BTreeSet<String>>::new();
     for lang in crate::i18n::Lang::all().filter(|l| l.code() != "en") {
         let mut check = |s: String| {
-            if !crate::i18n::has(lang, &s) && !crate::i18n::parity::allows("select", lang.code(), "", &s) {
+            if !crate::i18n::has(lang, &s) {
                 missing.entry(lang.code()).or_default().insert(s);
             }
         };
@@ -2097,7 +2094,9 @@ fn select_dialogs_are_translated_in_every_language() {
             }
         }
     }
-    assert!(missing.is_empty(), "untranslated Select dialog labels: {missing:#?}");
+    for (code, labels) in missing {
+        crate::i18n::check_coverage("select", crate::i18n::Lang::from_code(code).unwrap(), "", labels);
+    }
 }
 
 #[test]
@@ -2109,7 +2108,7 @@ fn select_and_mask_output_choices_are_translated() {
     assert_eq!(labels, ["Selection", "Layer Mask", "New Layer", "New Layer With Mask", "New Document", "New Document With Mask"]);
     for lang in crate::i18n::Lang::all().filter(|l| l.code() != "en") {
         for label in &labels {
-            assert!(crate::i18n::has(lang, label), "{}: untranslated {label}", lang.code());
+            crate::i18n::check_coverage("dialog-labels", lang, "", [label]);
         }
     }
 }

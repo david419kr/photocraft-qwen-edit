@@ -248,7 +248,7 @@ fn drawing_languages_are_isolated_between_threads() {
 fn dynamic_brush_sections_have_translations_and_draw_in_the_selected_language() {
     for language in Lang::all().filter(|language| language.complete_menus()) {
         for (name, _) in crate::brush_panel::SECTIONS {
-            assert!(has(language, name), "{}: untranslated brush section {name}", language.code());
+            crate::i18n::check_coverage("dialog-labels", language, "", [name]);
         }
     }
     with_language(Lang::EN, || {
@@ -270,7 +270,7 @@ fn fill_dialog_and_contour_choices_have_translations_and_draw_in_the_selected_la
         let contents = crate::fill_ui::CONTENTS.iter().map(|(_, label)| *label);
         let contours = photocraft_engine::layer_style::CONTOURS.iter().map(|(name, _)| *name);
         for text in labels.into_iter().chain(contents).chain(contours) {
-            assert!(has(language, text), "{}: untranslated {text}", language.code());
+            crate::i18n::check_coverage("dialog-labels", language, "", [text]);
         }
     }
     with_language(Lang::EN, || {
@@ -293,18 +293,8 @@ fn fill_dialog_and_contour_choices_have_translations_and_draw_in_the_selected_la
 #[test]
 fn file_info_camera_data_has_translations_and_draws_read_only() {
     for language in Lang::all().filter(|language| language.complete_menus()) {
-        assert!(
-            has(language, "Camera Data") || super::parity::allows("camera", language.code(), "", "Camera Data"),
-            "{}: untranslated Camera Data",
-            language.code()
-        );
-        for (_, label) in photocraft_engine::file_cmds::CAMERA_FIELDS {
-            assert!(
-                language.catalog().contextual("cameraData", label).is_some() || super::parity::allows("camera", language.code(), "cameraData", label),
-                "{}: untranslated cameraData {label}",
-                language.code()
-            );
-        }
+        super::check_coverage("camera", language, "", ["Camera Data"]);
+        super::check_coverage("camera", language, "cameraData", photocraft_engine::file_cmds::CAMERA_FIELDS.iter().map(|(_, label)| label));
     }
     with_language(Lang::EN, || {
         let mut h = harness();

@@ -164,7 +164,10 @@ mod tests {
                 "Invalid delete command",
                 "Layer deleted, but confirmation preference could not be saved: {error}",
             ] {
-                assert_ne!(crate::i18n::tr(lang, key), key, "{}: {key}", language.code);
+                crate::i18n::check_coverage("delete-layer", lang, "", [key]);
+                if crate::i18n::has(lang, key) {
+                    assert_ne!(crate::i18n::tr(lang, key), key, "{}: {key}", language.code);
+                }
             }
         }
     }

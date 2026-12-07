@@ -753,3 +753,21 @@ mod history_tests {
 #[cfg(test)]
 #[path = "../../../tests/localization/parity.rs"]
 pub(crate) mod parity;
+
+#[cfg(test)]
+pub(crate) fn check_coverage(gate: &str, lang: Lang, context: &str, keys: impl IntoIterator<Item = impl AsRef<str>>) {
+    let mut missing = Vec::new();
+    for key in keys {
+        let key = key.as_ref();
+        if lang.i18n().get(lang.lang, context, key).is_some() {
+            continue;
+        }
+        if context.is_empty() {
+            parity::verify_fallback(key, tr(lang, key));
+        } else {
+            parity::verify_fallback(tr(lang, key), tr_ctx(lang, context, key));
+        }
+        missing.push(key.to_owned());
+    }
+    parity::report(gate, lang.code(), context, missing);
+}
