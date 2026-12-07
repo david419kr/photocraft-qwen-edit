@@ -84,9 +84,21 @@ def checked_run(rid, sha, path, event=None):
     require(obj['status'] == 'completed' and obj['conclusion'] == 'success', 'Workflow not successful')
     require(event is None or obj['event'] == event, 'Unexpected workflow event')
     jobs = pages(f"actions/runs/{rid}/attempts/{obj['run_attempt']}/jobs", 'jobs')
-    require(jobs and len({j['name'] for j in jobs}) == len(jobs), 'Missing or duplicate jobs')
+    validate_job_identities(jobs)
     require(all(j['status'] == 'completed' for j in jobs), 'Unfinished jobs')
     return obj, jobs
+
+
+def validate_job_identities(jobs):
+    require(jobs and len({j['id'] for j in jobs}) == len(jobs), 'Missing or duplicate job IDs')
+    # GitHub repeats this unexpanded display name for skipped reusable cache jobs.
+    skipped_cache = {'gate / cache warm (${{ matrix.os }})', 'windows / cache warm (${{ matrix.os }})'}
+    seen = {}
+    for job in jobs:
+        name = job['name']
+        if name in seen:
+            require(name in skipped_cache and seen[name] == job['conclusion'] == 'skipped', 'Duplicate job name')
+        seen[name] = job['conclusion']
 
 
 def verify_post_merge_jobs(jobs):

@@ -67,6 +67,16 @@ class SafetyTests(unittest.TestCase):
         with patch.object(m, 'api', return_value=obj), self.assertRaisesRegex(RuntimeError, 'source mismatch'):
             m.checked_run(1, 'a'*40, '.github/workflows/ci.yml')
 
+    def test_duplicate_cache_display_names_must_be_skipped_and_have_unique_ids(self):
+        name = 'gate / cache warm (${{ matrix.os }})'
+        jobs = [dict(id=i, name=name, conclusion='skipped') for i in [1, 2]]
+        m.validate_job_identities(jobs)
+        for change in [dict(id=1), dict(conclusion='success')]:
+            with self.assertRaises(RuntimeError):
+                m.validate_job_identities([jobs[0], dict(jobs[1], **change)])
+        with self.assertRaises(RuntimeError):
+            m.validate_job_identities([dict(j, name='required gate') for j in jobs])
+
     def test_pagination(self):
         m.C = self.config()
         with patch.object(m, 'api', side_effect=[{'jobs': list(range(100))}, {'jobs': [100]}]) as api:
