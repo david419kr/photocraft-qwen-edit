@@ -52,7 +52,7 @@ jp2 = ["dep:hayro-jpeg2000"]
 [dependencies]
 oxideav-avif = { version = "=0.0.14", optional = true }
 oxideav-heif = { version = "=0.0.10", default-features = false, optional = true }
-craft-dds = { git = "https://github.com/storytold/craft-libs", rev = "fa00c191092c35b8ce355801a48cdc611d02e817" }
+craft-dds = { git = "https://github.com/storytold/craft-libs", rev = "a7ad9b7039edd9fdde0fe497af2b24a513a431ac" }
 crc32fast = "1.5"
 thiserror = { workspace = true }
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "bmp", "ico", "qoi", "hdr"] }
@@ -66,13 +66,13 @@ image-webp = { version = "0.2", optional = true }
 zune-jpeg = "0.5"
 zune-core = "0.5"
 jpeg-encoder = "0.7.1"
-craft-jpeg = { git = "https://github.com/storytold/craft-libs", rev = "fa00c191092c35b8ce355801a48cdc611d02e817" }
-craft-metadata = { git = "https://github.com/storytold/craft-libs", rev = "fa00c191092c35b8ce355801a48cdc611d02e817" }
-craft-tiff = { git = "https://github.com/storytold/craft-libs", rev = "fa00c191092c35b8ce355801a48cdc611d02e817", features = ["plain-rgba16"] }
+craft-jpeg = { git = "https://github.com/storytold/craft-libs", rev = "a7ad9b7039edd9fdde0fe497af2b24a513a431ac" }
+craft-metadata = { git = "https://github.com/storytold/craft-libs", rev = "a7ad9b7039edd9fdde0fe497af2b24a513a431ac" }
+craft-tiff = { git = "https://github.com/storytold/craft-libs", rev = "a7ad9b7039edd9fdde0fe497af2b24a513a431ac", features = ["plain-rgba16"] }
 zune-jpegxl = { version = "=0.5.2", default-features = false, features = ["std"], optional = true }
-craft-cms = { git = "https://github.com/storytold/craft-libs", rev = "fa00c191092c35b8ce355801a48cdc611d02e817", optional = true }
-craft-heif = { git = "https://github.com/storytold/craft-libs", rev = "fa00c191092c35b8ce355801a48cdc611d02e817", optional = true }
-craft-jxl = { git = "https://github.com/storytold/craft-libs", rev = "fa00c191092c35b8ce355801a48cdc611d02e817", optional = true, features = ["decode"] }
+craft-cms = { git = "https://github.com/storytold/craft-libs", rev = "a7ad9b7039edd9fdde0fe497af2b24a513a431ac", optional = true }
+craft-heif = { git = "https://github.com/storytold/craft-libs", rev = "a7ad9b7039edd9fdde0fe497af2b24a513a431ac", optional = true }
+craft-jxl = { git = "https://github.com/storytold/craft-libs", rev = "a7ad9b7039edd9fdde0fe497af2b24a513a431ac", optional = true, features = ["decode"] }
 ravif = { version = "0.13", default-features = false, optional = true }
 rav1e = { version = "0.8", default-features = false, optional = true }
 avif-serialize = { version = "0.8", optional = true }
@@ -80,17 +80,17 @@ hayro-jpeg2000 = { version = "=0.3.5", default-features = false, features = ["st
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 # DDS encodes rows of blocks on several threads, as the other parallel codecs here do on native targets.
-craft-dds = { git = "https://github.com/storytold/craft-libs", rev = "fa00c191092c35b8ce355801a48cdc611d02e817", features = ["parallel"] }
+craft-dds = { git = "https://github.com/storytold/craft-libs", rev = "a7ad9b7039edd9fdde0fe497af2b24a513a431ac", features = ["parallel"] }
 rayon = { workspace = true }
-craft-video = { git = "https://github.com/storytold/craft-libs", rev = "fa00c191092c35b8ce355801a48cdc611d02e817", optional = true }
+craft-video = { git = "https://github.com/storytold/craft-libs", rev = "a7ad9b7039edd9fdde0fe497af2b24a513a431ac", optional = true }
 exr = { version = "1.73", default-features = false, features = ["rayon"], optional = true }
 
 [dev-dependencies]
 proptest = { workspace = true }
 image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
 sha2 = { version = "0.10", default-features = false, features = ["std"] }
-craft-media-testkit = { git = "https://github.com/storytold/craft-libs", rev = "fa00c191092c35b8ce355801a48cdc611d02e817" }
+craft-media-testkit = { git = "https://github.com/storytold/craft-libs", rev = "a7ad9b7039edd9fdde0fe497af2b24a513a431ac" }
 
 [target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
-craft-video = { git = "https://github.com/storytold/craft-libs", rev = "fa00c191092c35b8ce355801a48cdc611d02e817", features = ["av1-decode"] }
+craft-video = { git = "https://github.com/storytold/craft-libs", rev = "a7ad9b7039edd9fdde0fe497af2b24a513a431ac", features = ["av1-decode"] }
 jxl-oxide = { version = "=0.12.6", default-features = false, features = ["rayon"] }

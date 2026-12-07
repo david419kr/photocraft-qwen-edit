@@ -449,6 +449,8 @@ fn render_with_source(
     };
     let quick = doc.quick_mask.as_ref().filter(|_| !v.quick_mask_hidden && !solo_quick);
     for ch in overlays.into_iter().chain(quick) {
+        // The fork's Quick Mask also stores the displayed gray under Selected Areas.
+        let coverage = |x| ch.saved_overlay_coverage(x);
         // Spot channels reach here only in Multichannel documents, whose composite already prints
         // them: they show more solid as solidity rises.
         let (color, opacity) = match ch.spot {
@@ -456,11 +458,9 @@ fn render_with_source(
             None => (ch.color, ch.opacity),
         };
         if ch.spot.is_some() {
-            tint(sample(&ch.surface, r, factor), color, opacity, &|x| photocraft_compose::multichannel::dot_gain(ch.overlay_coverage(x), gain));
-        } else if doc.quick_mask.as_ref().is_some_and(|q| std::ptr::eq(q, ch)) {
-            tint(sample(&ch.surface, r, factor), color, opacity, &|x| 1.0 - x);
+            tint(sample(&ch.surface, r, factor), color, opacity, &|x| photocraft_compose::multichannel::dot_gain(coverage(x), gain));
         } else {
-            tint(sample(&ch.surface, r, factor), color, opacity, &|x| ch.overlay_coverage(x));
+            tint(sample(&ch.surface, r, factor), color, opacity, &coverage);
         }
     }
     // ⇧⌥-click mask view (#196): the layer mask tinted over the hidden areas in the Layer Mask
