@@ -369,7 +369,7 @@ fn subject_controls(app: &mut PhotocraftApp, ui: &mut egui::Ui, external: Option
     if crate::tools::place_action_bar::subject_button(ui, enabled).clicked() {
         let params =
             json!({"backend":backend,"cfg":current_cfg(app),"steps":app.ui.ai.steps.unwrap_or(app.session.prefs().integrations.selected_settings().steps)});
-        if let Err(error) = app.run("select.subject", params) {
+        if let Err(error) = run_image_action(app, "select.subject", params) {
             crate::notices::error(app, error);
         }
     }
@@ -621,7 +621,7 @@ fn model_settings_button(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
 
 fn upscale_button(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
     if craft::ui::buttons::Button::new(tl!("Upscale")).enabled(!photocraft_engine::upscale::catalog().is_empty()).show(ui).clicked()
-        && let Err(error) = app.run(photocraft_engine::upscale::COMMAND, json!({}))
+        && let Err(error) = run_image_action(app, photocraft_engine::upscale::COMMAND, json!({}))
     {
         app.ui.status = error;
         app.ui.status_error = true;
@@ -1043,15 +1043,24 @@ fn quick_label(mode: EditMode) -> &'static str {
     }
 }
 
+fn run_image_action(app: &mut PhotocraftApp, command: &str, params: serde_json::Value) -> Result<serde_json::Value, String> {
+    if app.ui.ai.available && params.get("backend").and_then(serde_json::Value::as_str) != Some("qwen") {
+        let background = app.background_jobs;
+        app.run(photocraft_engine::ai_cmds::UNLOAD_MODELS_COMMAND, json!({"then":{"command":command,"params":params,"background":background}}))
+    } else {
+        app.run(command, params)
+    }
+}
+
 fn quick_action(app: &mut PhotocraftApp, mode: EditMode) -> Result<(), String> {
     if mode == EditMode::PromptEdit && cutout_backend(app, photocraft_engine::ai_cmds::external_cutout_label().is_some()) == "builtin" {
-        app.run("layer.removeBackground", json!({"backend":"builtin"}))?;
+        run_image_action(app, "layer.removeBackground", json!({"backend":"builtin"}))?;
         app.ui.ai.open = false;
         return Ok(());
     }
     let result = match mode {
         EditMode::PromptGenerate => Err("enter a prompt to generate an image".into()),
-        EditMode::PromptEdit => app.run(
+        EditMode::PromptEdit => run_image_action(app,
             if cutout_backend(app, photocraft_engine::ai_cmds::external_cutout_label().is_some()) == "builtin" { "layer.removeBackground" } else { photocraft_engine::ai_cmds::REMOVE_BACKGROUND_COMMAND },
             json!({"backend":cutout_backend(app, photocraft_engine::ai_cmds::external_cutout_label().is_some()),"name":quick_label(mode),"cfg":current_cfg(app),"negativePrompt":app.ui.ai.negative_prompt,"steps":app.ui.ai.steps.unwrap_or(app.session.prefs().integrations.selected_settings().steps)}),
         ),

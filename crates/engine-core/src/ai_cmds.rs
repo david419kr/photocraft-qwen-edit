@@ -382,6 +382,48 @@ macro_rules! ai_input_schema {
     };
 }
 
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct LocalAfterUnload {
+    command: String,
+    params: Value,
+    #[serde(default)]
+    background: bool,
+}
+
+fn unload_models(s: &mut Session, p: &Value) -> Result<Value> {
+    if !p.is_object() || p.as_object().is_some_and(|p| p.keys().any(|key| key != "then")) {
+        return Err(bad(UNLOAD_MODELS_COMMAND, "use an object with an optional then operation"));
+    }
+    let next: Option<LocalAfterUnload> =
+        p.get("then").map(|v| serde_json::from_value(v.clone())).transpose().map_err(|e| bad(UNLOAD_MODELS_COMMAND, e.to_string()))?;
+    if let Some(next) = &next {
+        let local = matches!(next.command.as_str(), "layer.removeBackground" | "select.subject" | REMOVE_BACKGROUND_COMMAND);
+        if !next.params.is_object()
+            || !(next.command == crate::upscale::COMMAND
+                || (local && matches!(next.params.get("backend").and_then(Value::as_str), Some("builtin" | "external"))))
+        {
+            return Err(bad(UNLOAD_MODELS_COMMAND, "then must be a local upscale, background removal or subject selection"));
+        }
+    }
+    let backend = s.ai_backend.clone().ok_or_else(|| EngineError::Other("ComfyUI is not configured".into()))?;
+    let endpoint = s.prefs().integrations.comfyui_url.clone();
+    crate::jobs::run(
+        s,
+        "Unload AI Models",
+        next.is_some(),
+        move |ctx| backend.unload_models(&endpoint, ctx),
+        move |s, ()| match next {
+            Some(next) if next.background => match s.start(&next.command, next.params)? {
+                crate::jobs::Started::Done(value) => Ok(value),
+                crate::jobs::Started::Job(job) => Ok(json!({"job":job.0})),
+            },
+            Some(next) => s.execute(&next.command, next.params),
+            None => Ok(json!({"unloaded":true})),
+        },
+    )
+}
+
 pub fn specs() -> Vec<CommandSpec> {
     let mut commands: Vec<_> = [EditMode::PromptGenerate, EditMode::PromptEdit, EditMode::GenerativeFill]
         .into_iter()
@@ -416,16 +458,9 @@ pub fn specs() -> Vec<CommandSpec> {
         label: "Unload AI Models",
         menu: &[],
         shortcut: None,
-        params: "{} → {unloaded:true}; release all ComfyUI models and workflow caches",
+        params: "{\"then\":{\"command\":str,\"params\":object,\"background\":bool=false}?} → {unloaded:true} or the local operation result/job; release ComfyUI models and caches before optional local upscale/background removal/subject selection",
         enabled: |s| s.ai_backend.as_ref().map(|_| ()).ok_or_else(|| "ComfyUI is not configured".into()),
-        run: |s, p| {
-            if !p.is_object() || p.as_object().is_some_and(|p| !p.is_empty()) {
-                return Err(bad(UNLOAD_MODELS_COMMAND, "use an empty object"));
-            }
-            let backend = s.ai_backend.clone().ok_or_else(|| EngineError::Other("ComfyUI is not configured".into()))?;
-            let endpoint = s.prefs().integrations.comfyui_url.clone();
-            crate::jobs::run(s, "Unload AI Models", false, move |ctx| backend.unload_models(&endpoint, ctx), |_, ()| Ok(json!({"unloaded":true})))
-        },
+        run: unload_models,
         journal: false,
     });
     commands.push(CommandSpec {

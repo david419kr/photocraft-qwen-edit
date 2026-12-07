@@ -1,4 +1,111 @@
 use super::*;
+
+mod local_after_unload {
+    use super::*;
+    use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+    use std::sync::mpsc;
+    use std::time::Duration;
+
+    struct Backend {
+        calls: AtomicUsize,
+        released: AtomicBool,
+        fail: bool,
+        started: mpsc::Sender<()>,
+    }
+
+    impl AiBackend for Backend {
+        fn unload_models(&self, _: &str, ctx: &JobCtx) -> Result<()> {
+            self.calls.fetch_add(1, Ordering::SeqCst);
+            let _ = self.started.send(());
+            while !self.released.load(Ordering::SeqCst) {
+                ctx.check()?;
+                std::thread::sleep(Duration::from_millis(1));
+            }
+            if self.fail { Err(EngineError::Other("unload failed".into())) } else { Ok(()) }
+        }
+
+        fn generate(&self, _: &AiRequest, _: &JobCtx) -> Result<Rgba8Image> {
+            Err(EngineError::Other("unexpected Qwen generation".into()))
+        }
+    }
+
+    fn fixture(fail: bool) -> (Session, Arc<Backend>, mpsc::Receiver<()>) {
+        let (tx, rx) = mpsc::channel();
+        let backend = Arc::new(Backend { calls: AtomicUsize::new(0), released: AtomicBool::new(false), fail, started: tx });
+        let mut s = crate::session();
+        s.ai_backend = Some(backend.clone());
+        s.execute("file.new", json!({"width":40,"height":40,"background":"white"})).unwrap();
+        let doc = Arc::make_mut(s.active_mut().unwrap().doc_mut());
+        let id = doc.layers[0].id;
+        let surface = crate::pixels_mut(doc.layer_mut(id).unwrap()).unwrap();
+        let mut black = vec![0.0; 16 * 24 * surface.channels()];
+        for pixel in black.chunks_exact_mut(surface.channels()) {
+            if surface.format().alpha {
+                *pixel.last_mut().unwrap() = 1.0;
+            }
+        }
+        surface.write_region(Rect::new(12, 8, 28, 32), &black);
+        (s, backend, rx)
+    }
+
+    fn params(command: &str) -> Value {
+        json!({"then":{"command":command,"params":{"backend":"builtin"},"background":true}})
+    }
+
+    #[test]
+    fn local_work_waits_for_one_completed_unload_and_keeps_background_jobs() {
+        for command in ["select.subject", "layer.removeBackground"] {
+            let (mut s, backend, started) = fixture(false);
+            let crate::jobs::Started::Job(job) = s.start(UNLOAD_MODELS_COMMAND, params(command)).unwrap() else { panic!("expected unload worker") };
+            started.recv_timeout(Duration::from_secs(5)).unwrap();
+            assert!(s.active().unwrap().doc.selection.is_none());
+            assert!(s.active().unwrap().doc.layers[0].mask.is_none());
+            assert_eq!(backend.calls.load(Ordering::SeqCst), 1);
+            backend.released.store(true, Ordering::SeqCst);
+            let result = s.wait_job(job).unwrap();
+            if let Some(id) = result.get("job").and_then(Value::as_u64) {
+                s.wait_job(crate::jobs::JobId(id)).unwrap();
+            }
+            if command == "select.subject" {
+                assert!(s.active().unwrap().doc.selection.is_some());
+            } else {
+                assert!(s.active().unwrap().doc.layers[0].mask.is_some());
+            }
+            assert_eq!(backend.calls.load(Ordering::SeqCst), 1);
+            s.execute("edit.undo", json!({})).unwrap();
+            assert!(s.active().unwrap().doc.selection.is_none());
+            assert!(s.active().unwrap().doc.layers[0].mask.is_none(), "one undo removes the local result");
+        }
+    }
+
+    #[test]
+    fn failed_or_cancelled_unload_does_not_start_the_local_operation() {
+        for fail in [false, true] {
+            let (mut s, backend, started) = fixture(fail);
+            let before = s.active().unwrap().revision;
+            let crate::jobs::Started::Job(job) = s.start(UNLOAD_MODELS_COMMAND, params("select.subject")).unwrap() else { panic!("expected unload worker") };
+            started.recv_timeout(Duration::from_secs(5)).unwrap();
+            if fail {
+                backend.released.store(true, Ordering::SeqCst);
+            } else {
+                assert!(s.cancel_job(job));
+            }
+            assert!(s.wait_job(job).is_err());
+            assert!(s.active().unwrap().doc.selection.is_none());
+            assert_eq!(s.active().unwrap().revision, before);
+            assert_eq!(backend.calls.load(Ordering::SeqCst), 1);
+        }
+    }
+
+    #[test]
+    fn unload_followup_refuses_other_commands_before_releasing_models() {
+        let (mut s, backend, _) = fixture(false);
+        assert!(s.execute(UNLOAD_MODELS_COMMAND, params("file.close")).is_err());
+        assert!(s.execute(UNLOAD_MODELS_COMMAND, json!({"then":{"command":"select.subject","params":{"backend":"qwen"}}})).is_err());
+        assert_eq!(backend.calls.load(Ordering::SeqCst), 0);
+        assert!(s.active().is_some());
+    }
+}
 use crate::prefs::SavedPrefsExt;
 
 #[test]
