@@ -1257,17 +1257,13 @@ impl<'a> ScratchGuard<'a> {
 
 /// `one` as an indexed PNG: Generate Assets' PNG-8 (selective palette, no dither, transparency kept).
 fn png8(one: &Document, cmd: &str) -> Result<Vec<u8>> {
-    use crate::web_cmds::{WebFormat, WebMetadata, WebSettings, optimize, web_document};
-    let st = WebSettings {
-        format: WebFormat::Png8,
-        dither: photocraft_algo::quantize::Dither::None,
-        matte: None,
-        metadata: WebMetadata::None,
-        ..WebSettings::default()
-    };
+    use crate::web_cmds::{WebFormat, WebSettings, optimize, web_document};
+    let st = WebSettings { format: WebFormat::Png8, dither: photocraft_algo::quantize::Dither::None, matte: None, ..WebSettings::default() };
     crate::file_cmds::check_flattenable(one, cmd)?;
     let (wdoc, _, _) = web_document(one, &json!({}), &st)?;
     let buf = photocraft_compose::flatten(&wdoc);
+    // This document export supplies no ICC, EXIF or XMP. Keep exact palette transparency;
+    // alpha-LSB scrubbing belongs to the explicit web Metadata None operation.
     Ok(optimize(&buf.px, wdoc.size.width as usize, wdoc.bounds(), &st, None, None, None, wdoc.resolution_dpi, false)?.bytes)
 }
 
