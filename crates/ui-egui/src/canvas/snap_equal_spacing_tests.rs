@@ -94,6 +94,8 @@ fn a_column_of_unequal_sizes_follows_the_same_rule_turned() {
     // A (100,50)-(300,150), C (120,300)-(220,360); B (600,680)-(750,760) dragged to (145,510)-(295,590). The gaps are
     // wide enough that no other edge, the document centre or B's own former edges are in snap reach.
     let mut app = document(&[("A", [100, 50, 200, 100]), ("C", [120, 300, 100, 60]), ("B", [600, 680, 150, 80])], true, true);
+    // This bottom-edge press is for the layer, not the wider unified image-actions bar.
+    app.ui.panels.context_task_bar = false;
     let measures = drag(&mut app, [675.0, 720.0], [-455.0, -170.0], egui::Modifiers::NONE);
     let ends = ends(&measures);
     assert_eq!(ends.len(), 2, "{measures:?}");

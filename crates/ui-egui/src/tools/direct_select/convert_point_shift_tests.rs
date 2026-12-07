@@ -99,6 +99,8 @@ fn shift_drag_of_a_handle_end_lands_on_the_diagonal_step_keeping_the_x_component
     // Measured: the S-curve's end anchor (700,450), its in-handle dragged to (622,590), ends at
     // (622,528) on the 135° ray (x kept at −78); the opposite handle stays.
     let mut app = app(Tool::ConvertPoint);
+    // The measured lower handle would otherwise lie under the floating image-actions bar.
+    app.ui.panels.context_task_bar = false;
     testing::click(&mut app, [700.0, 450.0], Modifiers::COMMAND);
     assert_eq!(app.ui.direct_selection.anchors, vec![[1, 1]], "⌘-click shows the handles");
     let n = steps(&app);
@@ -243,6 +245,7 @@ fn direct_selection_shift_handle_drag_keeps_todays_turn() {
     // keeping the shorter offset: (−78,+140) gives (−78,+78)). The anchor's retracted other
     // handle has no length to turn, so it stays at the anchor and the point stays smooth.
     let mut app = app(Tool::DirectSelection);
+    app.ui.panels.context_task_bar = false; // Exercise the lower handle, not the image-actions bar over it.
     testing::click(&mut app, [700.0, 450.0], Modifiers::NONE);
     drag(&mut app, [600.0, 550.0], [622.0, 590.0], Modifiers::SHIFT);
     let k = knot(&app, 1, 1);

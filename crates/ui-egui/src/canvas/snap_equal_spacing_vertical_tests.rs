@@ -75,6 +75,8 @@ fn the_moved_layer_in_the_middle_marks_both_its_gaps() {
     // A (100,50)-(300,150), C (120,450)-(220,510); B (600,600)-(750,680) dropped between them at (160,260)-(310,340):
     // gaps of 110 and 110.
     let mut app = document(&[("A", [100, 50, 200, 100]), ("C", [120, 450, 100, 60]), ("B", [600, 600, 150, 80])], true);
+    // Keep the measured layer drag clear of the floating image actions at the view's bottom.
+    app.ui.panels.context_task_bar = false;
     let measures = drag(&mut app, [600.0, 600.0], [160.0, 260.0]);
     let ends = column_ends(&measures);
     assert_eq!(ends.len(), 2, "{measures:?}");
