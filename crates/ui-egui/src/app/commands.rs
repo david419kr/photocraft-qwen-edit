@@ -15,6 +15,15 @@ impl PhotocraftApp {
             self.ui.status_error = true;
             return Err(error);
         }
+        // The Selection Brush paints with its round tip whatever sampled tip a preset left in its brush, so
+        // ⇧[ / ⇧] step its hardness there too (#20341); the painting tools keep the no-op for sampled tips.
+        if matches!(id, "tools.decreaseBrushHardness" | "tools.increaseBrushHardness")
+            && self.ui.tool == state::Tool::SelectionBrush
+            && self.session.tools.brush.tip.bitmap().is_some()
+        {
+            let next = photocraft_engine::brush_key_cmds::hardness_step(self.session.tools.brush.hardness, id == "tools.increaseBrushHardness");
+            return self.run_command("tools.setBrush", json!({"hardness": next}));
+        }
         if let Some(result) = crate::delete_group_alert::intercept(self, id, &params) {
             return result;
         }
@@ -32,9 +41,13 @@ impl PhotocraftApp {
         if gate.is_some() {
             self.session.authorize = gate;
         }
+        let hint = crate::smart_objects_edit_contents_hint::before(self, id);
         let result = self.run_command(id, params);
         if result.is_ok() {
             ai_edit_ui::sync_reference(self);
+        }
+        if let (Some(documents), Ok(reply)) = (hint, &result) {
+            crate::smart_objects_edit_contents_hint::after(self, documents, reply);
         }
         if gate.is_some() {
             self.session.authorize = None;
@@ -74,9 +87,15 @@ impl PhotocraftApp {
     }
 
     pub(crate) fn run_command(&mut self, id: &str, params: Value) -> Result<Value, String> {
+        let selected = crate::tool_feedback::has_selection(self);
         self.run_depth += 1;
         let r = self.run_command_at_depth(id, params);
         self.run_depth -= 1;
+        // A command that took the selection away puts the Selection Brush's bar back on Add at once, so a later
+        // step of the same action that selects again doesn't find Subtract left on (#16848).
+        if selected && !crate::tool_feedback::has_selection(self) {
+            crate::retouch_ui::settle_selection_brush_mode(self);
+        }
         r
     }
 
@@ -345,6 +364,7 @@ impl PhotocraftApp {
                     | "select.magneticLasso"
                     | "select.magicWand"
                     | "select.quick"
+                    | "select.brush"
                     | "select.object"
                     | "select.loadSelection"
                     | "select.loadLuminosity"
@@ -572,7 +592,7 @@ pub(crate) fn translated_refusal(error: &str) -> Option<String> {
             let text = match reason {
                 GLOBAL_LIGHT_BACKGROUND_ONLY => tl!("the document has only the Background layer"),
                 LAYER_LOCKED => tl!("the layer is locked"),
-                CAF_LOCKED_OUTPUT => tl!("the layer is locked, so Content-Aware Fill can only output to a new layer"),
+                CAF_LOCKED_OUTPUT => tl!("the layer is locked, so Content-Aware Fill cannot fill it"),
                 CAF_LOCKED_GROUP => tl!("the layer's group is locked, so Content-Aware Fill cannot add a layer to it"),
                 GROUP_LOCKED => tl!("Could not complete your request because its group is locked"),
                 _ => tl!(reason),

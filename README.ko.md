@@ -1,6 +1,6 @@
 # PhotoCraft — 로컬 Qwen AI 기능
 
-이 브랜치는 upstream **0.24.1** 후보를 준비합니다. 검증과 Windows 산출물 출처는 [통합 기록](docs/upstream-0241-integration.md)에 기록합니다.
+이 브랜치는 upstream **0.24.2** 후보를 준비합니다. 검증과 Windows 산출물 출처는 [통합 기록](docs/upstream-0242-integration.md)에 기록합니다.
 
 [English](README.md) · [포터블 릴리스 다운로드](https://github.com/david419kr/photocraft-qwen-edit/releases/latest)
 
@@ -29,6 +29,10 @@ https://github.com/user-attachments/assets/b1adb633-e5b2-4351-b3a0-af4eb670736e
 나중에 모델이나 번역 기능을 추가하려면 설치 CMD를 다시 실행합니다. 기존 호환 ComfyUI도 사용할 수 있으며, 번역 모델을 감지했을 때만 번역 버튼이 나타납니다.
 
 [상세 설치 안내·스크립트 소스](qwen-image21-installer/README.md)
+
+## 이전 설치본 업데이트
+
+0.23.x 릴리스와 최초 `261207-0.24.1` 릴리스는 ZIP 안의 EXE가 256MiB를 넘으면 업데이트를 거부합니다. `Invalid executable entry in the update ZIP.` 오류가 나면 PhotoCraft를 종료하고, 업데이터 수정이 포함된 빌드의 ZIP에서 `photocraft.exe`를 꺼내 수동 교체하세요. 백엔드 폴더와 설정은 유지합니다. 이 수동 업데이트를 한 번 적용한 뒤에는 ZIP 다운로드 제한은 256MiB, 압축 해제된 EXE 제한은 512MiB가 됩니다.
 
 ## AI 모델 설정
 

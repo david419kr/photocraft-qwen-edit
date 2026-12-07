@@ -14,7 +14,6 @@ pub(crate) fn has_history(app: &mut PhotocraftApp, doc: &photocraft_doc::Documen
 
 pub(crate) fn button(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
     let response = crate::icons::button(ui, "info", 24.0, app.ui.ai.prompt_info_open, tl!("Prompt information"));
-    response.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, ui.is_enabled(), app.ui.ai.prompt_info_open, tl!("Prompt information")));
     if response.clicked() {
         app.ui.ai.prompt_info_open = true;
         app.ui.ai.prompt_info_page = 0;
@@ -60,7 +59,6 @@ fn prompt_text(ui: &mut egui::Ui, number: usize, field: &str, value: &str, copy_
             }
         });
         let copy = crate::icons::button(ui, "copy", button_size, false, copy_label);
-        copy.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, ui.is_enabled(), false, copy_label));
         if copy.clicked() {
             ui.ctx().copy_text(value.to_owned());
         }

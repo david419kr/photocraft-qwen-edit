@@ -1,6 +1,6 @@
 # PhotoCraft — Local Qwen AI
 
-This branch prepares upstream **0.24.1** as a candidate. Validation and Windows artifact provenance are tracked in [the integration record](docs/upstream-0241-integration.md).
+This branch prepares upstream **0.24.2** as a candidate. Validation and Windows artifact provenance are tracked in [the integration record](docs/upstream-0242-integration.md).
 
 [한국어](README.ko.md) · [Download the portable release](https://github.com/david419kr/photocraft-qwen-edit/releases/latest)
 
@@ -29,6 +29,10 @@ Earlier releases were tested on RTX 3090 (24 GB), RTX 4090 (24 GB), and RTX 4090
 Rerun setup later to add models or translation. An existing compatible ComfyUI can also be used. Translation controls appear only when a supported translation model is detected.
 
 [Detailed installer guide and source](qwen-image21-installer/README.md)
+
+## Updating older installations
+
+The 0.23.x releases and the original `261207-0.24.1` release reject update ZIPs whose extracted EXE exceeds 256 MiB. If you see `Invalid executable entry in the update ZIP.`, close PhotoCraft and manually replace `photocraft.exe` with the EXE from a build containing the updater fix. Keep the backend folders and settings. After this one-time manual update, ZIP downloads remain limited to 256 MiB and extracted executables can be up to 512 MiB.
 
 ## AI model settings
 

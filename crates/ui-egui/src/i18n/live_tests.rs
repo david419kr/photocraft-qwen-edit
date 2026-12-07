@@ -663,7 +663,7 @@ fn arabic_names_are_laid_out_right_to_left() {
         let name = "لاشي مكتوب هنا";
         let galley = h.ctx.fonts_mut(|f| f.layout_no_wrap(name.to_string(), font.clone(), egui::Color32::WHITE));
         assert!(x_in(&galley, 'ل') > x_in(&galley, 'ه'), "{name}: first word at the right");
-        let title = crate::channel_titles::drawn_title("PhotoCraft", Some(("لاشي مكتوب.png", false)), true, true);
+        let title = crate::channel_titles::drawn_title("PhotoCraft", Some(("لاشي مكتوب.png", false)), true, true, "");
         let galley = h.ctx.fonts_mut(|f| f.layout_no_wrap(title.to_owned(), font, egui::Color32::WHITE));
         assert!(x_in(&galley, 'ل') > x_in(&galley, 'م'), "{title}: the name's first word right of its second");
         assert!(x_in(&galley, 'P') > x_in(&galley, 'ل'), "{title}: PhotoCraft stays at the right");
