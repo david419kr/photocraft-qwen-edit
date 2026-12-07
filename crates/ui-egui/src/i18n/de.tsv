@@ -1,5 +1,4 @@
-# Integration 0.23.0: retained fork wording plus translated new source labels.
-# craft-i18n e02939ef009218e81c44e8ec001fbb7603461de4 with fork overrides from 05d1bbbbcc6da1bea29b205831ddd25bfd798bf9.
+# PhotoCraft v0.24.1: craft-i18n e56d26244bbac099bfd42e23fb12f78a4be418a7 with retained fork overrides.
 # MIT OR Apache-2.0; see LICENSE-translations.txt and ATTRIBUTION.md.
 	% of all commits	% aller Commits
 	(No neutral color exists for {mode} mode.)	(Für den Modus {mode} gibt es keine neutrale Farbe.)
@@ -36,6 +35,7 @@
 	300%	300 %
 	31 by 31 Average	31 x 31 Pixel Durchschnitt
 	32 Bits/Channel	32 Bit/Kanal
+	32 bit	32 Bit
 	32 bit (float)	32 Bit (Gleitkomma)
 	32 bits/pixel	32 Bit/Pixel
 	32-bit Preview Options	32-Bit-Vorschauoptionen
@@ -3954,3 +3954,411 @@ smartSvg	Updates wait while another document or an editing dialog is active.	Akt
 	Delete the currently selected count group	Die aktuell ausgewählte Zählgruppe löschen
 	Toggle Character and Paragraph panels	Zeichen- und Absatzbedienfelder ein-/ausblenden
 	Toggle visibility of count group	Sichtbarkeit der Zählgruppe umschalten
+	Rotate View Left	Ansicht nach links drehen
+	Rotate View Right	Ansicht nach rechts drehen
+	(Custom)	(Benutzerdefiniert)
+	1 file	1 Datei
+	Accented Edges	Kanten betonen
+	Accessibility	Barrierefreiheit
+	Accurate	Genau
+	Actual Size	Originalgröße
+	Add a comment	Kommentar hinzufügen
+	Add Guide	Hilfslinie hinzufügen
+	Adjust	Anpassen
+	Align center	Zentriert ausrichten
+	Align Left	Linksbündig
+	Align left	Linksbündig ausrichten
+	Align Right	Rechtsbündig
+	Align right	Rechtsbündig ausrichten
+	Align Text	Text ausrichten
+	Align to Selection	An Auswahl ausrichten
+	Alignment:	Ausrichtung:
+	All Categories	Alle Kategorien
+	All files	Alle Dateien
+	All pages	Alle Seiten
+	Angular	Winkel
+	Animation	Animation
+	Animation effects	Animationseffekte
+theme	Appearance	Erscheinungsbild
+	Application	Erstellt mit
+	Apply Character Style	Zeichenformat anwenden
+	Apply Data Set	Datensatz anwenden
+	Apply to:	Übernehmen für:
+	Arrow	Pfeil
+	Arrows	Pfeile
+	ArtCraft website	ArtCraft-Website
+	Artistic	Kunstfilter
+	Ascending	Aufsteigend
+	Assign	Zuweisen
+	Audio	Audio
+	Auto ({percent}%)	Automatisch ({percent} %)
+	Automatically	Automatisch
+	AutoSave	Automatisch speichern
+	Available	Verfügbar
+	Backspace	Rücktaste
+	Bar	Balken
+	Baseline Shift	Grundlinienversatz
+	Basic Latin	Lateinisch (Basis)
+	Black and white	Schwarzweiß
+	Black Intensity	Schwarzintensität
+	Blending Mode	Füllmethode
+	Borders	Rahmenlinien
+	Both sides	Beidseitig
+	Break Link	Verknüpfung aufheben
+	Brown	Braun
+	Brush Strokes	Pinselstriche
+	Bullet	Aufzählungszeichen
+	Calculate	Berechnen
+	Caption	Beschriftung
+	Category:	Kategorie:
+	Centered	Zentriert
+	Chamfer	Abgeflacht
+	Change Case	Groß-/Kleinschreibung ändern
+	Characters	Zeichen
+	Check for Updates	Nach Updates suchen
+	Check for updates	Nach Updates suchen
+	Choose…	Wählen…
+	City	Ort
+	Clipping Mask	Schnittmaske
+	Close (Esc)	Schließen (Esc)
+	CMYK:	CMYK:
+	Collate	Sortieren
+	Color Settings	Farbeinstellungen
+	Color Space	Farbraum
+	Color Swatches	Farbfelder
+	Colors:	Farben:
+	Colour	Farbe
+	Columns:	Spalten:
+	Combine	Zusammenführen
+	Commands:	Befehle:
+	Comment	Kommentar
+	Comments	Kommentare
+	Community	Community
+	Comparison	Vergleich
+	Compatibility	Kompatibilität
+	Contains	Enthält
+	Convert	Konvertieren
+	Copies:	Kopien:
+	Couldn't open {name}: {e}	{name} konnte nicht geöffnet werden: {e}
+	Country	Land
+	Crosshatch	Kreuzschraffur
+	Current	Aktuell
+	Current page	Aktuelle Seite
+	Curvature	Kurvenzeichner
+	Customize…	Anpassen…
+	Dark Gray	Dunkelgrau
+	Dark Strokes	Dunkle Striche
+	Darkness	Dunkelheit
+	Data	Daten
+	Date	Datum
+	Date format	Datumsformat
+	Dates	Datumsangaben
+	Decrease Font Size	Schriftgrad verringern
+	Delete Style	Format löschen
+	Deleted	Gelöscht
+	Descending	Absteigend
+	Description:	Beschreibung:
+	Destination:	Ziel:
+	Diameter	Durchmesser
+	Diffuse Glow	Weiches Licht
+	Digits	Ziffern
+	Dimensions	Abmessungen
+	Direction Balance	Richtungsbalance
+	Direction:	Richtung:
+	Discard	Verwerfen
+	Documents	Dokumente
+	Dot	Punkt
+	Double-click	Doppelklicken
+	Download	Herunterladen
+	Draw	Zeichnen
+	Dutch	Niederländisch
+	Dynamic	Dynamisch
+	Edge Brightness	Kantenhelligkeit
+	Edge Intensity	Kantenintensität
+	Edge Simplicity	Kantenvereinfachung
+	Edge Thickness	Kantenstärke
+	Edge Width	Kantenbreite
+	Edit Original	Original bearbeiten
+	Edit Toolbar	Werkzeugleiste bearbeiten
+	Editing	Bearbeiten
+	Edit…	Bearbeiten…
+	Ellipsis	Auslassungspunkte
+	Em Dash	Geviertstrich
+	Em Space	Geviert-Leerzeichen
+	Embed	Einbetten
+	En Dash	Halbgeviertstrich
+	En Space	Halbgeviert-Leerzeichen
+	Enable	Aktivieren
+	Endpoint	Endpunkt
+	Enter	Enter
+	Envelope DL	Umschlag DL
+	Even pages only	Nur gerade Seiten
+	Example: {sample}	Beispiel: {sample}
+	Export As	Exportieren als
+	Export PDF	PDF exportieren
+	Export to	Exportieren nach
+	Exported to {path}	Nach {path} exportiert
+	Exported {path}	{path} exportiert
+	Expression	Ausdruck
+	Extract	Extrahieren
+	Favorites	Favoriten
+	Field	Feld
+	Field properties	Feldeigenschaften
+	Fields	Felder
+	Fields:	Felder:
+	Find and Replace	Suchen und Ersetzen
+	Find Next	Weitersuchen
+	Find:	Suchen:
+	Find…	Suchen…
+	Finish	Fertig stellen
+	Flatten	Reduzieren
+	Font Size	Schriftgrad
+	Font:	Schrift:
+	Fonts	Schriften
+	Format:	Format:
+	French	Französisch
+	Frosted	Mattiert
+	Gaussian Blur	Gaußscher Weichzeichner
+	Geometry	Geometrie
+	German	Deutsch
+	Glass	Glas
+	Glow Brightness	Leuchthelligkeit
+	Glow Size	Leuchtgröße
+	Graininess	Körnung
+	Graphic	Grafik
+	Groups	Gruppen
+	Headings	Überschriften
+	Hidden	Ausgeblendet
+	Hidden text	Ausgeblendeter Text
+	Hide	Ausblenden
+	Hide Grid	Raster ausblenden
+	Hide Others	Andere ausblenden
+	High Resolution	Hohe Auflösung
+	High resolution	Hohe Auflösung
+	Highlight Area	Lichterbereich
+	Hindi	Hindi
+	Hollow	Hohl
+	Hue Shift	Farbtonverschiebung
+	Hyphenation	Silbentrennung
+	Icon	Symbol
+	Images	Bilder
+	Import…	Importieren…
+	Increase Font Size	Schriftgrad erhöhen
+	Index	Index
+	Insert	Einfügen
+	Inspect Document	Dokument untersuchen
+	Install Plug-in	Plug-in installieren
+	Interface Language	Sprache der Benutzeroberfläche
+	Interface language	Sprache der Oberfläche
+	Interface Theme	Oberflächendesign
+	Intersect	Schnittmenge bilden
+	Intersection	Schnittpunkt
+	Invert Mask	Maske umkehren
+	Isolate	Isolieren
+	Italian	Italienisch
+	Japanese	Japanisch
+	Join	Zusammenfügen
+	Join our Discord	Unserem Discord beitreten
+	Join the ArtCraft Discord	Dem ArtCraft-Discord beitreten
+	just now	gerade eben
+	Keep:	Beibehalten:
+	Korean	Koreanisch
+	Language:	Sprache:
+	Later	Später
+	Layout:	Layout:
+	Left Diagonal	Diagonal nach links
+	Left to Right	Von links nach rechts
+	Less	Weniger
+	Libraries	Bibliotheken
+	Library	Bibliothek
+	Line spacing	Zeilenabstand
+	Link	Link
+	Links	Verknüpfungen
+	List View	Listenansicht
+	lowercase	kleinbuchstaben
+	Magnification	Zoom
+	Margins	Ränder
+	Measure	Messen
+	Medium Gray	Mittelgrau
+	Merge	Zusammenfügen
+	Merge Cells	Zellen verbinden
+	Method:	Methode:
+	Middle	Mitte
+	Missing	Fehlt
+	Modified	Geändert
+	Mono	Mono
+	More	Mehr
+	Navigation	Navigation
+	Neon Glow	Neonglühen
+	New document	Neues Dokument
+	New from Template	Neu aus Vorlage
+	New Guide	Neue Hilfslinie
+	Next Change	Nächste Änderung
+	Next Page	Nächste Seite
+	Next page	Nächste Seite
+	No Document	Kein Dokument
+	No limit	Keine Grenze
+	No matches.	Keine Treffer.
+	No results	Keine Ergebnisse
+	No Selection	Keine Auswahl
+	No selection	Keine Auswahl
+	Nonbreaking Space	Geschütztes Leerzeichen
+	Not available	Nicht verfügbar
+	Object	Objekt
+	Odd pages only	Nur ungerade Seiten
+	Offline	Offline
+	Offset:	Versatz:
+	Omit	Weglassen
+	On	Ein
+	Open link	Link öffnen
+	Options…	Optionen…
+	Orientation:	Ausrichtung:
+	Outline	Pfadansicht
+	Overlap:	Überlappung:
+	Page	Seite
+	Page {page} of {pages}	Seite {page} von {pages}
+	Pages	Seiten
+	Password	Passwort
+	Path:	Pfad:
+	Pattern Type	Musterart
+	Pen	Zeichenstift
+	Percentage	Prozent
+	Pink	Pink
+	Polygon	Polygon
+	Polyline	Polylinie
+	Portuguese	Portugiesisch
+	Position:	Position:
+	Poster Edges	Posterkanten
+	Posterization	Tontrennung
+	Preferences…	Voreinstellungen…
+	Prefix	Präfix
+	Previous Change	Vorherige Änderung
+	Previous Page	Vorherige Seite
+	Previous page	Vorherige Seite
+	Printer:	Drucker:
+	Printing	Drucken
+	Protect	Schützen
+	PRs	PRs
+	Pyramid	Pyramide
+	Rays	Strahlen
+	Ready	Bereit
+	Recent Colors	Zuletzt verwendete Farben
+	Recent Files	Zuletzt geöffnete Dateien
+	Recover	Wiederherstellen
+	Refresh	Aktualisieren
+	Relaxed	Locker
+	Reload	Neu laden
+	Rename Style	Format umbenennen
+	Replace:	Ersetzen:
+	Reply	Antworten
+	Report	Bericht
+	Reset Preferences	Voreinstellungen zurücksetzen
+	Reset…	Zurücksetzen…
+	Resume	Fortsetzen
+	Review	Überprüfen
+	RGB:	RGB:
+	Right Diagonal	Diagonal nach rechts
+	Rotation:	Drehung:
+	Rounded Rectangle	Abgerundetes Rechteck
+	Russian	Russisch
+	Save a Copy	Kopie speichern
+	Save As	Speichern unter
+	Save as Template	Als Vorlage speichern
+	Save as Template…	Als Vorlage speichern…
+	Scaling	Skalierung
+	Security	Sicherheit
+	Segments	Segmente
+	Select Objects	Objekte auswählen
+	Selected pages	Ausgewählte Seiten
+	Selection Tool	Auswahl-Werkzeug
+	Sensitivity	Empfindlichkeit
+	Services	Dienste
+	Set	Festlegen
+	Set as Default	Als Standard festlegen
+	Settings	Einstellungen
+	Shape Effects	Formeffekte
+	Share	Teilen
+	Sharpness	Schärfe
+	Shortcut	Tastaturbefehl
+	Shortcuts	Tastaturbefehle
+	Show All	Alle einblenden
+	Show Rulers	Lineale einblenden
+	Show Tool Tips	Tooltips anzeigen
+	Simplify	Vereinfachen
+	Sketch	Zeichenfilter
+	Slice	Slice
+	Slice Options	Slice-Optionen
+	Smart Blur	Selektiver Weichzeichner
+	Snap to Grid	Am Raster ausrichten
+	Sort by	Sortieren nach
+	Source code on GitHub	Quellcode auf GitHub
+	Spaces	Leerzeichen
+	Spacing:	Abstand:
+	Spanish	Spanisch
+	Spatter	Spritzer
+	Special	Spezial
+	Spelling	Rechtschreibung
+	Split	Teilen
+	Spray Radius	Sprühradius
+	Stacked	Gestapelt
+	Start at:	Beginnen bei:
+	Statistics	Statistik
+	Status	Status
+	Status Bar	Statusleiste
+	Stroke Length	Strichlänge
+	Style:	Stil:
+	Subscript	Tiefgestellt
+	Subset	Teilmenge
+	Sumi-e	Sumi-e
+	Summary	Übersicht
+	Superscript	Hochgestellt
+	Symbol	Symbol
+	Tab	Tabulator
+	Table style	Tabellenformatvorlage
+	Tables	Tabellen
+	Tabs	Tabulatoren
+	Templates	Vorlagen
+	Text:	Text:
+	The passwords don't match.	Die Passwörter stimmen nicht überein.
+	This document has no bookmarks.	Dieses Dokument hat keine Lesezeichen.
+	Thumbnails	Miniaturansichten
+	Time	Uhrzeit
+	Timecode	Timecode
+	Toolbars	Werkzeugleisten
+	Total	Gesamt
+	Translate	Übersetzen
+	Twirl	Strudel
+	Type Tool	Text-Werkzeug
+	Typewriter	Schreibmaschine
+	Typing	Texteingabe
+	Undo {action}	{action} rückgängig machen
+	Union	Vereinigungsmenge
+	Unlock	Entsperren
+	Update	Aktualisieren
+	Updates	Updates
+	UPPERCASE	GROSSBUCHSTABEN
+	User	Benutzer
+	Value	Wert
+	Value:	Wert:
+	Vertical Alignment	Vertikale Ausrichtung
+	Voice	Stimme
+	Warnings	Warnungen
+	Watermark	Wasserzeichen
+	White Intensity	Weißintensität
+	Width and Height	Breite und Höhe
+	Words	Wörter
+	Workspaces	Arbeitsbereiche
+	yesterday	gestern
+	Your changes will be lost if you don't save them.	Ihre Änderungen gehen verloren, wenn Sie sie nicht speichern.
+	{n} files	{n} Dateien
+	{n} h ago	vor {n} Std.
+	{n} min ago	vor {n} Min.
+	−Bin	−Bin
+	● Recording	● Aufzeichnung
+@msg	Couldn't open {name}: {e}	{name} konnte nicht geöffnet werden: {e}
+@plural	{n} commit|{n} commits	{n} Commit|{n} Commits
+	Open as Smart Object	Als Smart-Objekt öffnen
+	New Document from State	Neues Dokument aus aktuellem Status erstellen
+cameraData	Image Size	Bildgröße
+cameraData	Orientation	Ausrichtung
+cameraData	Resolution	Auflösung

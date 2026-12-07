@@ -1,5 +1,4 @@
-# Integration 0.23.0: retained fork wording plus translated new source labels.
-# craft-i18n e02939ef009218e81c44e8ec001fbb7603461de4 with fork overrides from 05d1bbbbcc6da1bea29b205831ddd25bfd798bf9.
+# PhotoCraft v0.24.1: craft-i18n e56d26244bbac099bfd42e23fb12f78a4be418a7 with retained fork overrides.
 # MIT OR Apache-2.0; see LICENSE-translations.txt and ATTRIBUTION.md.
 	% of all commits	% του συνόλου των commits
 	(No neutral color exists for {mode} mode.)	(Δεν υπάρχει ουδέτερο χρώμα για τη λειτουργία {mode}.)
@@ -36,6 +35,7 @@
 	300%	300%
 	31 by 31 Average	Μέσος όρος 31 × 31
 	32 Bits/Channel	32 bit/κανάλι
+	32 bit	32 bit ανά κανάλι
 	32 bit (float)	32 bit (κινητής υποδιαστολής)
 	32 bits/pixel	32 bit/εικονοστοιχείο
 	32-bit Preview Options	Επιλογές προεπισκόπησης 32 bit
@@ -4609,3 +4609,257 @@ smartSvg	AI/PDF/EPS contents will be edited as SVG. Saving replaces the embedded
 	Delete the currently selected count group	Διαγραφή της τρέχουσας επιλεγμένης ομάδας καταμέτρησης
 	Toggle Character and Paragraph panels	Εμφάνιση/απόκρυψη των πινάκων Χαρακτήρας και Παράγραφος
 	Toggle visibility of count group	Εναλλαγή ορατότητας ομάδας καταμέτρησης
+	Rotate View Left	Περιστροφή προβολής αριστερά
+	Rotate View Right	Περιστροφή προβολής δεξιά
+	1 file	1 αρχείο
+	24 bit	24 bit
+	Accessibility	Προσβασιμότητα
+	Actual Size	Πραγματικό μέγεθος
+	Add a comment	Προσθήκη σχολίου
+	Add Guide	Προσθήκη οδηγού
+	Align center	Στοίχιση στο κέντρο
+	Align left	Στοίχιση αριστερά
+	Align right	Στοίχιση δεξιά
+	Align to Selection	Στοίχιση ως προς την επιλογή
+	Alignment:	Στοίχιση:
+	All Categories	Όλες οι κατηγορίες
+	All pages	Όλες οι σελίδες
+	Animation effects	Εφέ κίνησης
+	Any	Οποιαδήποτε
+theme	Appearance	Εμφάνιση
+	Application	Εφαρμογή
+	Apply Character Style	Εφαρμογή στυλ χαρακτήρων
+	Arrow	Βέλος
+	ArtCraft website	Ιστότοπος ArtCraft
+	Assign	Αντιστοίχιση
+	Auto ({percent}%)	Αυτόματο ({percent}%)
+	Automatically	Αυτόματα
+	Available	Διαθέσιμο
+	Backspace	Backspace
+	Bar	Ράβδος
+	Basic Latin	Βασικά λατινικά
+	Black and white	Ασπρόμαυρο
+	Both sides	Και οι δύο πλευρές
+	Break Link	Κατάργηση σύνδεσης
+	Brown	Καφέ
+	Bullet	Κουκκίδα
+	Calculate	Υπολογισμός
+	Category:	Κατηγορία:
+	Chamfer	Λοξότμηση
+	Change Case	Αλλαγή πεζών/κεφαλαίων
+	Characters	Χαρακτήρες
+	Check for updates	Έλεγχος για ενημερώσεις
+	Close (Esc)	Κλείσιμο (Esc)
+	CMYK:	CMYK:
+	Collate	Σελιδοποίηση αντιτύπων
+	Color Space	Χρωματικός χώρος
+	Colors:	Χρώματα:
+	Colour	Χρώμα
+	Columns:	Στήλες:
+	Combine	Συνένωση
+	Comments	Σχόλια
+	Community	Κοινότητα
+	Composite	Σύνθετο
+	Convert	Μετατροπή
+	Copies:	Αντίγραφα:
+	Couldn't open {name}: {e}	Δεν ήταν δυνατό το άνοιγμα του {name}: {e}
+	Current page	Τρέχουσα σελίδα
+	Curvature	Καμπυλότητα
+	Customize…	Προσαρμογή…
+	Dark Gray	Σκούρο γκρι
+	Date format	Μορφή ημερομηνίας
+	Dates	Ημερομηνίες
+	Decrease Font Size	Μείωση μεγέθους γραμματοσειράς
+	Delete Style	Διαγραφή στυλ
+	Deleted	Διαγράφηκε
+	Description:	Περιγραφή:
+	Destination:	Προορισμός:
+	Dimensions	Διαστάσεις
+	Direction:	Κατεύθυνση:
+	Discard	Απόρριψη
+	Double-click	Διπλό κλικ
+	Download	Λήψη
+	Draw	Σχεδίαση
+	Dutch	Ολλανδικά
+	Dynamic	Δυναμικό
+	Edit Original	Επεξεργασία πρωτοτύπου
+	Editing	Επεξεργασία
+	Ellipsis	Αποσιωπητικά
+	Em Dash	Μεγάλη παύλα (em)
+	Em Space	Κενό em
+	Embed	Ενσωμάτωση
+	En Dash	Μεσαία παύλα (en)
+	En Space	Κενό en
+	Endpoint	Τελικό σημείο
+	Enter	Enter
+	Envelope DL	Φάκελος DL
+	Even pages only	Μόνο ζυγές σελίδες
+	Example: {sample}	Παράδειγμα: {sample}
+	Export PDF	Εξαγωγή PDF
+	Exported to {path}	Εξήχθη στο {path}
+	Exported {path}	Εξήχθη το {path}
+	Extract	Εξαγωγή
+	Favorites	Αγαπημένα
+	Field	Πεδίο
+	Field properties	Ιδιότητες πεδίου
+	Fields	Πεδία
+	Find Next	Εύρεση επόμενου
+	Find…	Εύρεση…
+	Flatten	Ισοπέδωση
+	Font Size	Μέγεθος γραμματοσειράς
+	Font:	Γραμματοσειρά:
+	Fonts	Γραμματοσειρές
+	Format:	Μορφή:
+	French	Γαλλικά
+	German	Γερμανικά
+	Good	Καλή
+	Graphic	Γραφικό
+	Hand	Χέρι
+	Headings	Επικεφαλίδες
+	Hidden text	Κρυφό κείμενο
+	High Resolution	Υψηλή ανάλυση
+	High resolution	Υψηλή ανάλυση
+	Hindi	Χίντι
+	Hollow	Κοίλο
+	Hue Shift	Μετατόπιση απόχρωσης
+	Hyphenation	Συλλαβισμός
+	Icon	Εικονίδιο
+	Images	Εικόνες
+	Increase Font Size	Αύξηση μεγέθους γραμματοσειράς
+	Index	Ευρετήριο
+	Insert	Εισαγωγή
+	Inspect Document	Επιθεώρηση εγγράφου
+	Interface Language	Γλώσσα διεπαφής
+	Interface language	Γλώσσα περιβάλλοντος
+	Intersect	Τομή
+	Intersection	Σημείο τομής
+	Isolate	Απομόνωση
+	Italian	Ιταλικά
+	Japanese	Ιαπωνικά
+	Join	Ένωση
+	Join our Discord	Ελάτε στο Discord μας
+	just now	μόλις τώρα
+	Keep:	Διατήρηση:
+	Language:	Γλώσσα:
+	Later	Αργότερα
+	Layout:	Διάταξη:
+	Left to Right	Αριστερά προς δεξιά
+	Line spacing	Διάστιχο
+	Links	Σύνδεσμοι
+	List View	Προβολή λίστας
+	lowercase	πεζά
+	Magnification	Μεγέθυνση
+	Margins	Περιθώρια
+	Medium Gray	Μέτριο γκρι
+	Merge	Συγχώνευση
+	Method:	Μέθοδος:
+	Missing	Λείπει
+	Modified	Τροποποιήθηκε
+	Mono	Μονοφωνικό
+	New from Template	Νέο από πρότυπο
+	Next Page	Επόμενη σελίδα
+	Next page	Επόμενη σελίδα
+	No limit	Χωρίς όριο
+	No matches.	Δεν βρέθηκαν αντιστοιχίσεις.
+	No results	Δεν βρέθηκαν αποτελέσματα
+	Nonbreaking Space	Μη διασπώμενο διάστημα
+	Object	Αντικείμενο
+	Odd pages only	Μόνο μονές σελίδες
+	Offset:	Μετατόπιση:
+	Omit	Παράλειψη
+	Open link	Άνοιγμα συνδέσμου
+	Options…	Επιλογές…
+	Orientation:	Προσανατολισμός:
+	Outline	Περίγραμμα
+	Overlap:	Επικάλυψη:
+	Page	Σελίδα
+	Pages	Σελίδες
+	Password	Κωδικός πρόσβασης
+	Pen	Πένα (Pen Tool)
+	Pink	Ροζ
+	Polygon	Πολύγωνο
+	Polyline	Πολυγραμμή
+	Portuguese	Πορτογαλικά
+	Prefix	Πρόθεμα
+	Previous Page	Προηγούμενη σελίδα
+	Previous page	Προηγούμενη σελίδα
+	Printer:	Εκτυπωτής:
+	Printing	Εκτύπωση
+	Protect	Προστασία
+	PRs	Αιτήματα αλλαγών
+	Rays	Ακτίνες
+	Recent Colors	Πρόσφατα χρώματα
+	Recover	Ανάκτηση
+	Refresh	Ανανέωση
+	Reload	Επαναφόρτωση
+	Rename Style	Μετονομασία στυλ
+	Reply	Απάντηση
+	Report	Αναφορά
+	Review	Ανασκόπηση
+	RGB	RGB
+	RGB:	RGB:
+	Rotation:	Περιστροφή:
+	Rounded Rectangle	Στρογγυλεμένο ορθογώνιο
+	Save as Template	Αποθήκευση ως πρότυπο
+	Save as Template…	Αποθήκευση ως πρότυπο…
+	Security	Ασφάλεια
+	Segments	Τμήματα
+	Select Objects	Επιλογή αντικειμένων
+	Selected pages	Επιλεγμένες σελίδες
+	Selection Tool	Επιλογή (Selection Tool)
+	Set as Default	Ορισμός ως προεπιλογή
+	Shape Effects	Εφέ σχημάτων
+	Show Tool Tips	Εμφάνιση συμβουλών εργαλείων
+	Simplify	Απλοποίηση
+	Slice	Τομή
+	Sort by	Ταξινόμηση κατά
+	Source code on GitHub	Πηγαίος κώδικας στο GitHub
+	Spaces	Διαστήματα
+	Spanish	Ισπανικά
+	Special	Ειδικό
+	Spelling	Ορθογραφία
+	Split	Διαχωρισμός
+	sRGB IEC61966-2.1	sRGB IEC61966-2.1
+	Stacked	Στοιβαγμένο
+	Start at:	Έναρξη από:
+	Status	Κατάσταση
+	Style:	Στυλ:
+	Subset	Υποσύνολο
+	Summary	Σύνοψη
+	Symbol	Σύμβολο
+	Tab	Στηλοθέτης
+	Tables	Πίνακες
+	Tabs	Στηλοθέτες
+	Templates	Πρότυπα
+	Text:	Κείμενο:
+	The passwords don't match.	Οι κωδικοί πρόσβασης δεν ταιριάζουν.
+	This document has no bookmarks.	Αυτό το έγγραφο δεν έχει σελιδοδείκτες.
+	Thumbnails	Μικρογραφίες
+	Total	Σύνολο
+	Translate	Μετάφραση
+	Type Tool	Κείμενο (Type Tool)
+	Typewriter	Γραφομηχανή
+	Typing	Πληκτρολόγηση
+	Undo {action}	Αναίρεση ενέργειας: {action}
+	UPPERCASE	ΚΕΦΑΛΑΙΑ
+	Value:	Τιμή:
+	W:	Π:
+	Warnings	Προειδοποιήσεις
+	Watermark	Υδατογράφημα
+	Words	Λέξεις
+	yesterday	χθες
+	Your changes will be lost if you don't save them.	Οι αλλαγές σας θα χαθούν αν δεν τις αποθηκεύσετε.
+	{n} files	{n} αρχεία
+	{n} h ago	πριν από {n} ώρες
+	{n} min ago	πριν από {n} λεπτά
+	−Bin	−Δυαδ.
+	● Recording	● Εγγραφή
+@msg	Couldn't open {name}: {e}	Δεν ήταν δυνατό το άνοιγμα του {name}: {e}
+@plural	{n} commit|{n} commits	{n} commit|{n} commit
+	Extra bold	Πολύ έντονο
+	Open as Smart Object	Άνοιγμα ως έξυπνο αντικείμενο
+	Sharpen amount	Ένταση όξυνσης
+	New Document from State	Δημιουργία εγγράφου από την τρέχουσα κατάσταση
+cameraData	Image Size	Μέγεθος εικόνας
+cameraData	Orientation	Προσανατολισμός
+cameraData	Resolution	Ανάλυση

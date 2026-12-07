@@ -1,5 +1,4 @@
-# Integration 0.23.0: retained fork wording plus translated new source labels.
-# craft-i18n e02939ef009218e81c44e8ec001fbb7603461de4 with fork overrides from 05d1bbbbcc6da1bea29b205831ddd25bfd798bf9.
+# PhotoCraft v0.24.1: craft-i18n e56d26244bbac099bfd42e23fb12f78a4be418a7 with retained fork overrides.
 # MIT OR Apache-2.0; see LICENSE-translations.txt and ATTRIBUTION.md.
 	% of all commits	அனைத்து சமர்ப்பிப்புகளில் %
 	(No neutral color exists for {mode} mode.)	({mode} முறைக்கு நடுநிலை நிறம் இல்லை.)
@@ -41,6 +40,7 @@
 	300%	300%
 	31 by 31 Average	31 x 31 சராசரி
 	32 Bits/Channel	32 பிட்/சேனல்
+	32 bit	32 பிட்
 	32 bit (float)	32 பிட் (மிதவை)
 	32 bits/pixel	32 பிட்/பிக்சல்
 	32-bit Preview Options	32 பிட் முன்னோட்ட விருப்பங்கள்
@@ -4758,3 +4758,11 @@ navigator	Zoom	பெரிதாக்கல்
 	Delete the currently selected count group	தற்போது தேர்ந்தெடுக்கப்பட்ட எண்ணிக்கைக் குழுவை நீக்கு
 	Toggle Character and Paragraph panels	எழுத்து மற்றும் பத்தி பலகைகளைக் காட்டு/மறை
 	Toggle visibility of count group	எண்ணிக்கைக் குழுவின் தெரிவுநிலையை மாற்று
+	Extra bold	மிகத் தடித்த
+	Open as Smart Object	திறன்மிகு பொருளாகத் திற
+	Sharpen amount	கூர்மையாக்கும் அளவு
+	New Document from State	தற்போதைய நிலையிலிருந்து புதிய ஆவணத்தை உருவாக்கு
+	Resize for AI editing	AI திருத்தத்திற்காக அளவை மாற்று
+cameraData	Image Size	பட அளவு
+cameraData	Orientation	திசையமைவு
+cameraData	Resolution	தெளிவுத்திறன்

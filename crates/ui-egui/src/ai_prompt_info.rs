@@ -21,26 +21,6 @@ pub(crate) fn button(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
     }
 }
 
-pub(crate) fn only_bar(app: &mut PhotocraftApp, ctx: &Context, document: u64, canvas: egui::Rect, image: egui::Rect) {
-    if canvas.width() < 56.0 || canvas.height() < 56.0 {
-        return;
-    }
-    let x = (image.center().x - 20.0).clamp(canvas.left() + 4.0, canvas.right() - 44.0);
-    let y = (image.bottom() + 10.0).clamp(canvas.top() + 4.0, canvas.bottom() - 44.0);
-    let tokens = crate::theme::Tokens::get(ctx);
-    let area =
-        egui::Area::new(egui::Id::unique(("ai-prompt-information", document))).order(egui::Order::Foreground).fixed_pos(egui::pos2(x, y)).show(ctx, |ui| {
-            egui::Frame::new()
-                .fill(tokens.card)
-                .stroke(egui::Stroke::new(1.0, tokens.card_border))
-                .corner_radius(tokens.radius_sm)
-                .inner_margin(8)
-                .show(ui, |ui| button(app, ui));
-        });
-    let rect = area.response.rect;
-    app.ui.ai.rect = Some([rect.min.x, rect.min.y, rect.max.x, rect.max.y]);
-}
-
 fn text(ui: &mut egui::Ui, value: &str) {
     ui.add(egui::Label::new(value).wrap().selectable(true));
 }
@@ -198,7 +178,7 @@ mod tests {
     const ORIGINAL: &str = "원문 한글 🌙\n두 번째 줄";
     const ENGLISH: &str = "A girl on a hill\nDraw a moon.";
 
-    fn harness() -> Harness<'static, PhotocraftApp> {
+    fn harness() -> Harness<'static, Box<PhotocraftApp>> {
         let mut session = Session::new();
         session.execute("file.new", json!({"width":64,"height":64})).unwrap();
         session.execute("prefs.set", json!({"path":"interface.language","value":"en"})).unwrap();
@@ -219,7 +199,7 @@ mod tests {
         let mut h = Harness::builder().with_size(vec2(1200.0, 900.0)).with_max_steps(64).build_eframe(move |cc| {
             PhotocraftApp::setup_context(&cc.egui_ctx, Default::default());
             crate::test_fonts::korean(&cc.egui_ctx);
-            let mut app = PhotocraftApp::new(session, crate::Services::default());
+            let mut app = PhotocraftApp::with_context(cc.egui_ctx.clone(), session, crate::Services::default());
             app.ui.ai.prompt_info_open = true;
             app
         });
@@ -227,7 +207,7 @@ mod tests {
         h
     }
 
-    fn copied(h: &Harness<'_, PhotocraftApp>) -> Vec<String> {
+    fn copied(h: &Harness<'_, Box<PhotocraftApp>>) -> Vec<String> {
         h.output()
             .platform_output
             .commands
@@ -239,7 +219,7 @@ mod tests {
             .collect()
     }
 
-    fn focus_original(h: &mut Harness<'_, PhotocraftApp>) {
+    fn focus_original(h: &mut Harness<'_, Box<PhotocraftApp>>) {
         let center = h.get_by_value(ORIGINAL).rect().center();
         h.hover_at(center);
         h.drag_at(center);

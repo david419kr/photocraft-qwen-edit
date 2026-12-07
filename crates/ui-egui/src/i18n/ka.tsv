@@ -1,5 +1,4 @@
-# Integration 0.23.0: retained fork wording plus translated new source labels.
-# craft-i18n e02939ef009218e81c44e8ec001fbb7603461de4 with fork overrides from 05d1bbbbcc6da1bea29b205831ddd25bfd798bf9.
+# PhotoCraft v0.24.1: craft-i18n e56d26244bbac099bfd42e23fb12f78a4be418a7 with retained fork overrides.
 # MIT OR Apache-2.0; see LICENSE-translations.txt and ATTRIBUTION.md.
 	% of all commits	ყველა კომიტის %
 	(No neutral color exists for {mode} mode.)	({mode} რეჟიმისთვის ნეიტრალური ფერი არ არსებობს.)
@@ -41,6 +40,7 @@
 	300%	300%
 	31 by 31 Average	საშუალო 31×31
 	32 Bits/Channel	32 ბიტი/არხი
+	32 bit	32 ბიტი
 	32 bit (float)	32 ბიტი (მცურავი)
 	32 bits/pixel	32 ბიტი/პიქსელი
 	32-bit Preview Options	32-ბიტიანი გადახედვის პარამეტრები
@@ -5075,3 +5075,10 @@ smartSvg	Updates wait while another document or an editing dialog is active.	გ
 	Delete the currently selected count group	ამჟამად არჩეული დათვლის ჯგუფის წაშლა
 	Toggle Character and Paragraph panels	სიმბოლოსა და აბზაცის პანელების ჩვენება/დამალვა
 	Toggle visibility of count group	დათვლის ჯგუფის ხილვადობის გადართვა
+	Extra bold	ძალიან მუქი
+	Open as Smart Object	ჭკვიან ობიექტად გახსნა
+	Sharpen amount	გამკვეთრების ოდენობა
+	New Document from State	ახალი დოკუმენტის შექმნა მიმდინარე მდგომარეობიდან
+cameraData	Image Size	გამოსახულების ზომა
+cameraData	Orientation	ორიენტაცია
+cameraData	Resolution	გარჩევადობა

@@ -1,5 +1,4 @@
-# Integration 0.23.0: retained fork wording plus translated new source labels.
-# craft-i18n e02939ef009218e81c44e8ec001fbb7603461de4 with fork overrides from 05d1bbbbcc6da1bea29b205831ddd25bfd798bf9.
+# PhotoCraft v0.24.1: craft-i18n e56d26244bbac099bfd42e23fb12f78a4be418a7 with retained fork overrides.
 # MIT OR Apache-2.0; see LICENSE-translations.txt and ATTRIBUTION.md.
 	% of all commits	% wszystkich commitów
 	(No neutral color exists for {mode} mode.)	(Dla trybu {mode} nie istnieje kolor neutralny.)
@@ -41,6 +40,7 @@
 	300%	300%
 	31 by 31 Average	Uśrednianie 31 × 31
 	32 Bits/Channel	32 bity/kanał
+	32 bit	32 bity
 	32 bit (float)	32 bity (zmiennoprzecinkowe)
 	32 bits/pixel	32 bity/piksel
 	32-bit Preview Options	Opcje podglądu 32-bitowego
@@ -4512,3 +4512,340 @@ smartSvg	AI/PDF/EPS contents will be edited as SVG. Saving replaces the embedded
 	Delete the currently selected count group	Usuń aktualnie wybraną grupę zliczania
 	Toggle Character and Paragraph panels	Pokaż lub ukryj panele Znak i Akapit
 	Toggle visibility of count group	Przełącz widoczność grupy zliczania
+	Rotate View Left	Obróć widok w lewo
+	Rotate View Right	Obróć widok w prawo
+	(Custom)	(Niestandardowe)
+	1 file	1 plik
+	24 bit	24 bity
+	Accessibility	Ułatwienia dostępu
+	Actual Size	Rzeczywisty rozmiar
+	Add a comment	Dodaj komentarz
+	Add Guide	Dodaj linię pomocniczą
+	Adjust	Dopasowanie
+	Align center	Wyrównaj do środka
+	Align Left	Wyrównaj do lewej
+	Align left	Wyrównaj do lewej
+	Align Right	Wyrównaj do prawej
+	Align right	Wyrównaj do prawej
+	Align Text	Wyrównaj tekst
+	Align to Selection	Wyrównaj do zaznaczenia
+	Alignment:	Wyrównanie:
+	All Categories	Wszystkie kategorie
+	All files	Wszystkie pliki
+	All pages	Wszystkie strony
+	Angular	Kątowy
+	Animation	Animacja
+	Animation effects	Efekty animacji
+	Any	Dowolne
+theme	Appearance	Wygląd
+	Application	Aplikacja
+	Apply Character Style	Zastosuj styl znakowy
+	Apply to:	Zastosuj do:
+	Arrow	Strzałka
+	Arrows	Strzałki
+	ArtCraft website	Strona ArtCraft
+	Ascending	Rosnąco
+	Assign	Przypisz
+	Auto ({percent}%)	Automatycznie ({percent}%)
+	Automatically	Automatycznie
+	Available	Dostępne
+	Backspace	Backspace
+	Bar	Kreska
+	Basic Latin	Łaciński podstawowy
+	Black and white	Czarno-biały
+	Blending Mode	Tryb mieszania
+	Borders	Krawędzie
+	Both sides	Obie strony
+	Break Link	Zerwij łącze
+	Bullet	Punktor
+	Calculate	Obliczenia
+	Category:	Kategoria:
+	Centered	Wyśrodkowany
+	Chamfer	Ścięcie
+	Change Case	Zmień wielkość liter
+	Characters	Znaki
+	Check for Updates	Sprawdź dostępność aktualizacji
+	Check for updates	Sprawdź aktualizacje
+	Clipping Mask	Maska przycinająca
+	Close (Esc)	Zamknij (Esc)
+	Collate	Sortuj
+	Color Space	Przestrzeń kolorów
+	Color Swatches	Próbki kolorów
+	Colors:	Kolory:
+	Colour	Kolor
+	Columns:	Kolumny:
+	Combine	Połącz
+	Commands:	Polecenia:
+	Comment	Komentarz
+	Comments	Komentarze
+	Community	Społeczność
+	Comparison	Porównanie
+	Composite	Kompozyt
+	Contains	Zawiera
+	Convert	Konwertuj
+	Copies:	Kopie:
+	Couldn't open {name}: {e}	Nie można otworzyć {name}: {e}
+	Current page	Bieżąca strona
+	Curvature	Krzywizna
+	Customize…	Dostosuj…
+	Dark Gray	Ciemnoszary
+	Date	Data
+	Date format	Format daty
+	Dates	Daty
+	Decrease Font Size	Zmniejsz rozmiar czcionki
+	Delete Style	Usuń styl
+	Deleted	Usunięto
+	Descending	Malejąco
+	Description:	Opis:
+	Destination:	Miejsce docelowe:
+	Dimensions	Wymiary
+	Direction:	Kierunek:
+	Discard	Odrzuć
+	Documents	Dokumenty
+	Double-click	Kliknij dwukrotnie
+	Download	Pobierz
+	Draw	Rysowanie
+	Dutch	Niderlandzki
+	Dynamic	Dynamiczne
+	Edit Original	Edytuj oryginał
+	Editing	Edytowanie
+	Edit…	Edytuj…
+	Ellipsis	Wielokropek
+	Em Dash	Pauza
+	Em Space	Spacja firetowa
+	Embed	Osadź
+	En Dash	Półpauza
+	En Space	Spacja półfiretowa
+	Endpoint	Punkt końcowy
+	Enter	Enter
+	Envelope DL	Koperta DL
+	Even pages only	Tylko strony parzyste
+	Example: {sample}	Przykład: {sample}
+	Export PDF	Eksportuj PDF
+	Export to	Eksportuj do
+	Exported to {path}	Wyeksportowano do {path}
+	Exported {path}	Wyeksportowano {path}
+	Expression	Wyrażenie
+	Extract	Wyodrębnij
+	Favorites	Ulubione
+	Field	Pole
+	Field properties	Właściwości pola
+	Fields	Pola
+	Fields:	Pola:
+	Find	Znajdź
+	Find and Replace	Znajdź i zamień
+	Find Next	Znajdź następny
+	Find:	Znajdź:
+	Find…	Znajdź…
+	Finish	Zakończ
+	Flatten	Spłaszcz
+	Font Size	Rozmiar czcionki
+	Font:	Czcionka:
+	Fonts	Czcionki
+	Format:	Format:
+	French	Francuski
+	Geometry	Geometria
+	German	Niemiecki
+	Good	Dobra
+	Graphic	Grafika
+	Groups	Grupy
+	Headings	Nagłówki
+	Hidden	Ukryte
+	Hidden text	Tekst ukryty
+	Hide Grid	Ukryj siatkę
+	Hide Others	Ukryj pozostałe
+	High Resolution	Wysoka rozdzielczość
+	High resolution	Wysoka rozdzielczość
+	Hindi	Hindi
+	Hollow	Puste
+	Hue Shift	Przesunięcie barwy
+	Hyphenation	Dzielenie wyrazów
+	Icon	Ikona
+	Images	Obrazy
+	Increase Font Size	Zwiększ rozmiar czcionki
+	Index	Indeks
+	Insert	Wstaw
+	Inspect Document	Zbadaj dokument
+	Interface Language	Język interfejsu
+	Interface language	Język interfejsu
+	Interface Theme	Motyw interfejsu
+	Intersect	Przetnij
+	Intersection	Iloczyn zbiorów
+	Invert Mask	Odwróć maskę
+	Isolate	Izoluj
+	Italian	Włoski
+	Japanese	Japoński
+	Join	Połącz
+	Join our Discord	Dołącz do naszego Discorda
+	just now	przed chwilą
+	Keep:	Zachowaj:
+	Korean	Koreański
+	Language:	Język:
+	Later	Później
+	Layout:	Układ:
+	Left to Right	Od lewej do prawej
+	Less	Mniej
+	Level 1	Poziom 1
+	Level 2	Poziom 2
+	Level 3	Poziom 3
+	Level 4	Poziom 4
+	Library	Biblioteka
+	Line spacing	Interlinia
+	Link	Link
+	Links	Łącza
+	List View	Widok listy
+	lowercase	małe litery
+	Magnification	Powiększenie
+	Margins	Marginesy
+	Medium Gray	Średnio szary
+	Merge	Scal
+	Merge Cells	Scal komórki
+	Method:	Metoda:
+	Middle	Środek
+	Missing	Brak
+	Modified	Zmodyfikowano
+	Mono	Mono
+	More	Więcej
+	Navigation	Nawigacja
+	New from Template	Nowy z szablonu
+	Next Change	Następna zmiana
+	Next Page	Następna strona
+	Next page	Następna strona
+	No Document	Brak dokumentu
+	No limit	Bez limitu
+	No matches.	Brak dopasowań.
+	No results	Brak wyników
+	No Selection	Brak zaznaczenia
+	No selection	Brak zaznaczenia
+	Nonbreaking Space	Spacja nierozdzielająca
+	Not available	Niedostępna
+	Object	Obiekt
+	Odd pages only	Tylko strony nieparzyste
+	Offline	Offline
+	Offset:	Odsunięcie:
+	Omit	Pomiń
+	Open link	Otwórz łącze
+	Options…	Opcje…
+	Orientation:	Orientacja:
+	Outline	Kontur
+	Overlap:	Nakładanie:
+	Page	Strona
+	Page {page} of {pages}	Strona {page} z {pages}
+	Pages	Strony
+	Password	Hasło
+	Percentage	Procent
+	Pink	Różowy
+	Polygon	Wielokąt
+	Polyline	Łamana
+	Portuguese	Portugalski
+	Position:	Położenie:
+	Preferences…	Preferencje…
+	Prefix	Prefiks
+	Previous Change	Poprzednia zmiana
+	Previous Page	Poprzednia strona
+	Previous page	Poprzednia strona
+	Printer:	Drukarka:
+	Printing	Drukowanie
+	Protect	Ochrona
+	PRs	PR-y
+	Pyramid	Piramida
+	Rays	Promienie
+	Ready	Gotowe
+	Recent Colors	Ostatnie kolory
+	Recent Files	Ostatnie pliki
+	Recover	Odzyskaj
+	Refresh	Odśwież
+	Relaxed	Swobodne
+	Reload	Wczytaj ponownie
+	Rename Style	Zmień nazwę stylu
+	Replace:	Zamień:
+	Reply	Odpowiedz
+	Report	Raport
+	Reset Preferences	Resetuj preferencje
+	Reset…	Resetuj…
+	Resume	Wznów
+	Review	Recenzja
+	Rotation:	Obrót:
+	Rounded Rectangle	Zaokrąglony prostokąt
+	Russian	Rosyjski
+	Save as Template	Zapisz jako szablon
+	Save as Template…	Zapisz jako szablon…
+	Security	Zabezpieczenia
+	Segments	Segmenty
+	Select Objects	Zaznacz obiekty
+	Selected pages	Wybrane strony
+	Selection Tool	Narzędzie Zaznaczanie
+	Sensitivity	Czułość
+	Services	Usługi
+	Set	Ustaw
+	Set as Default	Ustaw jako domyślne
+	Shape Effects	Efekty kształtów
+	Share	Udostępnij
+	Shortcut	Skrót
+	Shortcuts	Skróty
+	Show All	Pokaż wszystko
+	Show Rulers	Pokaż linijki
+	Show Tool Tips	Pokaż podpowiedzi
+	Simplify	Uprość
+	Slice	Plasterek
+	Snap to Grid	Przyciągaj do siatki
+	Sort by	Sortuj według
+	Source code on GitHub	Kod źródłowy w serwisie GitHub
+	Spaces	Spacje
+	Spanish	Hiszpański
+	Special	Specjalne
+	Spelling	Pisownia
+	Split	Podziel
+	Stacked	Nałożone
+	Start at:	Zacznij od:
+	Status	Status
+	Status Bar	Pasek stanu
+	Style:	Styl:
+	Subset	Podzbiór
+	Subtitle	Podtytuł
+	Summary	Podsumowanie
+	Symbol	Symbol
+	Tab	Tabulator
+	Table style	Styl tabeli
+	Tables	Tabele
+	Tabs	Tabulatory
+	Templates	Szablony
+	Text:	Tekst:
+	The passwords don't match.	Hasła nie są zgodne.
+	This document has no bookmarks.	Ten dokument nie zawiera zakładek.
+	Thumbnails	Miniatury
+	Total	Razem
+	Translate	Przetłumacz
+	Type Tool	Narzędzie Tekst
+	Typewriter	Tekst maszynowy
+	Typing	Pisanie
+	Undo {action}	Cofnij: {action}
+	Union	Suma zbiorów
+	Unlock	Odblokuj
+	Update	Aktualizuj
+	Updates	Aktualizacje
+	UPPERCASE	WIELKIE LITERY
+	Value	Wartość
+	Value:	Wartość:
+	Vertical Alignment	Wyrównanie w pionie
+	Voice	Głos
+	W:	S:
+	Warnings	Ostrzeżenia
+	Watermark	Znak wodny
+	Words	Słowa
+	yesterday	wczoraj
+	Your changes will be lost if you don't save them.	Jeśli nie zapiszesz zmian, zostaną utracone.
+	{n} files	Liczba plików: {n}
+	{n} h ago	{n} godz. temu
+	{n} min ago	{n} min temu
+	−Bin	−Bin
+	● Recording	● Nagrywanie
+@msg	Couldn't open {name}: {e}	Nie udało się otworzyć {name}: {e}
+@plural	{n} commit|{n} commits	{n} commit|{n} commity|{n} commitów
+	Extra bold	Extra pogrubiona
+	Open as Smart Object	Otwieraj jako obiekt inteligentny
+	Sharpen amount	Wielkość wyostrzania
+	New Document from State	Utwórz nowy dokument z bieżącego stanu
+cameraData	Image Size	Rozmiar obrazu
+cameraData	Orientation	Orientacja
+cameraData	Resolution	Rozdzielczość

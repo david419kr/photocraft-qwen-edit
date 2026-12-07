@@ -1,5 +1,4 @@
-# Integration 0.23.0: retained fork wording plus translated new source labels.
-# craft-i18n e02939ef009218e81c44e8ec001fbb7603461de4 with fork overrides from 05d1bbbbcc6da1bea29b205831ddd25bfd798bf9.
+# PhotoCraft v0.24.1: craft-i18n e56d26244bbac099bfd42e23fb12f78a4be418a7 with retained fork overrides.
 # MIT OR Apache-2.0; see LICENSE-translations.txt and ATTRIBUTION.md.
 	% of all commits	全コミットに占める割合 (%)
 	(No neutral color exists for {mode} mode.)	({mode} モードには中間色がありません。)
@@ -41,6 +40,7 @@
 	300%	300%
 	31 by 31 Average	31 × 31 平均
 	32 Bits/Channel	32 ビット/チャンネル
+	32 bit	32 ビット
 	32 bit (float)	32 ビット (float)
 	32 bits/pixel	32 ビット/ピクセル
 	32-bit Preview Options	32 ビットプレビューオプション
@@ -4544,3 +4544,361 @@ smartSvg	AI/PDF/EPS contents will be edited as SVG. Saving replaces the embedded
 	Delete the currently selected count group	現在選択されているカウントグループを削除
 	Toggle Character and Paragraph panels	文字パネルと段落パネルの表示を切り替え
 	Toggle visibility of count group	カウントグループの表示を切り替え
+	Rotate View Left	表示を左に回転
+	Rotate View Right	表示を右に回転
+	(Custom)	(カスタム)
+	1 file	1 個のファイル
+	24 bit	24 ビット
+	Accessibility	アクセシビリティ
+	Actual Size	100% 表示
+	Add a comment	注釈を追加
+	Add Guide	ガイドを追加
+	Adjust	調整
+	Align center	中央揃え
+	Align Left	左揃え
+	Align left	左揃え
+	Align Right	右揃え
+	Align right	右揃え
+	Align Text	文字の配置
+	Align to Selection	選択範囲に整列
+	Alignment:	配置:
+	All Categories	すべてのカテゴリ
+	All files	すべてのファイル
+	All pages	すべてのページ
+	Angular	角度
+	Animation	アニメーション
+	Animation effects	アニメーション効果
+	Any	いずれか
+theme	Appearance	外観
+	Application	アプリケーション
+	Apply Character Style	文字スタイルを適用
+	Apply to:	適用先:
+	Arrow	矢印
+	ArtCraft website	ArtCraft の Web サイト
+	Ascending	昇順
+	Assign	指定
+	Auto ({percent}%)	自動 ({percent}%)
+	Automatically	自動
+	Available	使用可能
+	Backspace	Backspace
+	Bar	縦線
+	Black and white	白黒
+	Blending Mode	描画モード
+	Borders	境界
+	Both sides	両面
+	Break Link	リンクを解除
+	Brown	ブラウン
+	Bullet	箇条書き記号
+	Calculate	計算
+	Case Sensitive	大文字と小文字を区別
+	Category:	カテゴリ:
+	Centered	中央揃え
+	Chamfer	面取り
+	Change Case	大文字と小文字の変更
+	Characters	文字数
+	Check for Updates	更新を確認
+	Check for updates	アップデートを確認
+	Checkerboard	チェッカーボード
+	Clipping Mask	クリッピングマスク
+	Close (Esc)	閉じる（Esc）
+	Collate	部単位で印刷
+	Color Space	カラースペース
+	Color Swatches	カラースウォッチ
+	Colors:	カラー数:
+	Colour	カラー
+	Columns:	列数:
+	Combine	結合
+	Commands:	コマンド:
+	Comment	コメント
+	Comments	コメント
+	Community	コミュニティ
+	Comparison	比較
+	Composite	コンポジット
+	Contains	含む
+	Convert	変換
+	Copies:	コピー:
+	Couldn't open {name}: {e}	{name} を開けませんでした: {e}
+	Current page	現在のページ
+	Curvature	曲線
+	Customize…	カスタマイズ…
+	Date	日付
+	Date format	日付の形式
+	Dates	日付
+	Decrease Font Size	フォントサイズを小さく
+	Delete Mask	マスクを削除
+	Delete Style	スタイルを削除
+	Deleted	削除
+	Delete…	削除…
+	Descending	降順
+	Description:	説明:
+	Destination:	出力先:
+	Dimensions	寸法
+	Direction:	方向:
+	Discard	破棄
+	Documents	ドキュメント
+	Double-click	ダブルクリック
+	Download	ダウンロード
+	Draw	描画
+	Dutch	オランダ語
+	Dynamic	動的
+	Edit Original	オリジナルを編集
+	Editing	編集
+	Edit…	編集…
+	Ellipsis	省略記号
+	Em Dash	EM ダッシュ
+	Em Space	EM スペース
+	Embed	埋め込み
+	En Dash	EN ダッシュ
+	En Space	EN スペース
+	Enable	有効
+	Endpoint	端点
+	Enter	Enter
+	Envelope DL	封筒 DL
+	Even pages only	偶数ページのみ
+	Example: {sample}	例: {sample}
+	Export Options	書き出しオプション
+	Export PDF	PDF を書き出し
+	Export to	書き出し形式
+	Exported to {path}	{path} に書き出しました
+	Exported {path}	{path} を書き出しました
+	Expression	式
+	Extract	抽出
+	Favorites	お気に入り
+	Field	フィールド
+	Field properties	フィールドのプロパティ
+	Fields	フィールド
+	Fields:	フィールド:
+	File Format	ファイル形式
+	File Size	ファイルサイズ
+	Find	検索
+	Find and Replace	検索と置換
+	Find Next	次を検索
+	Find:	検索文字列:
+	Find…	検索…
+	Finish	完了
+	Flatten	統合
+	Font Size	フォントサイズ
+	Font:	フォント:
+	Fonts	フォント
+	Format:	書式:
+	French	フランス語
+	German	ドイツ語
+	Graphic	グラフィック
+	Groups	グループ
+	Headings	見出し
+	Hidden	非表示
+	Hidden text	非表示テキスト
+	Hide Grid	グリッドを隠す
+	Hide Others	その他を隠す
+	High Resolution	高解像度
+	High resolution	高解像度
+	Hindi	ヒンディー数字
+	Hollow	中空
+	Hue Shift	色相シフト
+	Hyphenation	ハイフネーション
+	Icon	アイコン
+	Images	画像
+	Increase Font Size	フォントサイズを大きく
+	Index	インデックス
+	Insert	挿入
+	Inspect Document	ドキュメントを調査
+	Interface Language	表示言語
+	Interface language	表示言語
+	Interface Theme	表示テーマ
+	Intersect	交差
+	Intersection	交点
+	Invert Mask	マスクを反転
+	Isolate	分離
+	Italian	イタリア語
+	Japanese	日本語
+	Join	連結
+	Join our Discord	Discord に参加
+	just now	たった今
+	Keep:	保持:
+	Korean	韓国語
+	Language:	言語:
+	Later	後で
+	Layout:	レイアウト:
+	Left to Right	左から右
+	Less	少なく
+	Level 1	レベル 1
+	Level 2	レベル 2
+	Level 3	レベル 3
+	Level 4	レベル 4
+	Library	ライブラリ
+	Line spacing	行間
+	Links	リンク
+	List View	リスト表示
+	lowercase	すべて小文字
+	Magnification	倍率
+	Margins	余白
+	Masks	マスク
+	Merge	結合
+	Merge Cells	セルの結合
+	Method:	方法:
+	Middle	中央
+	Missing	見つかりません
+	Modified	更新日
+	Mono	モノクロ
+	More	多く
+	Navigation	ナビゲーション
+	New from Template	テンプレートから新規作成
+	Next Change	次の変更箇所
+	Next Page	次のページ
+	Next page	次のページ
+	No Document	ドキュメントなし
+	No limit	制限なし
+	No matches.	一致する項目がありません。
+	No results	結果はありません
+	No Selection	選択なし
+	No selection	選択なし
+	Nonbreaking Space	改行なしスペース
+	Not available	利用不可
+	Object	オブジェクト
+	Odd pages only	奇数ページのみ
+	Offline	オフライン
+	Offset:	オフセット:
+	Omit	省略
+	On	オン
+	Open link	リンクを開く
+	Options…	オプション…
+	Orientation:	向き:
+	Outline	アウトライン
+	Overlap:	重なり:
+	Page	ページ
+	Page {page} of {pages}	{page} / {pages} ページ
+	Pages	ページ
+	Panel	パネル
+	Password	パスワード
+	Percentage	パーセント
+	Pink	ピンク
+	Polygon	多角形
+	Polyline	折れ線
+	Portuguese	ポルトガル語
+	Position:	位置:
+	Preferences…	環境設定…
+	Prefix	接頭辞
+	Previous Change	前の変更箇所
+	Previous Page	前のページ
+	Previous page	前のページ
+	Printer:	プリンター:
+	Printing	印刷
+	Protect	保護
+	PRs	PRs
+	Pyramid	ピラミッド
+	Rays	光線
+	Ready	適用可能
+	Recent Colors	最近使用したカラー
+	Recent Files	最近使ったファイル
+	Recover	復元
+	Refresh	更新
+	Relaxed	控えめ
+	Reload	再読み込み
+	Rename Style	スタイルの名前を変更
+	Replace:	置換前:
+	Reply	返信
+	Report	レポート
+	Reset Preferences	環境設定をリセット
+	Reset…	リセット…
+	Resume	再開
+	Review	レビュー
+	Rotation:	回転:
+	Rounded Rectangle	角丸長方形
+	Russian	ロシア語
+	Sample Size	サンプルサイズ
+	Save as Template	テンプレートとして保存
+	Save as Template…	テンプレートとして保存…
+	Security	セキュリティ
+	Segments	分割数
+	Select Objects	オブジェクトを選択
+	Selected pages	選択したページ
+	Selection Tool	選択ツール
+	Sensitivity	感度
+	Services	サービス
+	Set	設定
+	Set as Default	デフォルトに設定
+	Shape Effects	シェイプ効果
+	Share	共有
+	Shortcut	ショートカット
+	Shortcuts	ショートカット
+	Show All	すべてを表示
+	Show Rulers	定規を表示
+	Show Tool Tips	ツールヒントを表示
+	Simplify	単純化
+	Slice	スライス
+	Snap to Grid	グリッドにスナップ
+	Sort by	並べ替え
+	Source code on GitHub	GitHub のソースコード
+	Spaces	スペース
+	Spanish	スペイン語
+	Special	特殊
+	Spelling	スペルチェック
+	Split	分割
+	Stacked	積み重ね
+	Start at:	開始番号：
+	Status	状態
+	Status Bar	ステータス バー
+	Style:	スタイル:
+	Subset	対象範囲
+	Subtitle	字幕
+	Summary	概要
+	Symbol	記号と特殊文字
+	Tab	タブ
+	Table style	表スタイル
+	Tables	表
+	Tabs	タブ
+	Templates	テンプレート
+	Text:	テキスト:
+	The passwords don't match.	パスワードが一致しません。
+	This document has no bookmarks.	この文書にしおりはありません。
+	Thumbnails	サムネイル
+	Title	タイトル
+	To	変更先
+	Total	合計
+	Translate	翻訳
+	Type Tool	文字ツール
+	Typewriter	タイプライター
+	Typing	文字入力
+	Undo {action}	元に戻す: {action}
+	Unlock	ロック解除
+	Update	更新
+	Updates	更新
+	UPPERCASE	すべて大文字
+	User	ユーザー
+	Value	値
+	Value:	値:
+	Vertical Alignment	垂直方向の整列
+	Voice	音声
+	W:	W:
+	Warning	警告
+	Warnings	警告
+	Watermark	透かし
+	Words	単語数
+	Workspaces	ワークスペース
+	yesterday	昨日
+	Your changes will be lost if you don't save them.	保存しないと変更は失われます。
+	{n} files	{n} 個のファイル
+	{n} h ago	{n} 時間前
+	{n} min ago	{n} 分前
+	−Bin	−Bin
+	● Recording	● 記録中
+@msg	Couldn't open {name}: {e}	{name} を開けませんでした: {e}
+@plural	{n} commit|{n} commits	コミット {n} 件
+	Extra bold	エクストラボールド
+	Open as Smart Object	スマートオブジェクトとして開く
+	Sharpen amount	シャープの量
+	New Document from State	現在の状態から新規ドキュメントを作成
+	Delete State	履歴の状態を削除
+	Bgr	青・緑・赤（BGR）
+	Data Order	データの並び順
+	Encoding Gamma	エンコード時のガンマ
+	Match Best Profile	最も適合するプロファイルを選択
+	Pin Space	ピンの座標系
+	Profile Path	プロファイルのパス
+	Profile Xml	プロファイルの XML
+	Table Order	テーブルの並び順
+cameraData	Owner	カメラの所有者
+cameraData	Image Size	画像サイズ
+cameraData	Orientation	方向
+cameraData	Resolution	解像度
+cameraData	Flash	フラッシュ

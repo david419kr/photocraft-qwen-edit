@@ -9,7 +9,7 @@ from pathlib import Path
 REQUIRED_JOBS = {
     "early Clippy", "select platforms", "gate / gate (ubuntu-24.04)",
     "test (without heif)", "corpus tests", "web build and wasm size gate",
-    "test (windows-latest, unit)", "test (windows-latest, integration)",
+    "windows / gate (windows-latest)", "git-sources / Git dependencies come from storytold",
 }
 
 PROVENANCE = re.compile(r"CI provenance \(PR ([0-9]+), ([0-9a-f]{40})\)")

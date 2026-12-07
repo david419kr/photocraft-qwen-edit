@@ -1,5 +1,4 @@
-# Integration 0.23.0: retained fork wording plus translated new source labels.
-# craft-i18n e02939ef009218e81c44e8ec001fbb7603461de4 with fork overrides from 05d1bbbbcc6da1bea29b205831ddd25bfd798bf9.
+# PhotoCraft v0.24.1: craft-i18n e56d26244bbac099bfd42e23fb12f78a4be418a7 with retained fork overrides.
 # MIT OR Apache-2.0; see LICENSE-translations.txt and ATTRIBUTION.md.
 	% of all commits	占全部提交的 %
 	(No neutral color exists for {mode} mode.)	（{mode}模式不存在中性色。）
@@ -36,6 +35,7 @@
 	300%	300%
 	31 by 31 Average	31 × 31 平均
 	32 Bits/Channel	32 位/通道
+	32 bit	32 位
 	32 bit (float)	32 位（浮点）
 	32 bits/pixel	32 位/像素
 	32-bit Preview Options…	32 位预览选项…
@@ -3611,3 +3611,541 @@ smartSvg	AI/PDF/EPS contents will be edited as SVG. Saving replaces the embedded
 	Delete the currently selected count group	删除当前选中的计数组
 	Toggle Character and Paragraph panels	显示或隐藏字符和段落面板
 	Toggle visibility of count group	切换计数组可见性
+	Rotate View Left	向左旋转视图
+	Rotate View Right	向右旋转视图
+	(Custom)	（自定义）
+	1 file	1 个文件
+	24 bit	24 位
+	Accented Edges	强化的边缘
+	Accessibility	无障碍
+	Accurate	精确
+	Actual Size	实际大小
+	Add a comment	添加注释
+	Add Guide	添加参考线
+	Adjust	调整
+	Align center	居中对齐
+	Align Left	左对齐
+	Align left	左对齐
+	Align Right	右对齐
+	Align right	右对齐
+	Align Text	对齐文本
+	Align to Selection	对齐选区
+	Alignment:	对齐：
+	All Categories	所有类别
+	All files	所有文件
+	All pages	所有页面
+	Alpha	Alpha
+	Angular	角度
+	Animation	动画
+	Animation effects	动画效果
+	Any	任意
+	Application	应用程序
+	Apply Character Style	应用字符样式
+	Apply Data Set	应用数据集
+	Apply to:	应用于：
+	Arc	弧形
+	Arrow	箭头
+	Arrows	箭头
+	ArtCraft website	ArtCraft 网站
+	Artistic	艺术效果
+	Ascending	升序
+	Assign	指定
+	Audio	音频
+	Auto ({percent}%)	自动 ({percent}%)
+	Automatically	自动
+	Available	可用
+	Backspace	Backspace
+	Bar	竖线对齐
+	Baseline Shift	基线偏移
+	Basic Latin	基本拉丁文
+	Black and white	黑白
+	Black Intensity	黑色强度
+	Blending Mode	混合模式
+	Blocks	块
+	Border	边框
+	Border Thickness	边框粗细
+	Borders	边框
+	Both sides	双面
+	Break Link	断开链接
+	Brick	砖形
+	Brown	棕
+	Browse	浏览
+	Brush Size	笔刷大小
+	Brush Strokes	画笔描边
+	Bulge	凸出
+	Bullet	项目符号
+	Burlap	粗麻布
+	Calculate	计算
+	Caption	题注
+	Case Sensitive	区分大小写
+	Category:	分类：
+	Cell Size	单元格大小
+	Center X	中心 X
+	Center Y	中心 Y
+	Centered	居中
+	Chamfer	倒角
+	Change Case	更改大小写
+	Characters	字符数
+	Check for Updates	检查更新
+	Check for updates	检查更新
+	Checkerboard	棋盘
+	Choose…	选择…
+	Circle	圆形
+	City	城市
+	Clipping Mask	剪切蒙版
+	Clone	克隆
+	Close (Esc)	关闭 (Esc)
+	CMYK:	CMYK：
+	Coarse Dots	粗点
+	Collate	逐份打印
+	Color Settings	颜色设置
+	Color Space	色彩空间
+	Color Swatches	色板
+	Colors:	颜色：
+	Colour	颜色
+	Columns:	列数：
+	Combine	合并
+	Commands:	命令：
+	Comment	注释
+	Comments	注释
+	Community	社区
+	Comparison	比较
+	Compatibility	兼容性
+	Composite	合成
+	Contains	包含
+	Convert	转换
+	Copies:	份数：
+	Couldn't open {name}: {e}	无法打开{name}：{e}
+	Country	国家/地区
+	Crack Brightness	裂缝亮度
+	Crack Depth	裂缝深度
+	Crack Spacing	裂缝间距
+	Crosshatch	阴影线
+	Crystallize	晶格化
+	Current	当前
+	Current page	当前页
+	Current Time	当前时间
+	Curvature	曲率
+	Customize…	自定义…
+	Dark Gray	深灰色
+	Dark Strokes	深色线条
+	Darkness	暗度
+	Data	数据
+	Date	日期
+	Date and Time	日期和时间
+	Date Created	创建日期
+	Date format	日期格式
+	Dates	日期
+	De-Interlace	逐行
+	Decrease Font Size	减小字体大小
+	Delete Mask	删除蒙版
+	Delete Style	删除样式
+	Deleted	删除
+	Delete…	删除…
+	Descending	降序
+	Description:	描述：
+	Destination:	目的地：
+	Diameter	直径
+	Diffuse Glow	扩散亮光
+	Digits	数字
+	Dimensions	尺寸
+	Direction Balance	方向平衡
+	Direction:	方向：
+	Discard	放弃
+	Distortion	扭曲
+	Documents	文档
+	Double-click	双击
+	Download	下载
+	Draft	草稿
+	Draw	绘制
+	Duplication	复制
+	Duration	持续时间
+	Dutch	荷兰语
+	Dynamic	动态
+	Dynamics	动态
+	Edge Brightness	边缘亮度
+	Edge Intensity	边缘强度
+	Edge Only	仅边缘
+	Edge Simplicity	边缘简化度
+	Edge Thickness	边缘厚度
+	Edge Width	边缘宽度
+	Edit Original	编辑原稿
+	Edit Toolbar	编辑工具栏
+	Editing	编辑
+	Edit…	编辑…
+	Elevation	标高
+	Eliminate	消除
+	Ellipsis	删节号
+	Em Dash	长破折号
+	Em Space	全角空格
+	Embed	嵌入
+	En Dash	短破折号
+	En Space	半角空格
+	Enable	启用
+	Endpoint	端点
+	Enlarged	扩大
+	Enter	回车
+	Envelope DL	DL 信封
+	Even Fields	偶数场
+	Even pages only	仅偶数页
+	Example: {sample}	示例：{sample}
+	Export As	导出为
+	Export Options	导出选项
+	Export PDF	导出 PDF
+	Export to	导出为
+	Exported to {path}	已导出至 {path}
+	Expression	表达式
+	Extract	提取
+	Faded Film	褪色胶片
+	Fast	快
+	Favorites	收藏
+	Field	字段
+	Field properties	字段属性
+	Fields	字段
+	Fields:	场：
+	File Format	文件格式
+	File Size	文件大小
+	Find	查找
+	Find and Replace	查找和替换
+	Find Next	查找下一个
+	Find:	查找：
+	Find…	查找…
+	Fine Dots	细点
+	Finish	完成
+	Flash	闪光
+	Flatten	拼合
+	Focus	焦点
+	Font Size	字号
+	Font:	字体：
+	Fonts	字体
+	Format:	格式：
+	French	法语
+	Frosted	磨砂
+	Gaussian Blur	高斯模糊
+	Geometry	几何图形
+	German	德语
+	Glass	玻璃
+	Glow Brightness	发光亮度
+	Glow Size	发光大小
+	Good	良好
+	Grain Type	颗粒类型
+	Graininess	颗粒
+	Grainy Dots	颗粒点
+	Graphic	图形
+	Groups	编组
+	Grout Width	缝隙宽度
+	Halftone Pattern	半调图案
+	Hand	抓手
+	Headings	标题
+	Hexagon	六边形
+	Hidden	已隐藏
+	Hidden text	隐藏文本
+	Hide	隐藏
+	Hide Grid	隐藏网格
+	Hide Others	隐藏其他
+	High Pass	高通
+	High Resolution	高分辨率
+	High resolution	高分辨率
+	Highlight Area	高光区域
+	Hindi	印地数字
+	Hollow	空心
+	Hue Shift	色相偏移
+	Hyphenation	连字符
+	Icon	图标
+	Images	图像
+	Import…	导入…
+	Increase Font Size	增大字体大小
+	Index	索引
+	Inflate	膨胀
+	Insert	插入
+	Inspect Document	检查文档
+	Install Plug-in	安装插件
+	Intensity	强度
+	Interface Language	界面语言
+	Interface language	界面语言
+	Interface Theme	界面主题
+	Intersect	相交
+	Intersection	交点
+	Invert Mask	反转蒙版
+	Isolate	隔离
+	Italian	意大利语
+	Japanese	日语
+	Join	连接
+	Join our Discord	加入我们的 Discord
+	Join the ArtCraft Discord	加入 ArtCraft Discord
+	just now	刚刚
+	Justification	对齐设置
+	Justify	两端对齐
+	Keep:	保留：
+	Korean	韩语
+	Label	标签
+	Language:	语言：
+	Later	稍后
+	Layout:	布局：
+	Left Diagonal	左对角线
+	Left to Right	从左到右
+	Lens Flare	镜头光晕
+	Less	较少
+	Level 1	级别 1
+	Level 2	级别 2
+	Level 3	级别 3
+	Level 4	级别 4
+	Libraries	库
+	Library	库
+	Light Direction	光照方向
+	Light Type	光类型
+	Lighting	照明
+	Lighting Effects	光照效果
+	Line spacing	行距
+	Links	链接
+	List	列表
+	List View	列表视图
+	Long Lines	长线
+	Long Strokes	长笔画
+	lowercase	小写
+	Magnification	放大
+	Margins	边距
+	Masks	遮罩
+	Measure	度量
+	Medium Dots	中等点
+	Medium Gray	中灰色
+	Medium Lines	中等线
+	Merge	合并
+	Merge Cells	合并单元格
+	Method:	方法：
+	Mezzotint	铜版雕刻
+	Middle	中部
+	Missing	缺失
+	Modified	已修改
+	Mono	单色
+	More	较多
+	Mosaic	马赛克
+	Mosaic Tiles	马赛克拼贴
+	Navigation	导航
+	Neon Glow	霓虹灯光
+	New document	新文档
+	New from Template	从模板新建
+	New Guide	新建参考线
+	Next Change	下一处修订
+	Next Page	下一页
+	Next page	下一页
+	No Document	未打开文档
+	No limit	无限制
+	No matches.	没有匹配项。
+	No results	无结果
+	No Selection	未选择对象
+	No selection	未选择
+	Nonbreaking Space	不断行空格
+	Not available	不可用
+	Object	对象
+	Octagon	八边形
+	Odd Fields	奇数场
+	Odd pages only	仅奇数页
+	Offline	脱机
+	Offset:	偏移：
+	Omit	省略
+	On	开
+	Open link	打开链接
+	Options…	选项…
+	Orientation:	方向：
+	Outline	轮廓
+	Overlap:	重叠：
+	Page	页面
+	Page {page} of {pages}	第 {page} 页，共 {pages} 页
+	Pages	页面
+	Panel	面板
+	Password	密码
+	Patchwork	拼缀图
+	Path:	路径：
+	Pattern Type	图案类型
+	Pen	钢笔
+	Pentagon	五边形
+	Percentage	百分比
+	Perimeter	周长
+	Photocopy	复印
+	Pink	粉
+	Pixel	像素
+	Point	点
+	Pointillize	点彩
+	Polygon	多边形
+	Polyline	多段线
+	Portuguese	葡萄牙语
+	Position:	位置：
+	Poster Edges	海报边缘
+	Posterization	海报化
+	Preferences…	首选项…
+	Prefix	前缀
+	Preserve	保留
+	Preset Manager	预设管理器
+	Previous Change	上一处修订
+	Previous Page	上一页
+	Previous page	上一页
+	Printer:	打印机：
+	Printing	打印
+	Protect	保护
+	PRs	PR 数
+	Punctuation	标点符号
+	Pyramid	棱锥图
+	Radial Blur	径向模糊
+	Rays	射线
+	Ready	就绪
+	Recent Colors	最近使用的颜色
+	Recent Files	最近使用的文件
+	Recover	恢复
+	Rectangle	矩形
+	Reduce Noise	降低噪声
+	Refresh	刷新
+	Relaxed	放松
+	Relief	凸现
+	Reload	重新加载
+	Rename Style	重命名样式
+	Repeat	重复
+	Replace:	替换：
+	Reply	回复
+	Report	报告
+	Reset Preferences	重置首选项
+	Reset…	重置…
+	Resume	继续
+	Review	审阅
+	RGB	RGB
+	RGB:	RGB：
+	Right Diagonal	右对角线
+	Rotation:	旋转：
+	Rounded Rectangle	圆角矩形
+	Ruler	标尺
+	Russian	俄语
+	Sample Size	采样大小
+	Sandstone	砂岩
+	Save a Copy	存储副本
+	Save As	另存为
+	Save as Template	另存为模板
+	Save as Template…	存为模板…
+	Save Selection	保存选区
+	Scaling	缩放
+	Security	安全性
+	Segments	分段数
+	Select Objects	选择对象
+	Selected pages	选定的页面
+	Selection Tool	选择工具
+	Sensitivity	灵敏度
+	Services	服务
+	Set	设置
+	Set as Default	设为默认
+	Settings	设置
+	Settings:	设置：
+	Shadow	阴影
+	Shape Effects	形状效果
+	Share	共享
+	Sharpness	锐化程度
+	Short Lines	短线
+	Short Strokes	短笔画
+	Shortcut	快捷键
+	Shortcuts	快捷键
+	Show All	全部显示
+	Show Rulers	显示标尺
+	Show Tool Tips	显示工具提示
+	Simplify	简化
+	Sketch	素描
+	Slice	切片
+	Slice Options	切片选项
+	Smart Blur	智能模糊
+	Smoothness	平滑度
+	Snap to Grid	对齐网格
+	Softness	柔和度
+	Sort by	排序方式
+	Source code on GitHub	GitHub 源代码
+	Spaces	空格
+	Spacing:	间距：
+	Spanish	西班牙语
+	Spatter	喷溅
+	Special	特殊
+	Speckle	斑点
+	Speed	速度
+	Spelling	拼写
+	Spherize	球面化
+	Split	拆分
+	Spray Radius	喷色半径
+	Square Size	方形大小
+	sRGB IEC61966-2.1	sRGB IEC61966-2.1
+	Stacked	堆积
+	Stained Glass	染色玻璃
+	Star	星形
+	Start at:	起始编号：
+	Statistics	统计信息
+	Status	状态
+	Status Bar	状态栏
+	Stippled	点刻
+	Strength	力度
+	Stretch	拉伸
+	Stroke Color	描边颜色
+	Stroke Length	描边长度
+	Style:	样式：
+	Subscript	下标
+	Subset	子集
+	Subtitle	字幕
+	Sumi-e	水墨画
+	Summary	摘要
+	Superscript	上标
+	Symbol	符号
+	Symbols	符号
+	Tab	定位字符
+	Table style	表格样式
+	Tables	表格
+	Tabs	制表符
+	Taper	锥化
+	Templates	模板
+	Text:	文本：
+	The passwords don't match.	两次输入的密码不一致。
+	This document has no bookmarks.	本文档没有书签。
+	Thumbnails	缩略图
+	Tile Size	拼贴大小
+	Tilt	倾斜
+	Time	时间
+	Timecode	时间码
+	Title	标题
+	Toolbars	工具栏
+	Total	总计
+	Translate	翻译
+	Turbulent	湍流
+	Twirl	旋转扭曲
+	Twist	扭转
+	Type Tool	文字工具
+	Typewriter	打字机
+	Typing	输入文字
+	Undo {action}	撤消{action}
+	Ungroup	取消编组
+	Uniform	统一
+	Union	并集
+	Unlock	解除锁定
+	Update	更新
+	Updates	更新
+	UPPERCASE	大写
+	User	用户
+	Value	值
+	Value:	值：
+	Vertical Alignment	垂直对齐
+	Voice	人声
+	W:	W：
+	Warning	警告
+	Warnings	警告
+	Watermark	水印
+	Wave	波浪
+	White Intensity	白色强度
+	White Is High	白色为高
+	Width and Height	宽度与高度
+	Words	词数
+	Workspaces	工作区
+	yesterday	昨天
+	Your changes will be lost if you don't save them.	如果不存储，你的更改将会丢失。
+	{n} files	{n} 个文件
+	{n} h ago	{n} 小时前
+	{n} min ago	{n} 分钟前
+	−Bin	删除资源
+	● Recording	● 录制中
+@msg	Couldn't open {name}: {e}	无法打开 {name}：{e}
+@plural	{n} commit|{n} commits	{n} 次提交
+	Open as Smart Object	作为智能对象打开
+	New Document from State	从当前状态创建文档
+cameraData	Image Size	图像大小
+cameraData	Orientation	方向
+cameraData	Resolution	分辨率

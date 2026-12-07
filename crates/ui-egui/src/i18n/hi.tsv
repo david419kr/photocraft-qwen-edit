@@ -1,4 +1,4 @@
-# craft-i18n e02939ef009218e81c44e8ec001fbb7603461de4 with fork overrides from 05d1bbbbcc6da1bea29b205831ddd25bfd798bf9.
+# PhotoCraft v0.24.1: craft-i18n e56d26244bbac099bfd42e23fb12f78a4be418a7 with retained fork overrides.
 # MIT OR Apache-2.0; see LICENSE-translations.txt and ATTRIBUTION.md.
 	100%	100%
 	105%	105%
@@ -10,6 +10,7 @@
 	180°	180°
 	200%	200%
 	32 Bits/Channel	32 बिट्स/चैनल
+	32 bit	32 बिट
 	32 bit (float)	32 बिट (फ़्लोट)
 	3D	3डी
 	8 Bits/Channel	8 बिट्स/चैनल
@@ -742,3 +743,4 @@ cameraRaw	Vignetting	विगनेटिंग
 cameraRaw	White Balance: As Shot	व्हाइट बैलेंस: शॉट के अनुसार
 cameraRaw	Whites	व्हाइट्स
 cameraRaw	Yellow	पीला
+@plural	{n} byte|{n} bytes	{n} बाइट|{n} बाइट

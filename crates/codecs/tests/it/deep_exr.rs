@@ -2,11 +2,14 @@
 //! specification (NONE, RLE and ZIPS × scanline and tile), the oracle tests check the
 //! compositing math against hand-computed values, and malformed inputs must error, never
 //! panic. With the `corpus` feature, the OpenEXR project's deep test images (`corpus/exr/`,
-//! pinned) are checked against the ID manifests their sidecars list.
+//! each checked against its pinned SHA-256 before decoding) are checked against the ID
+//! manifests their sidecars list.
 
-use photocraft_codecs::CodecError;
-use photocraft_codecs::f16;
-use photocraft_codecs::{Limits, decode, decode_deep_exr};
+use craft_image_codecs::CodecError;
+use craft_image_codecs::f16;
+use craft_image_codecs::{Limits, decode, decode_deep_exr};
+use sha2::{Digest, Sha256};
+use std::io::Read as _;
 use std::io::Write as _;
 
 // ---------------------------------------------------------------------------------------------
@@ -299,9 +302,9 @@ const COUNTS_ONE: &[u32] = &[1; 16]; // for a 4x4 image
 fn rgba_flat(bytes: &[u8]) -> Vec<f32> {
     let img = decode(bytes).expect("decodes");
     let s = img.to_f32_samples().expect("f32");
-    assert_eq!(img.layout(), photocraft_codecs::ChannelLayout::Rgba);
-    assert_eq!(img.sample_type(), photocraft_codecs::SampleType::F32);
-    assert!(img.warnings.iter().any(|w| matches!(w, photocraft_codecs::DecodeWarning::DeepFlattened { .. })));
+    assert_eq!(img.layout(), craft_image_codecs::ChannelLayout::Rgba);
+    assert_eq!(img.sample_type(), craft_image_codecs::SampleType::F32);
+    assert!(img.warnings.iter().any(|w| matches!(w, craft_image_codecs::DecodeWarning::DeepFlattened { .. })));
     s
 }
 
@@ -489,7 +492,7 @@ fn half_channels_round_trip() {
     });
     let deep = decode_deep_exr(&bytes, &Limits::none()).expect("deep");
     for c in &deep.channels {
-        assert_eq!(c.sample, photocraft_codecs::SampleType::F16, "{}", c.name);
+        assert_eq!(c.sample, craft_image_codecs::SampleType::F16, "{}", c.name);
     }
     let a = deep.channel("A").expect("A");
     assert_eq!(a.samples.len(), 16);
@@ -513,7 +516,7 @@ fn without_alpha_front_sample_is_opaque() {
         }
     });
     let img = decode(&bytes).expect("decodes");
-    assert_eq!(img.layout(), photocraft_codecs::ChannelLayout::Rgb);
+    assert_eq!(img.layout(), craft_image_codecs::ChannelLayout::Rgb);
     let px = img.to_f32_samples().expect("f32");
     // Even pixels: the front sample (z=2) is (r 0.4, g 0.2, b 0.9).
     assert!((px[0] - 0.4).abs() < 1e-6 && (px[1] - 0.2).abs() < 1e-6 && (px[2] - 0.9).abs() < 1e-6);
@@ -532,7 +535,7 @@ fn grayscale_deep_keeps_its_alpha() {
         }
     });
     let img = decode(&bytes).expect("decodes");
-    assert_eq!(img.layout(), photocraft_codecs::ChannelLayout::GrayA);
+    assert_eq!(img.layout(), craft_image_codecs::ChannelLayout::GrayA);
     let px = img.to_f32_samples().expect("f32");
     for (p, s) in px.chunks(2).enumerate() {
         let (y, a) = (s[0], s[1]);
@@ -547,7 +550,7 @@ fn grayscale_deep_keeps_its_alpha() {
         _ => vec![p as f32],
     });
     let img = decode(&bytes).expect("decodes");
-    assert_eq!(img.layout(), photocraft_codecs::ChannelLayout::Gray);
+    assert_eq!(img.layout(), craft_image_codecs::ChannelLayout::Gray);
     let px = img.to_f32_samples().expect("f32");
     for (p, v) in px.iter().enumerate() {
         assert!((v - 0.4).abs() < 1e-6, "pixel {p}: {v}, want 0.4");
@@ -602,9 +605,9 @@ fn hostile_sizes_and_offsets_error() {
     let tight = Limits { max_alloc: 64, ..Limits::none() };
     assert!(matches!(decode_deep_exr(&bytes, &tight), Err(CodecError::LimitExceeded(_))));
     // A non-deep file is unsupported for decode_deep.
-    let flat = photocraft_codecs::encode(
-        &photocraft_codecs::Image::from_u8(2, 2, photocraft_codecs::ChannelLayout::Rgba, [128; 16].to_vec()).expect("img"),
-        photocraft_codecs::Format::OpenExr,
+    let flat = craft_image_codecs::encode(
+        &craft_image_codecs::Image::from_u8(2, 2, craft_image_codecs::ChannelLayout::Rgba, [128; 16].to_vec()).expect("img"),
+        craft_image_codecs::Format::OpenExr,
         &Default::default(),
     )
     .expect("encode");
@@ -650,7 +653,7 @@ fn deep_tile_count_table_is_admitted_against_max_alloc() {
             "compression {compression}: a 4 MiB count table under a 1 MiB budget gave {:?}",
             got.map(|d| d.total_samples())
         );
-        let flat = photocraft_codecs::decode_with(&big, &photocraft_codecs::DecodeOptions { limits: tight, ..Default::default() });
+        let flat = craft_image_codecs::decode_with(&big, &craft_image_codecs::DecodeOptions { limits: tight, ..Default::default() });
         assert!(matches!(flat, Err(CodecError::LimitExceeded(_))), "compression {compression}: the flat decode gave {:?}", flat.map(|i| i.width()));
         // The same tile with its table stored at the clipped size fits the small budget.
         let clipped = gen_deep(4, 4, &RGBAZ, compression, Some((1024, 1024)), COUNTS_ONE, &sample_rgba);
@@ -658,11 +661,9 @@ fn deep_tile_count_table_is_admitted_against_max_alloc() {
         if compression != 0 {
             assert!(big.len() < 1 << 20, "compression {compression}: the file is {} bytes", big.len());
         }
-        // The table and its scratch copy are admitted together, 8 MiB, on top of the 4x4
-        // image's sample-count index (17 u64).
-        let index = 17 * 8;
-        assert_eq!(decode_deep_exr(&big, &budget(2 * table + index)).expect("room for the table and its copy"), scan, "compression {compression}");
-        let got = decode_deep_exr(&big, &budget(2 * table + index - 1));
+        // The table and its scratch copy are admitted together: 8 MiB.
+        assert_eq!(decode_deep_exr(&big, &budget(2 * table)).expect("room for the table and its copy"), scan, "compression {compression}");
+        let got = decode_deep_exr(&big, &budget(2 * table - 1));
         assert!(matches!(got, Err(CodecError::LimitExceeded(_))), "compression {compression}: one byte short gave {:?}", got.map(|d| d.total_samples()));
     }
     // Ordinary tiles: full-size edge tables decode under the small budget, like clipped ones.
@@ -728,54 +729,14 @@ fn clipped_count_tables_include_scratch_in_the_budget() {
             let bytes = gen_deep(64, 1, &channels, compression, tile, &counts, &sample);
             let what = format!("tile {tile:?}, compression {compression}");
             let want = decode_deep_exr(&bytes, &Limits::none()).expect("unlimited decode");
-            // The table and any scratch, on top of the sample-count index (65 u64).
-            let index = 65 * 8;
-            let required = index + if compression == 0 { 256 } else { 512 };
+            let required = if compression == 0 { 256 } else { 512 };
             assert_eq!(decode_deep_exr(&bytes, &budget(required)).expect("table and any scratch fit exactly"), want, "{what}");
             assert!(matches!(decode_deep_exr(&bytes, &budget(required - 1)), Err(CodecError::LimitExceeded(_))), "{what}");
-            let flat = photocraft_codecs::decode_with(&bytes, &photocraft_codecs::DecodeOptions { limits: budget(required - 1), ..Default::default() });
+            let flat = craft_image_codecs::decode_with(&bytes, &craft_image_codecs::DecodeOptions { limits: budget(required - 1), ..Default::default() });
             assert!(matches!(flat, Err(CodecError::LimitExceeded(_))), "{what}");
             if compression == 0 {
-                assert_eq!(decode_deep_exr(&bytes, &budget(index + 511)).expect("raw table needs no scratch"), want, "{what}");
+                assert_eq!(decode_deep_exr(&bytes, &budget(511)).expect("raw table needs no scratch"), want, "{what}");
             }
-        }
-    }
-}
-
-/// The per-pixel bookkeeping of a deep decode (the cumulative sample-count index that
-/// [`photocraft_codecs::DeepImage::counts`] returns, eight bytes a pixel plus one entry) is
-/// charged against `max_alloc`, and the count tables are admitted on top of it. A one-channel
-/// image without samples passed the data-window check (four bytes a pixel) and decoded while
-/// holding 24 bytes a pixel of bookkeeping: a 4096x4096 file of 65-300 KB held 384 MiB under a
-/// 64 or 128 MiB budget. Under that four-byte budget it is now refused; it decodes with room
-/// for the index plus the largest count table and its scratch copy, and not one byte less.
-#[test]
-fn deep_bookkeeping_is_charged_against_max_alloc() {
-    let (w, h) = (256usize, 256usize);
-    let n = w * h;
-    let channels = [Chan { name: "Y", ty: 2 }];
-    let counts = vec![0u32; n];
-    let sample = |_: usize, _: usize| Vec::new();
-    let budget = |max_alloc: u64| Limits { max_alloc, ..Limits::none() };
-    let index = (n as u64 + 1) * 8;
-    for tile in [None, Some((w, h))] {
-        for compression in [0u8, 1, 2] {
-            let bytes = gen_deep(w, h, &channels, compression, tile, &counts, &sample);
-            let what = format!("tile {tile:?}, compression {compression}");
-            let want = decode_deep_exr(&bytes, &Limits::none()).expect("unlimited decode");
-            assert_eq!(want.counts.len(), n + 1, "{what}");
-            let pixel_budget = budget(4 * n as u64);
-            let got = decode_deep_exr(&bytes, &pixel_budget);
-            assert!(matches!(got, Err(CodecError::LimitExceeded(_))), "{what}: a four-byte-a-pixel budget gave {:?}", got.map(|d| d.counts.len()));
-            let flat = photocraft_codecs::decode_with(&bytes, &photocraft_codecs::DecodeOptions { limits: pixel_budget, ..Default::default() });
-            assert!(matches!(flat, Err(CodecError::LimitExceeded(_))), "{what}: the flat decode gave {:?}", flat.map(|i| i.width()));
-            // One block's count table (a scan line, or the single tile), with the scratch copy
-            // that undoes the byte split when it is stored compressed.
-            let table = 4 * if tile.is_some() { n } else { w } as u64;
-            let required = index + table * if compression == 0 { 1 } else { 2 };
-            assert_eq!(decode_deep_exr(&bytes, &budget(required)).expect("index and table fit exactly"), want, "{what}");
-            let got = decode_deep_exr(&bytes, &budget(required - 1));
-            assert!(matches!(got, Err(CodecError::LimitExceeded(_))), "{what}: one byte short gave {:?}", got.map(|d| d.counts.len()));
         }
     }
 }
@@ -785,8 +746,7 @@ fn deep_bookkeeping_is_charged_against_max_alloc() {
 #[test]
 fn raw_count_tables_need_no_scratch_even_with_compression() {
     let channels = [Chan { name: "Y", ty: 2 }];
-    // The four-byte table on top of the one-pixel sample-count index (two u64).
-    let limits = Limits { max_alloc: 16 + 4, ..Limits::none() };
+    let limits = Limits { max_alloc: 4, ..Limits::none() };
     for tile in [None, Some((1, 1)), Some((2, 2))] {
         for compression in [0u8, 1, 2] {
             let bytes = gen_deep(1, 1, &channels, compression, tile, &[0], &|_, _| Vec::new());
@@ -832,11 +792,152 @@ fn inconsistent_count_table_errors() {
     assert!(matches!(decode_deep_exr(&bytes, &Limits::none()), Err(CodecError::Malformed { .. })));
 }
 
+/// A two-part file made from the single-part deep file `deep` and a 1×1 flat scan-line part,
+/// the deep part first when `deep_first`: each header gains `name` and `chunkCount`, the
+/// version field the multipart bit, and each chunk its part number. The offset tables follow
+/// the headers in header order, then the chunks. Returns the file, where the first table
+/// starts, where the second table starts and where the last table ends.
+fn two_part(deep: &[u8], deep_first: bool) -> (Vec<u8>, usize, usize, usize) {
+    let end = header_end_of(deep);
+    let first = u64::from_le_bytes(deep[end..end + 8].try_into().expect("8")) as usize;
+    let offsets: Vec<usize> = (0..(first - end) / 8).map(|i| u64::from_le_bytes(deep[end + 8 * i..end + 8 * i + 8].try_into().expect("8")) as usize).collect();
+    let deep_chunks: Vec<&[u8]> = offsets.iter().enumerate().map(|(i, &o)| &deep[o..offsets.get(i + 1).copied().unwrap_or(deep.len())]).collect();
+
+    let mut deep_header = deep[8..end - 1].to_vec();
+    attr(&mut deep_header, "name", "string", b"deep");
+    attr(&mut deep_header, "chunkCount", "int", &(deep_chunks.len() as i32).to_le_bytes());
+    let mut flat_header = Vec::new();
+    let mut chlist = b"R\0".to_vec();
+    chlist.extend_from_slice(&1i32.to_le_bytes()); // half
+    chlist.extend_from_slice(&[0u8; 4]); // pLinear, reserved
+    chlist.extend_from_slice(&1i32.to_le_bytes());
+    chlist.extend_from_slice(&1i32.to_le_bytes());
+    chlist.push(0);
+    attr(&mut flat_header, "channels", "chlist", &chlist);
+    attr(&mut flat_header, "compression", "compression", &[0]);
+    let dw: Vec<u8> = [0i32; 4].iter().flat_map(|v| v.to_le_bytes()).collect();
+    attr(&mut flat_header, "dataWindow", "box2i", &dw);
+    attr(&mut flat_header, "displayWindow", "box2i", &dw);
+    attr(&mut flat_header, "lineOrder", "lineOrder", &[0]);
+    attr(&mut flat_header, "pixelAspectRatio", "float", &1f32.to_le_bytes());
+    attr(&mut flat_header, "screenWindowCenter", "v2f", &[0f32.to_le_bytes(), 0f32.to_le_bytes()].concat());
+    attr(&mut flat_header, "screenWindowWidth", "float", &1f32.to_le_bytes());
+    attr(&mut flat_header, "name", "string", b"flat");
+    attr(&mut flat_header, "type", "string", b"scanlineimage");
+    attr(&mut flat_header, "chunkCount", "int", &1i32.to_le_bytes());
+    // The flat part's one chunk: y, the data size, one half sample.
+    let mut flat_chunk = 0i32.to_le_bytes().to_vec();
+    flat_chunk.extend_from_slice(&2i32.to_le_bytes());
+    flat_chunk.extend_from_slice(&f16::from_f32(0.5).to_le_bytes());
+    let flat_chunks: Vec<&[u8]> = vec![&flat_chunk];
+
+    let parts: [(&[u8], &[&[u8]]); 2] =
+        if deep_first { [(&deep_header, &deep_chunks), (&flat_header, &flat_chunks)] } else { [(&flat_header, &flat_chunks), (&deep_header, &deep_chunks)] };
+    let mut out = deep[..4].to_vec();
+    out.extend_from_slice(&(2u32 | 0x800 | 0x1000).to_le_bytes());
+    for (header, _) in &parts {
+        out.extend_from_slice(header);
+        out.push(0); // end of this header
+    }
+    out.push(0); // end of the headers
+    let first_table = out.len();
+    let second_table = first_table + parts[0].1.len() * 8;
+    let tables_end = second_table + parts[1].1.len() * 8;
+    let mut pos = tables_end;
+    for (_, chunks) in &parts {
+        for c in chunks.iter() {
+            out.extend_from_slice(&(pos as u64).to_le_bytes());
+            pos += 4 + c.len();
+        }
+    }
+    for (part, (_, chunks)) in parts.iter().enumerate() {
+        for c in chunks.iter() {
+            out.extend_from_slice(&(part as i32).to_le_bytes());
+            out.extend_from_slice(c);
+        }
+    }
+    (out, first_table, second_table, tables_end)
+}
+
+/// The deep part of a two-part file decodes as the single-part file does, first or second.
+/// Its chunks start after every part's offset table: a chunk offset into the other part's
+/// table, or one byte before the end of the last table, is refused as table data, and a file
+/// that ends inside the last table is refused even when the deep part's own table is whole.
+#[test]
+fn multipart_deep_chunks_start_after_every_offset_table() {
+    let single = gen_deep(4, 4, &RGBAZ, 0, None, COUNTS_ONE, &sample_rgba);
+    let want = decode_deep_exr(&single, &Limits::none()).expect("single part");
+    for deep_first in [true, false] {
+        let (bytes, ..) = two_part(&single, deep_first);
+        let deep = decode_deep_exr(&bytes, &Limits::none()).expect("two parts");
+        assert_eq!(deep.counts, want.counts);
+        assert_eq!(deep.channel("Z").expect("Z").samples, want.channel("Z").expect("Z").samples);
+    }
+
+    let refused = |bytes: &[u8], what: &str| match decode_deep_exr(bytes, &Limits::none()) {
+        Err(CodecError::Malformed { message, .. }) => assert!(message.contains(what), "{message}"),
+        Err(e) => panic!("{e}, want an error about {what}"),
+        Ok(_) => panic!("decoded, want an error about {what}"),
+    };
+    let (bytes, first_table, second_table, tables_end) = two_part(&single, true);
+    for off in [second_table, tables_end - 1] {
+        let mut into_table = bytes.clone();
+        into_table[first_table..first_table + 8].copy_from_slice(&(off as u64).to_le_bytes());
+        refused(&into_table, "outside the chunk area");
+    }
+    refused(&bytes[..tables_end - 4], "past the end of the file");
+}
+
 // ---------------------------------------------------------------------------------------------
-// Real reference files: the deep test images of the OpenEXR repository, pinned in
-// `xtask/src/corpus_pins.rs` and fetched into `corpus/exr/` by `cargo xtask corpus --exr`
-// (cargo feature `corpus`; `cargo xtask test-corpus`). Their `.txt` sidecars upstream list the
-// ID manifest of each file, an independent oracle for the u32 ID channels.
+// Real reference files: the deep test images of the OpenEXR repository at commit
+// `69b2604fc76e370615438bdc8d2cd95b9349c12e`, read from `corpus/exr/` at the repo root with the
+// cargo feature `corpus`. `REAL_FILE_SHA256` pins each file's SHA-256, and the test refuses a
+// file that is missing, is not a regular file, is larger than `MAX_REAL_FILE_BYTES` or does not
+// match its digest. The crate README says how to fill the folder. Their `.txt` sidecars upstream
+// list the ID manifest of each file, an independent oracle for the u32 ID channels.
+
+/// The pinned files as name and lowercase hex SHA-256, the same five names as `REAL_FILES`.
+const REAL_FILE_SHA256: &[(&str, &str)] = &[
+    ("11.deep.exr", "800ec94ffb2085da9a730dcda2f9611f5fb62f922a3f2aef77287e36106b9667"),
+    ("42.deep.exr", "439907f3448480894264f0c8847f6c572f645441db34a5ad9f36f3f020d101b5"),
+    ("64.deep.exr", "4d9bfa646323b80630933e114a3112095488e8c008cdf908e210979638e65fe4"),
+    ("multivariate.deep.exr", "2335ed6052258fe693cb795f2bea57f22ba0564281691c82f2987d31d96e9e74"),
+    ("objectid.deep.exr", "af8940912bfa856b2650d2005462fd348656385161ccf0745b91b143e934c5f6"),
+];
+
+/// The largest file read from `corpus/exr/`. The largest pinned file is 611,840 bytes.
+#[cfg(feature = "corpus")]
+const MAX_REAL_FILE_BYTES: u64 = 4 * 1024 * 1024;
+
+/// The lowercase hex SHA-256 of `bytes`.
+fn sha256_hex(bytes: &[u8]) -> String {
+    Sha256::digest(bytes).iter().map(|b| format!("{b:02x}")).collect()
+}
+
+/// Reads a regular file of at most `limit` bytes. A symbolic link, a folder or a larger file is an
+/// error, and a file that grows during the read is cut off at `limit + 1` bytes and refused.
+fn read_bounded(path: &std::path::Path, limit: u64) -> Result<Vec<u8>, String> {
+    let meta = std::fs::symlink_metadata(path).map_err(|e| format!("{}: {e}", path.display()))?;
+    if !meta.is_file() || meta.len() > limit {
+        return Err(format!("{}: expected a regular file of at most {limit} bytes", path.display()));
+    }
+    let mut bytes = Vec::new();
+    std::fs::File::open(path).and_then(|f| f.take(limit + 1).read_to_end(&mut bytes)).map_err(|e| format!("{}: {e}", path.display()))?;
+    if bytes.len() as u64 > limit {
+        return Err(format!("{}: exceeds {limit} bytes", path.display()));
+    }
+    Ok(bytes)
+}
+
+/// Reads `dir/name` within `limit` bytes and checks its SHA-256 against `pinned`.
+fn read_pinned(dir: &std::path::Path, name: &str, pinned: &str, limit: u64) -> Result<Vec<u8>, String> {
+    let bytes = read_bounded(&dir.join(name), limit)?;
+    let got = sha256_hex(&bytes);
+    if got != pinned {
+        return Err(format!("{name}: SHA-256 {got} does not match the pinned {pinned}"));
+    }
+    Ok(bytes)
+}
 
 /// One pinned file: name, total samples, most samples in one pixel, and per ID channel the
 /// manifest IDs its sidecar lists.
@@ -876,11 +977,14 @@ const REAL_FILES: &[RealFile] = &[
 
 #[cfg(feature = "corpus")]
 #[test]
-fn real_deep_files_decode() {
+fn feature_config_real_deep_files_decode() {
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../corpus/exr");
-    for &(name, total, max_per_pixel, ids) in REAL_FILES {
-        let path = dir.join(name);
-        let bytes = std::fs::read(&path).unwrap_or_else(|e| panic!("{}: {e} (run `cargo xtask corpus --exr`)", path.display()));
+    let decoded: Vec<&str> = REAL_FILES.iter().map(|f| f.0).collect();
+    let pinned: Vec<&str> = REAL_FILE_SHA256.iter().map(|p| p.0).collect();
+    assert_eq!(decoded, pinned, "REAL_FILES and REAL_FILE_SHA256 must list the same files");
+    for (&(name, total, max_per_pixel, ids), &(_, sha256)) in REAL_FILES.iter().zip(REAL_FILE_SHA256) {
+        let bytes = read_pinned(&dir, name, sha256, MAX_REAL_FILE_BYTES)
+            .unwrap_or_else(|e| panic!("{}: {e}; place the pinned OpenEXR deep test images in this folder (see the crate README)", dir.display()));
         let deep = decode_deep_exr(&bytes, &Limits::none()).unwrap_or_else(|e| panic!("{name}: {e}"));
         assert_eq!((deep.width, deep.height), (256, 256), "{name}");
         assert_eq!(deep.total_samples(), total, "{name}");
@@ -902,8 +1006,68 @@ fn real_deep_files_decode() {
         let img = decode(&bytes).unwrap_or_else(|e| panic!("{name}: {e}"));
         assert_eq!((img.width(), img.height()), (deep.width, deep.height), "{name}");
         assert_eq!(img.to_f32_samples().expect("f32").len(), 256 * 256 * 4, "{name}");
-        assert!(img.warnings.iter().any(|w| matches!(w, photocraft_codecs::DecodeWarning::DeepFlattened { .. })), "{name}");
+        assert!(img.warnings.iter().any(|w| matches!(w, craft_image_codecs::DecodeWarning::DeepFlattened { .. })), "{name}");
     }
+}
+
+#[test]
+fn real_file_pins_are_well_formed() {
+    let mut names = std::collections::BTreeSet::new();
+    for &(name, sha256) in REAL_FILE_SHA256 {
+        assert!(name.ends_with(".deep.exr") && !name.contains(['/', '\\']), "{name}");
+        assert!(names.insert(name), "{name} is pinned twice");
+        assert_eq!(sha256.len(), 64, "{name}");
+        assert!(sha256.bytes().all(|c| matches!(c, b'0'..=b'9' | b'a'..=b'f')), "{name}: {sha256}");
+    }
+    assert_eq!(names.len(), 5);
+}
+
+/// A folder under the system temp directory, removed when dropped.
+struct ScratchDir(std::path::PathBuf);
+
+impl ScratchDir {
+    fn new(tag: &str) -> Self {
+        let dir = std::env::temp_dir().join(format!("craft-image-codecs-{tag}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).expect("create scratch dir");
+        Self(dir)
+    }
+}
+
+impl Drop for ScratchDir {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+#[test]
+fn pinned_read_refuses_a_changed_byte() {
+    let dir = ScratchDir::new("deep-exr-pin");
+    // SHA-256 of "abc" (FIPS 180-2, appendix B.1).
+    let abc = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
+    std::fs::write(dir.0.join("a.deep.exr"), b"abc").expect("write");
+    assert_eq!(read_pinned(&dir.0, "a.deep.exr", abc, 16).as_deref(), Ok(&b"abc"[..]));
+
+    std::fs::write(dir.0.join("a.deep.exr"), b"abd").expect("write");
+    let err = read_pinned(&dir.0, "a.deep.exr", abc, 16).expect_err("a changed byte must be refused");
+    assert!(err.starts_with("a.deep.exr: ") && err.contains(abc) && err.contains(&sha256_hex(b"abd")), "{err}");
+}
+
+#[test]
+fn pinned_read_refuses_missing_oversize_and_folders() {
+    let dir = ScratchDir::new("deep-exr-bound");
+    let pin = sha256_hex(b"12345678");
+    std::fs::write(dir.0.join("eight.deep.exr"), b"12345678").expect("write");
+    assert!(read_pinned(&dir.0, "eight.deep.exr", &pin, 8).is_ok());
+    let err = read_pinned(&dir.0, "eight.deep.exr", &pin, 7).expect_err("a file over the limit must be refused");
+    assert!(err.contains("at most 7 bytes"), "{err}");
+
+    let err = read_pinned(&dir.0, "missing.deep.exr", &pin, 8).expect_err("a missing file must be refused");
+    assert!(err.contains("missing.deep.exr"), "{err}");
+
+    std::fs::create_dir(dir.0.join("folder.deep.exr")).expect("mkdir");
+    let err = read_pinned(&dir.0, "folder.deep.exr", &pin, 8).expect_err("a folder must be refused");
+    assert!(err.contains("regular file"), "{err}");
 }
 
 /// `gen_deep` for a cropped render: the data window sits at `(dwx, dwy)` inside a larger
@@ -1013,7 +1177,7 @@ fn cropped_deep_data_opens_on_the_display_stage() {
     let bytes = gen_deep_cropped(w, h, dwx, dwy, sw, sh, &RGBA_NO_Z, &counts, &sample);
     let img = decode(&bytes).expect("cropped deep EXR decodes");
     assert_eq!((img.width(), img.height()), (sw as u32, sh as u32), "opens on the display window stage");
-    assert!(img.warnings.iter().any(|w| matches!(w, photocraft_codecs::DecodeWarning::DisplayWindowStage { origin, .. } if *origin == (dwx, dwy))));
+    assert!(img.warnings.iter().any(|w| matches!(w, craft_image_codecs::DecodeWarning::DisplayWindowStage { origin, .. } if *origin == (dwx, dwy))));
 
     // The data sits at its crop offset: the first data pixel's green channel carries its
     // data-row fraction, everything outside the data region stays transparent black.

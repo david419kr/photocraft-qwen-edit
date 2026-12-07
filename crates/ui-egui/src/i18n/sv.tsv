@@ -1,5 +1,4 @@
-# Integration 0.23.0: retained fork wording plus translated new source labels.
-# craft-i18n e02939ef009218e81c44e8ec001fbb7603461de4 with fork overrides from 05d1bbbbcc6da1bea29b205831ddd25bfd798bf9.
+# PhotoCraft v0.24.1: craft-i18n e56d26244bbac099bfd42e23fb12f78a4be418a7 with retained fork overrides.
 # MIT OR Apache-2.0; see LICENSE-translations.txt and ATTRIBUTION.md.
 	% of all commits	% av alla commits
 	(No neutral color exists for {mode} mode.)	(Det finns ingen neutral färg för läget {mode}.)
@@ -41,6 +40,7 @@
 	300%	300 %
 	31 by 31 Average	Medelvärde 31 x 31
 	32 Bits/Channel	32 bitar/kanal
+	32 bit	32 bitar
 	32 bit (float)	32 bitar (flyttal)
 	32 bits/pixel	32 bitar/pixel
 	32-bit Preview Options	Alternativ för 32-bitars förhandsgranskning
@@ -4989,3 +4989,265 @@ shape	Appearance	Utseende
 	Delete the currently selected count group	Ta bort den markerade räkningsgruppen
 	Toggle Character and Paragraph panels	Visa/dölj panelerna Tecken och Stycke
 	Toggle visibility of count group	Växla räkningsgruppens synlighet
+	(Custom)	(Anpassad)
+	24 bit	24 bitar
+	Accessibility	Tillgänglighet
+	Actual Size	Verklig storlek
+	Add a comment	Lägg till en kommentar
+	Add Guide	Lägg till stödlinje
+	Adjust	Bildjustering
+	Align center	Centrera
+	Align Left	Vänsterjustera
+	Align left	Justera vänster
+	Align Right	Högerjustera
+	Align right	Justera höger
+	Align Text	Justera text
+	Align to Selection	Justera mot markering
+	Alignment:	Justering:
+	All Categories	Alla kategorier
+	All files	Alla filer
+	All pages	Alla sidor
+	Angular	Vinkelmått
+	Animation	Animering
+theme	Appearance	Utseende
+	Apply Character Style	Använd teckenstil
+	Apply to:	Använd på:
+	Arrow	Pil
+	ArtCraft website	ArtCrafts webbplats
+	Ascending	Stigande
+	Assign	Tilldela
+	Auto ({percent}%)	Automatisk ({percent} %)
+	Automatically	Automatiskt
+	Backspace	Backspace
+	Bar	Lodstreck
+	Borders	Kantlinjer
+	Both sides	Båda sidor
+	Break Link	Bryt länk
+	Brown	Brun
+	Bullet	Punkt
+	Centered	Centrerad
+	Chamfer	Fasa
+	Change Case	Ändra skiftläge
+	Characters	Tecken
+	Collate	Sortera kopior
+	Color Space	Färgrymd
+	Colors:	Färger:
+	Columns:	Kolumner:
+	Combine	Kombinera
+	Commands:	Kommandon:
+	Comment	Kommentar
+	Comments	Kommentarer
+	Community	Gemenskap
+	Comparison	Jämförelse
+	Composite	Komposit
+	Contains	Innehåller
+	Copies:	Kopior:
+	Current page	Aktuell sida
+	Curvature	Krökning
+	Customize…	Anpassa…
+	Date format	Datumformat
+	Dates	Datum
+	Decrease Font Size	Minska teckenstorleken
+	Delete Style	Radera stil
+	Deleted	Borttaget
+	Descending	Fallande
+	Description:	Beskrivning:
+	Destination:	Destination:
+	Dimensions	Dimensioner
+	Direction:	Riktning:
+	Discard	Släng
+	Double-click	Dubbelklick
+	Download	Hämta
+	Draw	Rita
+	Dutch	Nederländska
+	Dynamic	Dynamisk
+	Edit Original	Redigera original
+	Editing	Redigering
+	Ellipsis	Ellips
+	Em Dash	Långt tankstreck
+	Em Space	Helfyrkant
+	Embed	Bädda in
+	En Dash	Tankstreck
+	En Space	Halvfyrkant
+	Endpoint	Ändpunkt
+	Enter	Enter
+	Envelope DL	Kuvert DL
+	Even pages only	Bara jämna sidor
+	Example: {sample}	Exempel: {sample}
+	Export PDF	Exportera PDF
+	Expression	Uttryck
+	Favorites	Favoriter
+	Field	Fält
+	Field properties	Fältegenskaper
+	Fields	Fält
+	Fields:	Fält:
+	Find and Replace	Sök och ersätt
+	Find Next	Sök nästa
+	Find:	Sök:
+	Flatten	Platta till
+	Font Size	Teckenstorlek
+	Font:	Typsnitt:
+	Fonts	Typsnitt
+	Format:	Format:
+	French	Franska
+	Geometry	Geometri
+	German	Tyska
+	Graphic	Grafik
+	Headings	Rubriker
+	Hidden text	Dold text
+	High Resolution	Hög upplösning
+	High resolution	Hög upplösning
+	Hindi	Hindi
+	Hollow	Ihålig
+	Hue Shift	Nyansförskjutning
+	Hyphenation	Avstavning
+	Images	Bilder
+	Increase Font Size	Öka teckenstorleken
+	Index	Register
+	Insert	Infoga
+	Inspect Document	Inspektera dokumentet
+	Interface Language	Gränssnittsspråk
+	Interface language	Gränssnittsspråk
+	Interface Theme	Gränssnittstema
+	Intersect	Skärning
+	Intersection	Snitt
+	Isolate	Isolera
+	Italian	Italienska
+	Japanese	Japanska
+	Join	Foga samman
+	Join our Discord	Gå med i vår Discord
+	Keep:	Behåll:
+	Korean	Koreanska
+	Language:	Språk:
+	Layout:	Layout:
+	Left to Right	Vänster till höger
+	Level 1	Nivå 1
+	Level 2	Nivå 2
+	Level 3	Nivå 3
+	Level 4	Nivå 4
+	Line spacing	Radavstånd
+	Links	Länkar
+	List View	Listvy
+	lowercase	gemener
+	Margins	Marginaler
+	Merge	Sammanfoga
+	Merge Cells	Sammanfoga celler
+	Method:	Metod:
+	Missing	Saknas
+	Modified	Ändrad
+	Mono	Mono
+	Navigation	Navigering
+	New from Template	Ny från mall
+	Next Change	Nästa ändring
+	Next Page	Nästa sida
+	Next page	Nästa sida
+	No limit	Ingen gräns
+	No matches.	Inga träffar.
+	No results	Inga resultat
+	Nonbreaking Space	Hårt blanksteg
+	Not available	Inte tillgängligt
+	Object	Objekt
+	Odd pages only	Bara udda sidor
+	Offset:	Förskjutning:
+	Omit	Utelämna
+	Options…	Alternativ…
+	Orientation:	Orientering:
+	Outline	Disposition
+	Overlap:	Överlappning:
+	Page	Sida
+	Page {page} of {pages}	Sida {page} av {pages}
+	Pages	Sidor
+	Password	Lösenord
+	Pink	Rosa
+	Polygon	Polygon
+	Polyline	Polylinje
+	Portuguese	Portugisiska
+	Position:	Position:
+	Previous Change	Föregående ändring
+	Previous Page	Föregående sida
+	Previous page	Föregående sida
+	Printer:	Skrivare:
+	Printing	Utskrift
+	Protect	Skydda
+	PRs	PR:er
+	Pyramid	Pyramid
+	Rays	Strålar
+	Recent Colors	Senaste färger
+	Recover	Återställ
+	Refresh	Uppdatera
+	Relaxed	Luftig
+	Reload	Läs in igen
+	Rename Style	Byt namn på stil
+	Replace:	Ersätt:
+	Reply	Svara
+	Report	Rapport
+	Reset…	Återställ…
+	Review	Granska
+	Rotation:	Rotation:
+	Rounded Rectangle	Rundad rektangel
+	Russian	Ryska
+	Save as Template	Spara som mall
+	Save as Template…	Spara som mall…
+	Security	Säkerhet
+	Segments	Segment
+	Select Objects	Markera objekt
+	Selected pages	Valda sidor
+	Selection Tool	Markeringsverktyg
+	Set	Ange
+	Set as Default	Ange som standard
+	Shape Effects	Figureffekter
+	Share	Dela
+	Show Tool Tips	Visa verktygstips
+	Simplify	Förenkla
+	Slice	Skiva
+	Sort by	Sortera efter
+	Source code on GitHub	Källkod på GitHub
+	Spaces	Blanksteg
+	Spanish	Spanska
+	Special	Special
+	Spelling	Stavning
+	Split	Dela
+	Stacked	Staplad
+	Start at:	Börja på:
+	Status	Status
+	Style:	Stil:
+	Subset	Delmängd
+	Subtitle	Underrubrik
+	Summary	Sammanfattning
+	Symbol	Symbol
+	Tab	Tabb
+	Table style	Tabellstil
+	Tables	Tabeller
+	Tabs	Tabbstopp
+	Templates	Mallar
+	Text:	Text:
+	The passwords don't match.	Lösenorden stämmer inte överens.
+	This document has no bookmarks.	Det här dokumentet har inga bokmärken.
+	Total	Totalt
+	Translate	Översätt
+	Type Tool	Textverktyg
+	Typing	Skrivning
+	Undo {action}	Ångra {action}
+	Union	Union
+	UPPERCASE	VERSALER
+	User	Användare
+	Value	Värde
+	Value:	Värde:
+	Vertical Alignment	Lodrät justering
+	Voice	Röst
+	Warnings	Varningar
+	Watermark	Vattenstämpel
+	Words	Ord
+	Your changes will be lost if you don't save them.	Dina ändringar går förlorade om du inte sparar dem.
+	−Bin	−Bin
+	● Recording	● Inspelning
+@msg	Couldn't open {name}: {e}	Kunde inte öppna {name}: {e}
+@plural	{n} commit|{n} commits	{n} commit|{n} commits
+	Extra bold	Extrafet
+	Open as Smart Object	Öppna som smart objekt
+	Sharpen amount	Skärpemängd
+	New Document from State	Skapa nytt dokument från aktuellt tillstånd
+	Resize for AI editing	Ändra storlek för AI-redigering
+cameraData	Image Size	Bildstorlek
+cameraData	Orientation	Orientering
+cameraData	Resolution	Upplösning

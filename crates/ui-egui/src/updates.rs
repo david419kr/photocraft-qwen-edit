@@ -307,7 +307,7 @@ mod tests {
         let mut app = PhotocraftApp::new(photocraft_engine::Session::new(), crate::Services::default());
         app.updates.available = Some(Release { tag: "261014-0.8.2".into(), asset_name: String::new(), url: String::new(), size: 1, sha256: String::new() });
         let mut h = Harness::builder()
-            .with_context_setup(|ctx| PhotocraftApp::setup_context(ctx, crate::theme::ThemeKind::ALL[0]))
+            .with_context_setup(|ctx| PhotocraftApp::setup_context(ctx, crate::theme::AppTheme::pro()))
             .build_ui_state(|ui, app| show(app, ui.ctx()), app);
         h.run_steps(2);
         h.get_by_label("Don't show again").click();
@@ -317,7 +317,7 @@ mod tests {
         h.state_mut().updates.available = None;
         let app = std::mem::replace(h.state_mut(), PhotocraftApp::new(photocraft_engine::Session::new(), crate::Services::default()));
         let mut h = Harness::builder()
-            .with_context_setup(|ctx| PhotocraftApp::setup_context(ctx, crate::theme::ThemeKind::ALL[0]))
+            .with_context_setup(|ctx| PhotocraftApp::setup_context(ctx, crate::theme::AppTheme::pro()))
             .build_ui_state(|ui, app| about(app, ui), app);
         h.run_steps(2);
         h.get_by_label("Automatically check for updates").click();

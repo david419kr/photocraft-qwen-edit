@@ -41,7 +41,7 @@ foreach ($entry in $licenses.GetEnumerator()) {
 $utf8 = New-Object Text.UTF8Encoding($false)
 $notice = (Get-Content -LiteralPath (Join-Path $stage 'licenses/NOTICE.txt') -Raw).Replace('docs/brand/LICENSE-brand.txt', 'licenses/artcraft-brand-terms.txt')
 # Embedded data/code licenses travel inside NOTICE, preserving the 18-file package contract.
-foreach ($licensePath in @('assets/dict/LICENSE-SCOWL.txt', 'crates/algo/data/LICENSE-libfacedetection.txt')) {
+foreach ($licensePath in @('assets/dict/LICENSE-SCOWL.txt', 'crates/algo/data/LICENSE-libfacedetection.txt', 'licenses/fiat-crypto-0.2.9/LICENSE-MIT', 'licenses/fiat-crypto-0.2.9/AUTHORS', 'crates/codecs/NOTICE', 'crates/codecs/LICENSE-MIT')) {
     $notice = $notice.Replace("See $licensePath.", 'Full license reproduced below.')
     $notice += "`r`n`r`n--- $licensePath ---`r`n" + (Get-Content -LiteralPath (Join-Path $repo $licensePath) -Raw)
 }

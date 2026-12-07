@@ -1,5 +1,4 @@
-# Integration 0.23.0: retained fork wording plus translated new source labels.
-# craft-i18n e02939ef009218e81c44e8ec001fbb7603461de4 with fork overrides from 05d1bbbbcc6da1bea29b205831ddd25bfd798bf9.
+# PhotoCraft v0.24.1: craft-i18n e56d26244bbac099bfd42e23fb12f78a4be418a7 with retained fork overrides.
 # MIT OR Apache-2.0; see LICENSE-translations.txt and ATTRIBUTION.md.
 	% of all commits	Commitok aránya (%)
 	(No neutral color exists for {mode} mode.)	({mode} módhoz nincs semleges szín.)
@@ -41,6 +40,7 @@
 	300%	300%
 	31 by 31 Average	31 x 31 átlag
 	32 Bits/Channel	32 bit/csatorna
+	32 bit	32 bites
 	32 bit (float)	32 bites (lebegőpontos)
 	32 bits/pixel	32 bit/pixel
 	32-bit Preview Options	32 bites előnézet beállításai
@@ -4824,3 +4824,298 @@ smartSvg	Updates wait while another document or an editing dialog is active.	A f
 	Delete the currently selected count group	Az aktuálisan kijelölt számlálási csoport törlése
 	Toggle Character and Paragraph panels	Karakter és Bekezdés panelek megjelenítése/elrejtése
 	Toggle visibility of count group	Számlálási csoport láthatóságának váltása
+	Rotate View Left	Nézet forgatása balra
+	Rotate View Right	Nézet forgatása jobbra
+	(Custom)	(Egyéni)
+	1 file	1 fájl
+	24 bit	24 bit
+	Accessibility	Akadálymentesség
+	Actual Size	Tényleges méret
+	Add a comment	Megjegyzés hozzáadása
+	Add Guide	Segédvonal hozzáadása
+	Adjust	Beállítás
+	Align center	Igazítás középre
+	Align Left	Balra igazítás
+	Align left	Igazítás balra
+	Align Right	Jobbra igazítás
+	Align right	Igazítás jobbra
+	Align Text	Szöveg igazítása
+	Align to Selection	Igazítás a kijelöléshez
+	Alignment:	Igazítás:
+	All Categories	Összes kategória
+	All files	Minden fájl
+	All pages	Minden oldal
+	Angular	Szög
+	Animation	Animáció
+	Animation effects	Animációs effektusok
+	Any	Bármely
+theme	Appearance	Kinézet
+	Application	Alkalmazás
+	Apply Character Style	Karakterstílus alkalmazása
+	Apply to:	Alkalmazás erre:
+	Arrow	Nyíl
+	Arrows	Nyilak
+	ArtCraft website	Az ArtCraft webhelye
+	Ascending	Növekvő
+	Assign	Hozzárendelés
+	Auto ({percent}%)	Automatikus ({percent}%)
+	Automatically	Automatikusan
+	Available	Elérhető
+	Backspace	Backspace
+	Bar	Vonal
+	Basic Latin	Alap latin
+	Black and white	Fekete-fehér
+	Borders	Szegélyek
+	Both sides	Mindkét oldal
+	Break Link	Csatolás bontása
+	Brown	Barna
+	Bullet	Felsorolásjel
+	Calculate	Számítás
+	Category:	Kategória:
+	Centered	Középre igazított
+	Chamfer	Letörés
+	Change Case	Kis- és nagybetű váltása
+	Characters	Karakterek
+	Check for updates	Frissítések keresése
+	Close (Esc)	Bezárás (Esc)
+	Collate	Leválogatás
+	Color Space	Színtér
+	Colors:	Színek:
+	Colour	Szín
+	Columns:	Oszlopok:
+	Combine	Kombinálás
+	Commands:	Parancsok:
+	Comment	Megjegyzés
+	Comments	Megjegyzések
+	Community	Közösség
+	Comparison	Összehasonlítás
+	Composite	Kompozit
+	Contains	Tartalmazza
+	Convert	Átalakítás
+	Copies:	Példányszám:
+	Couldn't open {name}: {e}	{name} megnyitása nem sikerült: {e}
+	Current page	Aktuális oldal
+	Curvature	Görbület
+	Customize…	Testreszabás…
+	Date format	Dátumformátum
+	Dates	Dátumok
+	Decrease Font Size	Betűméret csökkentése
+	Delete Style	Stílus törlése
+	Deleted	Törölve
+	Descending	Csökkenő
+	Description:	Leírás:
+	Destination:	Cél:
+	Dimensions	Méretek
+	Direction:	Irány:
+	Discard	Elvetés
+	Double-click	Dupla kattintás
+	Download	Letöltés
+	Draw	Rajzolás
+	Dutch	Holland
+	Dynamic	Dinamikus
+	Edit Original	Eredeti szerkesztése
+	Editing	Szerkesztés
+	Ellipsis	Három pont
+	Em Dash	Nagykötőjel
+	Em Space	Kvirtszóköz
+	Embed	Beágyazás
+	En Dash	Gondolatjel
+	En Space	Félkvirtszóköz
+	Endpoint	Végpont
+	Enter	Enter
+	Envelope DL	Boríték DL
+	Even pages only	Csak a páros oldalak
+	Example: {sample}	Példa: {sample}
+	Export PDF	PDF exportálása
+	Exported to {path}	Exportálva ide: {path}
+	Expression	Kifejezés
+	Extract	Kinyerés
+	Favorites	Kedvencek
+	Field	Mező
+	Field properties	Mező tulajdonságai
+	Fields	Mezők
+	Fields:	Mezők:
+	Find and Replace	Keresés és csere
+	Find Next	Következő keresése
+	Find:	Keresés:
+	Find…	Keresés…
+	Flatten	Egyesítés
+	Font Size	Betűméret
+	Font:	Betűtípus:
+	Fonts	Betűtípusok
+	Format:	Formátum:
+	French	Francia
+	Geometry	Geometria
+	German	Német
+	Graphic	Grafika
+	Headings	Címsorok
+	Hidden text	Rejtett szöveg
+	High Resolution	Nagy felbontás
+	High resolution	Nagy felbontás
+	Hindi	Hindi
+	Hollow	Üreges
+	Hue Shift	Színárnyalat-eltolás
+	Hyphenation	Elválasztás
+	Icon	Ikon
+	Images	Képek
+	Increase Font Size	Betűméret növelése
+	Index	Tárgymutató
+	Insert	Beszúrás
+	Inspect Document	Dokumentum vizsgálata
+	Interface Language	Felület nyelve
+	Interface language	Felület nyelve
+	Interface Theme	Felület témája
+	Intersect	Metszet
+	Intersection	Metszet
+	Isolate	Elkülönítés
+	Italian	Olasz
+	Japanese	Japán
+	Join	Összekapcsolás
+	Join our Discord	Csatlakozz a Discordunkhoz
+	just now	épp most
+	Keep:	Megtartás:
+	Korean	Koreai
+	Language:	Nyelv:
+	Later	Később
+	Layout:	Elrendezés:
+	Left to Right	Balról jobbra
+	Level 1	1. szint
+	Level 2	2. szint
+	Level 3	3. szint
+	Level 4	4. szint
+	Line spacing	Sorköz
+	Links	Csatolások
+	List View	Listanézet
+	lowercase	kisbetűs
+	Magnification	Nagyítás
+	Margins	Margók
+	Merge	Összeolvasztás
+	Merge Cells	Cellák egyesítése
+	Method:	Módszer:
+	Missing	Hiányzó
+	Modified	Módosítva
+	Mono	Egyszínű
+	Navigation	Navigáció
+	New from Template	Új sablonból
+	Next Change	Következő módosítás
+	Next Page	Következő oldal
+	Next page	Következő oldal
+	No limit	Nincs korlát
+	No matches.	Nincs találat.
+	No results	Nincs találat
+	Nonbreaking Space	Nem törő szóköz
+	Not available	Nem elérhető
+	Object	Objektum
+	Odd pages only	Csak a páratlan oldalak
+	Offline	Nincs kapcsolat
+	Offset:	Eltolás:
+	Omit	Kihagyás
+	Open link	Hivatkozás megnyitása
+	Options…	Beállítások…
+	Orientation:	Tájolás:
+	Outline	Vázlat
+	Overlap:	Átfedés:
+	Page	Oldal
+	Page {page} of {pages}	Oldal: {page}/{pages}
+	Pages	Oldalak
+	Password	Jelszó
+	Pink	Rózsaszín
+	Polygon	Sokszög
+	Polyline	Töröttvonal
+	Portuguese	Portugál
+	Position:	Pozíció:
+	Prefix	Előtag
+	Previous Change	Előző módosítás
+	Previous Page	Előző oldal
+	Previous page	Előző oldal
+	Printer:	Nyomtató:
+	Printing	Nyomtatás
+	Protect	Védelem
+	PRs	PR-ek
+	Pyramid	Piramis
+	Rays	Sugarak
+	Recent Colors	Legutóbbi színek
+	Recover	Helyreállítás
+	Refresh	Frissítés
+	Relaxed	Laza
+	Reload	Újratöltés
+	Rename Style	Stílus átnevezése
+	Replace:	Mit:
+	Reply	Válasz
+	Report	Jelentés
+	Reset…	Visszaállítás…
+	Review	Véleményezés
+	Rotation:	Elforgatás:
+	Rounded Rectangle	Lekerekített téglalap
+	Russian	Orosz
+	Save as Template	Mentés sablonként
+	Save as Template…	Mentés sablonként…
+	Security	Biztonság
+	Segments	Szakaszok
+	Select Objects	Objektumok kijelölése
+	Selected pages	Kijelölt oldalak
+	Selection Tool	Kijelölés
+	Set	Beállítás
+	Set as Default	Beállítás alapértelmezettként
+	Shape Effects	Alakzateffektusok
+	Share	Megosztás
+	Show Tool Tips	Elemleírások megjelenítése
+	Simplify	Egyszerűsítés
+	Slice	Szelet
+	Sort by	Rendezés alapja
+	Source code on GitHub	Forráskód a GitHubon
+	Spaces	Szóközök
+	Spanish	Spanyol
+	Special	Különleges
+	Spelling	Helyesírás
+	Split	Felosztás
+	Stacked	Halmozott
+	Start at:	Kezdőérték:
+	Status	Állapot
+	Status Bar	Állapotsor
+	Style:	Stílus:
+	Subset	Részhalmaz
+	Subtitle	Alcím
+	Summary	Összegzés
+	Symbol	Szimbólum
+	Tab	Tabulátor
+	Table style	Táblázatstílus
+	Tables	Táblázatok
+	Tabs	Tabulátorok
+	Templates	Sablonok
+	Text:	Szöveg:
+	The passwords don't match.	A két jelszó nem egyezik.
+	This document has no bookmarks.	Ebben a dokumentumban nincs könyvjelző.
+	Thumbnails	Bélyegképek
+	Total	Összesen
+	Translate	Fordítás
+	Type Tool	Szöveg
+	Typewriter	Írógép
+	Typing	Gépelés
+	Undo {action}	Visszavonás: {action}
+	Union	Unió
+	UPPERCASE	NAGYBETŰS
+	Value	Érték
+	Value:	Érték:
+	Vertical Alignment	Függőleges igazítás
+	Voice	Hang
+	W:	Sz:
+	Warnings	Figyelmeztetések
+	Watermark	Vízjel
+	Words	Szavak
+	yesterday	tegnap
+	Your changes will be lost if you don't save them.	Ha nem mented, a módosításaid elvesznek.
+	{n} files	{n} fájl
+	{n} h ago	{n} órája
+	{n} min ago	{n} perce
+	−Bin	−Bin
+	● Recording	● Felvétel
+@msg	Couldn't open {name}: {e}	Nem sikerült megnyitni: {name}: {e}
+@plural	{n} commit|{n} commits	{n} commit|{n} commit
+	Extra bold	Extrakövér
+	Open as Smart Object	Megnyitás intelligens objektumként
+	Sharpen amount	Élesítés mértéke
+	New Document from State	Új dokumentum az aktuális állapotból
+cameraData	Image Size	Képméret
+cameraData	Orientation	Tájolás
+cameraData	Resolution	Felbontás

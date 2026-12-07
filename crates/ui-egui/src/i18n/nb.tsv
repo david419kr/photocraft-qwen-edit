@@ -1,5 +1,4 @@
-# Integration 0.23.0: retained fork wording plus translated new source labels.
-# craft-i18n e02939ef009218e81c44e8ec001fbb7603461de4 with fork overrides from 05d1bbbbcc6da1bea29b205831ddd25bfd798bf9.
+# PhotoCraft v0.24.1: craft-i18n e56d26244bbac099bfd42e23fb12f78a4be418a7 with retained fork overrides.
 # MIT OR Apache-2.0; see LICENSE-translations.txt and ATTRIBUTION.md.
 	% of all commits	% av alle commits
 	(No neutral color exists for {mode} mode.)	(Det finnes ingen nøytral farge for {mode}-modus.)
@@ -41,6 +40,7 @@
 	300%	300 %
 	31 by 31 Average	31 x 31 gjennomsnitt
 	32 Bits/Channel	32 biter/kanal
+	32 bit	32 biter
 	32 bit (float)	32 biter (flyttall)
 	32 bits/pixel	32 biter/piksel
 	32-bit Preview Options	Alternativer for 32-biters forhåndsvisning
@@ -4989,3 +4989,293 @@ shape	Appearance	Utseende
 	Delete the currently selected count group	Slett den valgte tellegruppen
 	Toggle Character and Paragraph panels	Vis/skjul panelene Tegn og Avsnitt
 	Toggle visibility of count group	Bytt synlighet for tellegruppen
+	(Custom)	(Egendefinert)
+	1 file	1 fil
+	24 bit	24 bit
+	Accessibility	Tilgjengelighet
+	Actual Size	Faktisk størrelse
+	Add a comment	Legg til en kommentar
+	Add Guide	Legg til hjelpelinje
+	Adjust	Juster
+	Align center	Midtstill
+	Align Left	Venstrejuster
+	Align left	Venstrejuster
+	Align Right	Høyrejuster
+	Align right	Høyrejuster
+	Align Text	Juster tekst
+	Align to Selection	Juster etter utvalget
+	Alignment:	Justering:
+	All Categories	Alle kategorier
+	All files	Alle filer
+	All pages	Alle sider
+	Angular	Vinkelformet
+	Animation	Animasjon
+	Animation effects	Animasjonseffekter
+theme	Appearance	Utseende
+	Application	Program
+	Apply Character Style	Bruk tegnstil
+	Apply to:	Bruk på:
+	Arrow	Pil
+	ArtCraft website	ArtCrafts nettsted
+	Ascending	Stigende
+	Assign	Tilordne
+	Auto ({percent}%)	Auto ({percent} %)
+	Automatically	Automatisk
+	Available	Tilgjengelig
+	Backspace	Backspace
+	Bar	Strek
+	Black and white	Svart-hvitt
+	Borders	Kantlinjer
+	Both sides	Begge sider
+	Break Link	Bryt koblingen
+	Brown	Brun
+	Bullet	Punkttegn
+	Calculate	Beregn
+	Category:	Kategori:
+	Centered	Midtstilt
+	Chamfer	Avfasing
+	Change Case	Endre store/små bokstaver
+	Characters	Tegn
+	Check for updates	Se etter oppdateringer
+	Close (Esc)	Lukk (Esc)
+	Collate	Sorter eksemplarer
+	Color Space	Fargerom
+	Colors:	Farger:
+	Colour	Farge
+	Columns:	Kolonner:
+	Combine	Kombiner
+	Commands:	Kommandoer:
+	Comment	Kommentar
+	Comments	Kommentarer
+	Community	Fellesskap
+	Comparison	Sammenligning
+	Composite	Sammensatt
+	Contains	Inneholder
+	Copies:	Eksemplarer:
+	Couldn't open {name}: {e}	Kunne ikke åpne {name}: {e}
+	Current page	Gjeldende side
+	Curvature	Krumning
+	Customize…	Tilpass…
+	Date format	Datoformat
+	Dates	Datoer
+	Decrease Font Size	Reduser skriftstørrelsen
+	Delete Style	Slett stil
+	Deleted	Slettet
+	Descending	Synkende
+	Description:	Beskrivelse:
+	Destination:	Mål:
+	Dimensions	Dimensjoner
+	Direction:	Retning:
+	Discard	Forkast
+	Double-click	Dobbeltklikk
+	Download	Last ned
+	Draw	Tegn
+	Dutch	Nederlandsk
+	Dynamic	Dynamisk
+	Edit Original	Rediger originalen
+	Editing	Redigering
+	Ellipsis	Utelatelsestegn
+	Em Dash	Lang tankestrek
+	Em Space	Em-mellomrom
+	Embed	Bygg inn
+	En Dash	Kort tankestrek
+	En Space	En-mellomrom
+	Endpoint	Endepunkt
+	Enter	Enter
+	Envelope DL	Konvolutt DL
+	Even pages only	Bare partallssider
+	Example: {sample}	Eksempel: {sample}
+	Export PDF	Eksporter PDF
+	Exported to {path}	Eksportert til {path}
+	Expression	Uttrykk
+	Extract	Trekk ut
+	Favorites	Favoritter
+	Field	Felt
+	Field properties	Feltegenskaper
+	Fields	Felt
+	Fields:	Felt:
+	Find and Replace	Søk og erstatt
+	Find Next	Finn neste
+	Find:	Søk etter:
+	Find…	Søk…
+	Flatten	Slå sammen til ett lag
+	Font Size	Skriftstørrelse
+	Font:	Skrift:
+	Fonts	Skrifter
+	Format:	Format:
+	French	Fransk
+	Geometry	Geometri
+	German	Tysk
+	Graphic	Grafikk
+	Headings	Overskrifter
+	Hidden text	Skjult tekst
+	High Resolution	Høy oppløsning
+	High resolution	Høy oppløsning
+	Hindi	Hindi
+	Hollow	Hul
+	Hue Shift	Fargetoneforskyvning
+	Hyphenation	Orddeling
+	Icon	Ikon
+	Images	Bilder
+	Increase Font Size	Øk skriftstørrelsen
+	Index	Register
+	Insert	Sett inn
+	Inspect Document	Inspiser dokumentet
+	Interface Language	Grensesnittspråk
+	Interface language	Grensesnittspråk
+	Interface Theme	Tema for grensesnittet
+	Intersect	Skjæring
+	Intersection	Skjæring
+	Isolate	Isoler
+	Italian	Italiensk
+	Japanese	Japansk
+	Join	Koble sammen
+	Join our Discord	Bli med i Discord-serveren vår
+	just now	akkurat nå
+	Keep:	Behold:
+	Korean	Koreansk
+	Language:	Språk:
+	Later	Senere
+	Layout:	Oppsett:
+	Left to Right	Venstre til høyre
+	Level 1	Nivå 1
+	Level 2	Nivå 2
+	Level 3	Nivå 3
+	Level 4	Nivå 4
+	Line spacing	Linjeavstand
+	Links	Lenker
+	List View	Listevisning
+	lowercase	små bokstaver
+	Magnification	Forstørrelse
+	Margins	Marger
+	Merge	Slå sammen
+	Merge Cells	Slå sammen celler
+	Method:	Metode:
+	Missing	Mangler
+	Modified	Endret
+	Mono	Mono
+	Navigation	Navigering
+	New from Template	Ny fra mal
+	Next Change	Neste endring
+	Next Page	Neste side
+	Next page	Neste side
+	No limit	Ingen grense
+	No matches.	Ingen treff.
+	No results	Ingen resultater
+	Nonbreaking Space	Hardt mellomrom
+	Not available	Ikke tilgjengelig
+	Object	Objekt
+	Odd pages only	Bare oddetallssider
+	Offline	Frakoblet
+	Offset:	Forskyvning:
+	Omit	Utelat
+	Open link	Åpne lenke
+	Options…	Alternativer…
+	Orientation:	Retning:
+	Outline	Omriss
+	Overlap:	Overlapp:
+	Page	Side
+	Page {page} of {pages}	Side {page} av {pages}
+	Pages	Sider
+	Password	Passord
+	Pink	Rosa
+	Polygon	Polygon
+	Polyline	Polylinje
+	Portuguese	Portugisisk
+	Position:	Plassering:
+	Prefix	Prefiks
+	Previous Change	Forrige endring
+	Previous Page	Forrige side
+	Previous page	Forrige side
+	Printer:	Skriver:
+	Printing	Utskrift
+	Protect	Beskytt
+	PRs	PR-er
+	Pyramid	Pyramide
+	Rays	Stråler
+	Recent Colors	Nylig brukte farger
+	Recover	Gjenopprett
+	Refresh	Oppdater
+	Relaxed	Luftig
+	Reload	Last inn på nytt
+	Rename Style	Gi stilen nytt navn
+	Replace:	Erstatt:
+	Reply	Svar
+	Report	Rapport
+	Reset…	Tilbakestill…
+	Review	Gjennomgang
+	Rotation:	Rotasjon:
+	Rounded Rectangle	Avrundet rektangel
+	Russian	Russisk
+	Save as Template	Lagre som mal
+	Save as Template…	Lagre som mal…
+	Security	Sikkerhet
+	Segments	Segmenter
+	Select Objects	Merk objekter
+	Selected pages	Valgte sider
+	Selection Tool	Merkeverktøy
+	Set	Angi
+	Set as Default	Angi som standard
+	Shape Effects	Figureffekter
+	Share	Del
+	Show Tool Tips	Vis verktøytips
+	Simplify	Forenkle
+	Slice	Snitt
+	Sort by	Sorter etter
+	Source code on GitHub	Kildekode på GitHub
+	Spaces	Mellomrom
+	Spanish	Spansk
+	Special	Spesielt
+	Spelling	Staving
+	Split	Del
+	Stacked	Stablet
+	Start at:	Start på:
+	Status	Status
+	Style:	Stil:
+	Subset	Delsett
+	Subtitle	Undertittel
+	Summary	Sammendrag
+	Symbol	Symbol
+	Tab	Tab
+	Table style	Tabellstil
+	Tables	Tabeller
+	Tabs	Tabulatorer
+	Templates	Maler
+	Text:	Tekst:
+	The passwords don't match.	Passordene er ikke like.
+	This document has no bookmarks.	Dette dokumentet har ingen bokmerker.
+	Thumbnails	Miniatyrbilder
+	Total	Totalt
+	Translate	Oversett
+	Type Tool	Tekstverktøy
+	Typewriter	Skrivemaskin
+	Typing	Skriving
+	Undo {action}	Angre {action}
+	Union	Union
+	UPPERCASE	STORE BOKSTAVER
+	User	Bruker
+	Value	Verdi
+	Value:	Verdi:
+	Vertical Alignment	Loddrett justering
+	Voice	Tale
+	Warnings	Advarsler
+	Watermark	Vannmerke
+	Words	Ord
+	yesterday	i går
+	Your changes will be lost if you don't save them.	Endringene dine går tapt hvis du ikke lagrer dem.
+	{n} files	{n} filer
+	{n} h ago	for {n} t siden
+	{n} min ago	for {n} min siden
+	−Bin	−Bin
+	● Recording	● Opptak
+@msg	Couldn't open {name}: {e}	Kunne ikke åpne {name}: {e}
+@plural	{n} byte|{n} bytes	{n} byte|{n} byte
+@plural	{n} commit|{n} commits	{n} commit|{n} commits
+	Extra bold	Ekstra fet
+	Open as Smart Object	Åpne som smartobjekt
+	Sharpen amount	Skjerpingsmengde
+	New Document from State	Opprett nytt dokument fra gjeldende tilstand
+	Resize for AI editing	Endre størrelse for AI-redigering
+cameraData	Image Size	Bildestørrelse
+cameraData	Orientation	Retning
+cameraData	Resolution	Oppløsning

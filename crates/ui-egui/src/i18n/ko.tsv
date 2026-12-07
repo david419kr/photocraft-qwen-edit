@@ -1,5 +1,4 @@
-# Integration 0.23.0: retained fork wording plus translated new source labels.
-# craft-i18n e02939ef009218e81c44e8ec001fbb7603461de4 with fork overrides from 05d1bbbbcc6da1bea29b205831ddd25bfd798bf9.
+# PhotoCraft v0.24.1: craft-i18n e56d26244bbac099bfd42e23fb12f78a4be418a7 with retained fork overrides.
 # MIT OR Apache-2.0; see LICENSE-translations.txt and ATTRIBUTION.md.
 	% of all commits	전체 커밋 대비 %
 	(No neutral color exists for {mode} mode.)	({mode} 모드에는 중립 색상이 없습니다.)
@@ -36,6 +35,7 @@
 	300%	300%
 	31 by 31 Average	31 × 31 평균
 	32 Bits/Channel	32비트/채널
+	32 bit	32비트
 	32 bit (float)	32비트(부동 소수점)
 	32 bits/pixel	32비트/픽셀
 	32-bit Preview Options	32비트 미리 보기 옵션
@@ -4534,3 +4534,363 @@ smartSvg	AI/PDF/EPS contents will be edited as SVG. Saving replaces the embedded
 	Delete the currently selected count group	현재 선택한 개수 그룹 삭제
 	Toggle Character and Paragraph panels	문자 및 단락 패널 표시 전환
 	Toggle visibility of count group	개수 그룹 표시 전환
+	Rotate View Left	보기를 왼쪽으로 회전
+	Rotate View Right	보기를 오른쪽으로 회전
+	(Custom)	(사용자 정의)
+	1 file	파일 1개
+	24 bit	24비트
+	Accessibility	접근성
+	Accurate	정확
+	Actual Size	실제 크기
+	Add a comment	댓글 추가
+	Add Guide	안내선 추가
+	Adjust	조정
+	Align center	가운데 정렬
+	Align Left	왼쪽 정렬
+	Align left	왼쪽 정렬
+	Align Right	오른쪽 정렬
+	Align right	오른쪽 정렬
+	Align Text	텍스트 맞춤
+	Align to Selection	선택 영역에 정렬
+	Alignment:	맞춤:
+	All Categories	모든 범주
+	All files	모든 파일
+	All pages	모든 페이지
+	Angular	각도
+	Animation	애니메이션
+	Any	하나 이상
+theme	Appearance	외관
+	Application	응용 프로그램
+	Apply Character Style	문자 스타일 적용
+	Apply to:	적용 대상:
+	Arrow	화살표
+	ArtCraft website	ArtCraft 웹사이트
+	Assign	지정
+	Audio	오디오
+	Automatically	자동으로
+	Backspace	Backspace
+	Bar	세로줄
+	Baseline Shift	기준선 이동
+	Black and white	흑백
+	Blending Mode	혼합 모드
+	Borders	테두리
+	Both sides	양면
+	Break Link	링크 끊기
+	Brown	갈색
+	Bullet	글머리 기호
+	Calculate	계산
+	Caption	캡션
+	Case Sensitive	대소문자 구분
+	Category:	범주:
+	Centered	가운데 맞춤
+	Chamfer	모따기
+	Change Case	대소문자 변경
+	Characters	문자
+	Choose…	선택…
+	City	도시
+	Clipping Mask	클리핑 마스크
+	CMYK:	CMYK:
+	Collate	한 부씩 인쇄
+	Color Space	색상 공간
+	Colors:	색상:
+	Colour	색상
+	Columns:	열:
+	Combine	결합
+	Commands:	명령:
+	Comment	주석
+	Comments	댓글
+	Community	커뮤니티
+	Comparison	비교
+	Composite	합성
+	Contains	포함
+	Convert	변환
+	Copies:	매수:
+	Country	국가/지역
+	Current	현재
+	Current page	현재 페이지
+	Current Time	현재 시간
+	Curvature	곡률
+	Customize…	사용자 지정…
+	Date Created	만든 날짜
+	Date format	날짜 형식
+	Dates	날짜
+	Decrease Font Size	글꼴 크기 줄이기
+	Delete Mask	마스크 삭제
+	Delete Style	스타일 삭제
+	Deleted	삭제됨
+	Delete…	삭제…
+	Descending	내림차순
+	Description:	설명:
+	Destination:	대상:
+	Diameter	지름
+	Digits	숫자
+	Dimensions	치수
+	Direction:	방향:
+	Discard	삭제
+	Double-click	더블클릭
+	Download	다운로드
+	Draw	그리기
+	Duration	길이
+	Dutch	네덜란드어
+	Dynamic	동적
+	Dynamics	다이내믹
+	Edit Original	원본 편집
+	Editing	편집
+	Edit…	편집…
+	Ellipsis	줄임표
+	Em Dash	엠 대시
+	Em Space	엠 공백
+	Embed	포함
+	En Dash	엔 대시
+	En Space	엔 공백
+	Enable	사용
+	Endpoint	끝점
+	Enter	Enter
+	Even pages only	짝수 페이지에만
+	Example: {sample}	예: {sample}
+	Export Options	내보내기 옵션
+	Export PDF	PDF 내보내기
+	Exported to {path}	{path}(으)로 내보냄
+	Expression	식
+	Extract	추출
+	Fast	빠름
+	Favorites	즐겨찾기
+	Field	필드
+	Field properties	필드 속성
+	Fields	필드
+	Fields:	필드:
+	File Format	파일 형식
+	File Size	파일 크기
+	Find	찾기
+	Find and Replace	찾기 및 바꾸기
+	Find Next	다음 찾기
+	Find:	찾기:
+	Find…	찾기…
+	Finish	마침
+	Flash	플래시
+	Flatten	병합
+	Font Size	글꼴 크기
+	Font:	글꼴:
+	Fonts	글꼴
+	Format:	서식:
+	French	프랑스어
+	Geometry	기하학
+	German	독일어
+	Graphic	그래픽
+	Groups	그룹
+	Headings	제목
+	Hidden	숨김
+	Hidden text	숨겨진 텍스트
+	Hide Grid	격자 숨기기
+	Hindi	힌디어
+	Hollow	속이 빈
+	Hue Shift	색조 이동
+	Hyphenation	하이픈 넣기
+	Icon	아이콘
+	Images	이미지
+	Import…	가져오기…
+	Increase Font Size	글꼴 크기 키우기
+	Index	색인
+	Insert	삽입
+	Inspect Document	문서 검사
+	Interface Language	인터페이스 언어
+	Interface language	인터페이스 언어
+	Interface Theme	인터페이스 테마
+	Intersect	교차
+	Intersection	교집합
+	Isolate	격리
+	Italian	이탈리아어
+	Japanese	일본어
+	Join	결합
+	Join our Discord	Discord 참여하기
+	just now	방금
+	Keep:	유지:
+	Korean	한국어
+	Language:	언어:
+	Layout:	레이아웃:
+	Left to Right	왼쪽에서 오른쪽
+	Less	간단히
+	Level 1	레벨 1
+	Level 2	레벨 2
+	Level 3	레벨 3
+	Level 4	레벨 4
+	Libraries	라이브러리
+	Library	라이브러리
+	Line spacing	줄 간격
+	Links	링크
+	List View	목록 보기
+	lowercase	소문자
+	Magnification	확대/축소 비율
+	Margins	여백
+	Masks	마스크
+	Measure	길이 분할
+	Merge	병합
+	Merge Cells	셀 병합
+	Method:	방법:
+	Middle	가운데
+	Missing	없음
+	Modified	수정됨
+	Mono	모노
+	More	더 보기
+	Navigation	탐색
+	New from Template	템플릿에서 새로 만들기
+	Next Change	다음 변경 내용
+	Next Page	다음 페이지
+	Next page	다음 페이지
+	No Document	문서 없음
+	No limit	제한 없음
+	No matches.	일치하는 항목이 없습니다.
+	No results	결과 없음
+	No Selection	선택 항목 없음
+	No selection	선택 항목 없음
+	Nonbreaking Space	줄 바꿈 방지 공백
+	Not available	사용할 수 없음
+	Object	개체
+	Odd pages only	홀수 페이지에만
+	Offline	오프라인
+	Offset:	간격 띄우기:
+	Omit	생략
+	On	켜기
+	Options…	옵션…
+	Orientation:	방향:
+	Outline	윤곽선
+	Overlap:	겹침:
+	Page	페이지
+	Page {page} of {pages}	{page}/{pages} 페이지
+	Pages	페이지
+	Panel	패널
+	Password	암호
+	Path:	패스:
+	Pen	펜
+	Pink	분홍
+	Polygon	다각형
+	Polyline	폴리선
+	Portuguese	Português
+	Position:	위치:
+	Preferences…	환경 설정…
+	Prefix	접두사
+	Previous Change	이전 변경 내용
+	Previous Page	이전 페이지
+	Previous page	이전 페이지
+	Printer:	프린터:
+	Printing	인쇄
+	Protect	보호
+	PRs	PR
+	Pyramid	피라미드
+	Rays	광선
+	Ready	준비됨
+	Recent Colors	최근 색상
+	Recent Files	최근 파일
+	Recover	복구
+	Refresh	새로 고침
+	Relaxed	느슨함
+	Reload	다시 로드
+	Rename Style	스타일 이름 바꾸기
+	Replace:	바꾸기:
+	Reply	답글
+	Report	보고서
+	Reset…	재설정…
+	Review	검토
+	RGB:	RGB:
+	Rotation:	회전:
+	Rounded Rectangle	둥근 사각형
+	Russian	러시아어
+	Sample Size	샘플 크기
+	Save as Template	템플릿으로 저장
+	Save as Template…	템플릿으로 저장…
+	Security	보안
+	Segments	세그먼트
+	Select Objects	개체 선택
+	Selected pages	선택한 페이지
+	Selection Tool	선택 도구
+	Sensitivity	감도
+	Set	설정
+	Set as Default	기본값으로 설정
+	Settings:	설정:
+	Shape Effects	모양 효과
+	Share	공유
+	Shortcut	단축키
+	Shortcuts	단축키
+	Show Rulers	눈금자 표시
+	Show Tool Tips	도구 설명 표시
+	Simplify	단순화
+	Slice	분할
+	Snap to Grid	격자에 스냅
+	Source code on GitHub	GitHub 소스 코드
+	Spaces	공백
+	Spacing:	간격:
+	Spanish	Español
+	Special	특수
+	Spelling	맞춤법
+	Split	나누기
+	Stacked	누적
+	Start at:	시작 번호:
+	Status	상태
+	Status Bar	상태 표시줄
+	Stroke Color	선 색상
+	Style:	스타일:
+	Subscript	아래 첨자
+	Subtitle	부제
+	Summary	요약
+	Superscript	위 첨자
+	Symbol	기호
+	Tab	탭
+	Table style	표 스타일
+	Tables	표
+	Tabs	탭
+	Templates	템플릿
+	Text:	텍스트:
+	The passwords don't match.	암호가 일치하지 않습니다.
+	Thumbnails	썸네일
+	Tilt	기울이기
+	Time	시간
+	Timecode	타임코드
+	Title	제목
+	Toolbars	도구 모음
+	Total	합계
+	Translate	번역
+	Type Tool	문자 도구
+	Typewriter	타자기
+	Typing	문자 입력
+	Undo {action}	{action} 실행 취소
+	Union	합집합
+	Unlock	잠금 해제
+	Update	업데이트
+	UPPERCASE	대문자
+	User	사용자
+	Value	값
+	Value:	값:
+	Vertical Alignment	세로 정렬
+	Voice	음성
+	Warning	경고
+	Warnings	경고
+	Watermark	워터마크
+	Width and Height	너비와 높이
+	Words	단어
+	Workspaces	작업 영역
+	Your changes will be lost if you don't save them.	저장하지 않으면 변경 사항이 사라집니다.
+	{n} files	파일 {n}개
+	{n} h ago	{n}시간 전
+	{n} min ago	{n}분 전
+	−Bin	−Bin
+	● Recording	● 녹화 중
+@msg	Couldn't open {name}: {e}	{name}을(를) 열 수 없습니다: {e}
+@plural	{n} byte|{n} bytes	{n}바이트
+@plural	{n} commit|{n} commits	커밋 {n}개
+	Open as Smart Object	스마트 오브젝트로 열기
+	Sharpen amount	선명 효과 양
+	New Document from State	현재 상태로 새 문서 만들기
+	Delete State	작업 내역 상태 삭제
+	Bgr	파랑·초록·빨강(BGR)
+	Data Order	데이터 순서
+	Encoding Gamma	인코딩 감마
+	Match Best Profile	가장 적합한 프로필 선택
+	Pin Space	핀 좌표계
+	Profile Path	프로필 경로
+	Profile Xml	프로필 XML
+	Table Order	테이블 순서
+cameraData	Owner	카메라 소유자
+cameraData	Image Size	이미지 크기
+cameraData	Orientation	방향
+cameraData	Resolution	해상도
+cameraData	Flash	플래시

@@ -4,7 +4,7 @@
 
 use crate::common;
 use common::*;
-use photocraft_codecs::*;
+use craft_image_codecs::*;
 
 fn with_tags(layout: ChannelLayout, sample: SampleType) -> Image {
     let mut img = synth(9, 7, layout, sample, 5, 0.3);
@@ -41,26 +41,29 @@ fn tags_round_trip_through_the_encoder() {
     }
 }
 
+/// Extra planes keep their native bytes and order beside colour and alpha samples.
 #[test]
 fn extra_samples_round_trip() {
     for (layout, sample) in [
         (ChannelLayout::Rgb, SampleType::U8),
         (ChannelLayout::Rgba, SampleType::U8),
         (ChannelLayout::Gray, SampleType::U16),
+        (ChannelLayout::Rgba, SampleType::U16),
+        (ChannelLayout::Rgb, SampleType::F32),
         (ChannelLayout::Cmyk, SampleType::F32),
     ] {
         let mut img = synth(4, 3, layout, sample, 2, 0.4);
         let n = 4 * 3;
         let b = sample.bytes();
         let data: Vec<u8> = (0..n * b).map(|i| (i * 17) as u8).collect();
-        img.meta.extra_samples = vec![ExtraSample { kind: 0, data: data.clone() }];
-        let bytes = encode(&img, Format::Tiff, &EncodeOptions::default()).unwrap();
-        let back = decode(&bytes).unwrap();
-        assert_eq!(back.layout(), layout, "{layout:?} {sample:?}");
-        assert_eq!(back.data(), img.data(), "{layout:?} {sample:?}");
-        assert_eq!(back.meta.extra_samples.len(), 1, "{layout:?} {sample:?}");
-        assert_eq!(back.meta.extra_samples[0].kind, 0, "{layout:?} {sample:?}");
-        assert_eq!(back.meta.extra_samples[0].data, data, "{layout:?} {sample:?}");
+        for count in [1usize, 2] {
+            img.meta.extra_samples = (0..count).map(|k| ExtraSample { kind: 0, data: data.iter().map(|v| v.wrapping_add((k * 41) as u8)).collect() }).collect();
+            let bytes = encode(&img, Format::Tiff, &EncodeOptions::default()).unwrap();
+            let back = decode(&bytes).unwrap();
+            assert_eq!(back.layout(), layout, "{layout:?} {sample:?}");
+            assert_eq!(back.data(), img.data(), "{layout:?} {sample:?}");
+            assert_eq!(back.meta.extra_samples, img.meta.extra_samples, "{layout:?} {sample:?} {count} planes");
+        }
     }
 }
 
@@ -218,13 +221,12 @@ fn a_wrong_sized_plane_is_refused_before_a_sample_type_conversion() {
 }
 
 /// Extra samples count against `max_alloc` with the image (their interleaved buffer and the
-/// planes split from it): a budget that holds the RGB image and one strip's decode scratch but not
-/// sixteen extra planes opens the image without them, with a warning, instead of allocating past
-/// it.
+/// planes split from it): a budget that holds the RGB image but not sixteen extra planes opens
+/// the image without them, with a warning, instead of allocating past it.
 #[test]
 fn extra_samples_count_against_the_allocation_limit() {
-    // Big enough for several strips (about 1 MB each). Each strip of all 19 samples is decoded
-    // through a scratch buffer that counts against the budget too: 1 MiB more than the image.
+    // Big enough for several strips (about 1 MB each): one strip of all 19 samples fits the budget
+    // of the image alone, as in real files.
     let (w, h) = (1024u32, 1024u32);
     let n = (w * h) as usize;
     let mut img = synth(w, h, ChannelLayout::Rgb, SampleType::U8, 1, 0.0);
@@ -233,21 +235,18 @@ fn extra_samples_count_against_the_allocation_limit() {
     let with = |max_alloc: u64| decode_with(&bytes, &DecodeOptions { limits: Limits { max_alloc, ..Limits::default() }, ..DecodeOptions::default() });
     // RGB is 3 bytes a pixel; the extra samples add 2 x 16 more.
     let image_only = 3 * n as u64;
-    let strip_room = 1u64 << 20;
     let with_extras = (3 + 2 * MAX_EXTRA_SAMPLES as u64) * n as u64;
     let back = with(with_extras).expect("everything fits");
     assert_eq!(back.meta.extra_samples.len(), MAX_EXTRA_SAMPLES);
     assert!(back.warnings.is_empty());
     // The image fits, its extra samples don't: it opens as before they were read, with a warning.
-    for max_alloc in [image_only + strip_room, with_extras - 1] {
+    for max_alloc in [image_only, with_extras - 1] {
         let only = with(max_alloc).expect("the image alone fits");
         assert!(only.meta.extra_samples.is_empty());
         assert_eq!(only.warnings, vec![DecodeWarning::ExtraSamplesDropped { format: Format::Tiff, count: MAX_EXTRA_SAMPLES as u32 }]);
         assert_eq!(only.data(), back.data());
     }
     assert!(matches!(with(image_only - 1), Err(CodecError::LimitExceeded(_))), "the image itself must still fit");
-    // The image fits but a strip's scratch beside it doesn't: refused, not decoded past the budget.
-    assert!(matches!(with(image_only), Err(CodecError::LimitExceeded(_))), "the strip scratch counts too");
 }
 
 /// The value field of a little-endian classic TIFF's ExtraSamples entry (tag 338, SHORT) holding

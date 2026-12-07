@@ -1,5 +1,4 @@
-# Integration 0.23.0: retained fork wording plus translated new source labels.
-# craft-i18n e02939ef009218e81c44e8ec001fbb7603461de4 with fork overrides from 05d1bbbbcc6da1bea29b205831ddd25bfd798bf9.
+# PhotoCraft v0.24.1: craft-i18n e56d26244bbac099bfd42e23fb12f78a4be418a7 with retained fork overrides.
 # MIT OR Apache-2.0; see LICENSE-translations.txt and ATTRIBUTION.md.
 	% of all commits	% מכל הקומיטים
 	(No neutral color exists for {mode} mode.)	(אין צבע נייטרלי למצב {mode}.)
@@ -41,6 +40,7 @@
 	300%	300%
 	31 by 31 Average	ממוצע 31 על 31
 	32 Bits/Channel	32 סיביות/ערוץ
+	32 bit	32 סיביות
 	32 bit (float)	32 סיביות (נקודה צפה)
 	32 bits/pixel	32 סיביות/פיקסל
 	32-bit Preview Options	אפשרויות תצוגה מקדימה של 32 סיביות
@@ -4827,3 +4827,181 @@ navigator	Zoom	תקריב
 	Delete the currently selected count group	מחיקת קבוצת הספירה שנבחרה כעת
 	Toggle Character and Paragraph panels	הצגה או הסתרה של החלוניות תו ופסקה
 	Toggle visibility of count group	הצגה או הסתרה של קבוצת הספירה
+	(Custom)	(מותאם אישית)
+	Accessibility	נגישות
+	Add a comment	הוספת הערה
+	Adjust	התאמה
+	Align Left	יישור לשמאל
+	Align Right	יישור לימין
+	Align Text	יישור טקסט
+	Alignment:	יישור:
+	All files	כל הקבצים
+	All pages	כל העמודים
+	Animation	הנפשה
+	Apply Character Style	החלת סגנון תווים
+	Apply to:	החלה על:
+	Arrow	חץ
+	Arrows	חצים
+	Ascending	בסדר עולה
+	Assign	הקצאה
+	Auto ({percent}%)	אוטומטי ({percent}%)
+	Backspace	Backspace
+	Bar	פס
+	Borders	גבולות
+	Break Link	ניתוק קישור
+	Bullet	תבליט
+	Centered	ממורכז
+	Change Case	שינוי רישיות
+	Characters	תווים
+	Colors:	צבעים:
+	Columns:	עמודות:
+	Combine	שילוב
+	Commands:	פקודות:
+	Comment	הערה
+	Comments	הערות
+	Comparison	השוואה
+	Contains	מכיל
+	Convert	המרה
+	Current page	העמוד הנוכחי
+	Customize…	התאמה אישית…
+	Date format	תבנית תאריך
+	Decrease Font Size	הקטנת גודל הגופן
+	Delete Style	מחיקת סגנון
+	Deleted	נמחק
+	Descending	בסדר יורד
+	Description:	תיאור:
+	Direction:	כיוון:
+	Draw	ציור
+	Dutch	הולנדית
+	Editing	עריכה
+	Ellipsis	שלוש נקודות
+	Em Dash	מקף ארוך
+	Em Space	רווח Em
+	En Dash	מקף בינוני
+	En Space	רווח En
+	Envelope DL	מעטפה DL
+	Even pages only	עמודים זוגיים בלבד
+	Example: {sample}	דוגמה: {sample}
+	Export PDF	ייצוא PDF
+	Expression	ביטוי
+	Field	שדה
+	Field properties	מאפייני שדה
+	Fields	שדות
+	Fields:	שדות:
+	Find and Replace	חיפוש והחלפה
+	Find Next	חיפוש הבא
+	Find:	חיפוש:
+	Font Size	גודל גופן
+	Font:	גופן:
+	Fonts	גופנים
+	Format:	עיצוב:
+	Geometry	גאומטריה
+	Graphic	גרפיקה
+	Headings	כותרות
+	Hidden text	טקסט מוסתר
+	Hindi	הינדי
+	Hollow	חלול
+	Hyphenation	מיקוף
+	Increase Font Size	הגדלת גודל גופן
+	Index	אינדקס
+	Insert	הוספה
+	Inspect Document	בדיקת מסמך
+	Interface language	שפת הממשק
+	Interface Theme	ערכת נושא לממשק
+	Intersection	חיתוך
+	Italian	איטלקית
+	Japanese	יפנית
+	Korean	קוריאנית
+	Level 1	רמה 1
+	Level 2	רמה 2
+	Level 3	רמה 3
+	Level 4	רמה 4
+	Line spacing	מרווח בין שורות
+	Links	קישורים
+	lowercase	אותיות קטנות
+	Margins	שוליים
+	Merge	מיזוג
+	Merge Cells	מיזוג תאים
+	Navigation	ניווט
+	New from Template	חדש מתבנית
+	Next Change	השינוי הבא
+	Next Page	העמוד הבא
+	No limit	ללא הגבלה
+	Nonbreaking Space	רווח בלתי ניתן לשבירה
+	Object	אובייקט
+	Odd pages only	עמודים אי-זוגיים בלבד
+	Omit	השמטה
+	Options…	אפשרויות…
+	Outline	חלוקה לרמות
+	Page	עמוד
+	Page {page} of {pages}	עמוד {page} מתוך {pages}
+	Pages	עמודים
+	Password	סיסמה
+	Position:	מיקום:
+	Previous Change	השינוי הקודם
+	Previous Page	העמוד הקודם
+	Printing	הדפסה
+	Protect	הגנה
+	PRs	בקשות משיכה
+	Pyramid	פירמידה
+	Recent Colors	צבעים אחרונים
+	Recover	שחזור
+	Refresh	רענון
+	Relaxed	מרווח
+	Rename Style	שינוי שם סגנון
+	Replace:	החלפה:
+	Reply	תשובה
+	Report	דוח
+	Reset…	איפוס…
+	Review	סקירה
+	Rotation:	סיבוב:
+	Rounded Rectangle	מלבן מעוגל
+	Russian	רוסית
+	Save as Template	שמירה כתבנית
+	Select Objects	בחירת אובייקטים
+	Selected pages	עמודים נבחרים
+	Set	קביעה
+	Set as Default	הגדרה כברירת מחדל
+	Shape Effects	אפקטים של צורה
+	Share	שיתוף
+	Sort by	מיון לפי
+	Spaces	רווחים
+	Special	מיוחד
+	Spelling	איות
+	Split	פיצול
+	Stacked	מוערם
+	Start at:	התחלה ב:
+	Status Bar	שורת המצב
+	Style:	סגנון:
+	Subtitle	כותרת משנה
+	Symbol	סמל
+	Tab	Tab
+	Table style	סגנון טבלה
+	Tables	טבלאות
+	Tabs	טאבים
+	Templates	תבניות
+	Text	טקסט
+	Text:	טקסט:
+	The passwords don't match.	הסיסמאות אינן תואמות.
+	This document has no bookmarks.	אין סימניות במסמך זה.
+	Total	סה"כ
+	Translate	תרגום
+	Typing	הקלדה
+	Undo {action}	ביטול {action}
+	Union	איחוד
+	UPPERCASE	אותיות גדולות
+	Value	ערך
+	Vertical Alignment	יישור אנכי
+	Voice	קול
+	Watermark	סימן מים
+	Words	מילים
+	Your changes will be lost if you don't save them.	השינויים יאבדו אם לא יישמרו.
+@plural	{n} commit|{n} commits	{n} קומיט|{n} קומיטים|{n} קומיטים
+	Extra bold	מודגש מאוד
+	Open as Smart Object	פתח כאובייקט חכם
+	Sharpen amount	מידת חידוד
+	New Document from State	צור מסמך חדש מהמצב הנוכחי
+	Resize for AI editing	שינוי גודל לעריכה באמצעות בינה מלאכותית
+cameraData	Image Size	גודל תמונה
+cameraData	Orientation	כיוון
+cameraData	Resolution	רזולוציה

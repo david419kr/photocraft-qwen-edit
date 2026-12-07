@@ -79,18 +79,28 @@ pub(super) fn split_extra_samples(
     Ok(out)
 }
 
+/// The smallest piece of a buffer one worker zeroes. Without a floor, rayon splits a byte
+/// iterator down to single bytes when workers steal from each other, and on a pool with a hundred
+/// or more workers the nested splits overflow a worker's 2 MiB stack.
+#[cfg(not(target_arch = "wasm32"))]
+const ZERO_PIECE: usize = 1 << 20;
+
+/// Appends `len` zero bytes to `v` on all cores, in pieces of at least [`ZERO_PIECE`] bytes.
+#[cfg(not(target_arch = "wasm32"))]
+fn extend_zeros(v: &mut Vec<u8>, len: usize) {
+    use rayon::prelude::*;
+    v.par_extend(rayon::iter::repeat_n(0u8, len).with_min_len(ZERO_PIECE));
+}
+
 /// A zero-filled buffer, allocated fallibly. On native targets the zeroing (and the first
 /// touch of every page, which dominates on a fresh multi-hundred-megabyte buffer) is spread over
 /// all cores.
 pub(super) fn zeroed(len: usize) -> Result<Vec<u8>, CodecError> {
     let mut v = Vec::new();
     v.try_reserve_exact(len).map_err(|_| CodecError::LimitExceeded(format!("cannot allocate {len} bytes for the image")))?;
+    // The capacity is already there: this only writes the zeros.
     #[cfg(not(target_arch = "wasm32"))]
-    {
-        use rayon::prelude::*;
-        // The capacity is already there: this only writes the zeros.
-        v.par_extend(rayon::iter::repeat_n(0u8, len));
-    }
+    extend_zeros(&mut v, len);
     #[cfg(target_arch = "wasm32")]
     v.resize(len, 0);
     Ok(v)
@@ -104,10 +114,7 @@ pub(super) fn refill_zeroed(mut v: Vec<u8>, len: usize) -> Result<Vec<u8>, Codec
     }
     v.clear();
     #[cfg(not(target_arch = "wasm32"))]
-    {
-        use rayon::prelude::*;
-        v.par_extend(rayon::iter::repeat_n(0u8, len));
-    }
+    extend_zeros(&mut v, len);
     #[cfg(target_arch = "wasm32")]
     v.resize(len, 0);
     Ok(v)
@@ -127,45 +134,10 @@ impl std::ops::Add for Tally {
     }
 }
 
-/// Bytes an open `tiff` decoder keeps per chunk: its offset and its byte count, as `u64`s.
-pub(super) const DECODER_BYTES_PER_CHUNK: u64 = 16;
-
-/// Threads the band decode may run on.
-pub(super) fn worker_threads() -> usize {
-    #[cfg(not(target_arch = "wasm32"))]
-    return rayon::current_num_threads().max(1);
-    #[cfg(target_arch = "wasm32")]
-    return 1;
-}
-
-/// How many band workers, each holding `per_worker` bytes, fit in `max_alloc` beside the `held`
-/// bytes already allocated (at most `threads`, at least one), or a limit error when none does.
-pub(super) fn budget_workers(held: u64, per_worker: u64, max_alloc: u64, threads: usize) -> Result<usize, CodecError> {
-    let threads = threads.max(1);
-    let room = max_alloc.saturating_sub(held);
-    let fit = room.checked_div(per_worker).map_or(threads, |n| usize::try_from(n).unwrap_or(usize::MAX));
-    if fit == 0 {
-        return Err(CodecError::LimitExceeded(format!(
-            "decoding needs {per_worker} bytes of strip or tile scratch beside {held} bytes of image, exceeding max_alloc {max_alloc}"
-        )));
-    }
-    Ok(fit.min(threads))
-}
-
-/// Bands each parallel task decodes, one after the other: one band per task when every thread
-/// may hold a worker, else the bands split into `workers` runs so that no more than `workers`
-/// decoders and scratch buffers are ever alive at once.
-#[cfg_attr(target_arch = "wasm32", allow(dead_code))]
-fn bands_per_task(bands: usize, workers: usize, threads: usize) -> usize {
-    if workers >= threads { 1 } else { bands.div_ceil(workers.max(1)).max(1) }
-}
-
 /// Decodes the bands from `first` on into `data` (`band_bytes` each), in parallel on native
-/// targets (one decoder and scratch buffer per worker, at most `workers` of them at once).
-/// `extra` receives samples that are not part of the colour image, `extra_band` bytes per band,
-/// when it is non-empty.
+/// targets (one decoder and scratch buffer per worker). `extra` receives samples that are not
+/// part of the colour image, `extra_band` bytes per band, when it is non-empty.
 #[cfg(not(target_arch = "wasm32"))]
-#[allow(clippy::too_many_arguments)]
 pub(super) fn decode_bands(
     p: &Prepared,
     b: &[u8],
@@ -174,37 +146,36 @@ pub(super) fn decode_bands(
     first: usize,
     extra: &mut [u8],
     extra_band: usize,
-    workers: usize,
 ) -> Result<Tally, CodecError> {
     use rayon::prelude::*;
-    let band_bytes = band_bytes.max(1);
-    let per_task = bands_per_task(data.len().div_ceil(band_bytes), workers, worker_threads());
-    let task_bytes = band_bytes.saturating_mul(per_task);
-    let init = || p.open(b).map(|d| (d, Vec::new())).map_err(|e| e.to_string());
-    let task_first = |t: usize| first.saturating_add(t.saturating_mul(per_task));
     if extra.is_empty() {
         return data
-            .par_chunks_mut(task_bytes)
+            .par_chunks_mut(band_bytes.max(1))
             .enumerate()
-            .map_init(init, |worker, (t, task)| {
-                let (dec, scratch) = worker.as_mut().map_err(|e| err(e.clone()))?;
-                decode_task(&p.lay, dec, scratch, task_first(t), task, band_bytes, None, extra_band)
-            })
+            .map_init(
+                || p.open(b).map(|d| (d, Vec::new())).map_err(|e| e.to_string()),
+                |worker, (i, band)| {
+                    let (dec, scratch) = worker.as_mut().map_err(|e| err(e.clone()))?;
+                    decode_band(&p.lay, dec, scratch, first + i, band, None)
+                },
+            )
             .try_reduce(Tally::default, |a, b| Ok(a + b));
     }
-    data.par_chunks_mut(task_bytes)
-        .zip(extra.par_chunks_mut(extra_band.max(1).saturating_mul(per_task)))
+    data.par_chunks_mut(band_bytes.max(1))
+        .zip(extra.par_chunks_mut(extra_band.max(1)))
         .enumerate()
-        .map_init(init, |worker, (t, (task, extra_task))| {
-            let (dec, scratch) = worker.as_mut().map_err(|e| err(e.clone()))?;
-            decode_task(&p.lay, dec, scratch, task_first(t), task, band_bytes, Some(extra_task), extra_band)
-        })
+        .map_init(
+            || p.open(b).map(|d| (d, Vec::new())).map_err(|e| e.to_string()),
+            |worker, (i, (band, extra_band))| {
+                let (dec, scratch) = worker.as_mut().map_err(|e| err(e.clone()))?;
+                decode_band(&p.lay, dec, scratch, first + i, band, Some(extra_band))
+            },
+        )
         .try_reduce(Tally::default, |a, b| Ok(a + b))
 }
 
 /// Decodes the bands from `first` on into `data` (`band_bytes` each), one after the other.
 #[cfg(target_arch = "wasm32")]
-#[allow(clippy::too_many_arguments)]
 pub(super) fn decode_bands(
     p: &Prepared,
     b: &[u8],
@@ -213,34 +184,18 @@ pub(super) fn decode_bands(
     first: usize,
     extra: &mut [u8],
     extra_band: usize,
-    _workers: usize,
 ) -> Result<Tally, CodecError> {
     let mut dec = p.open(b)?;
     let mut scratch = Vec::new();
-    let extra = if extra.is_empty() { None } else { Some(extra) };
-    decode_task(&p.lay, &mut dec, &mut scratch, first, data, band_bytes.max(1), extra, extra_band)
-}
-
-/// Decodes the consecutive bands in `task` (the first is band `b0`), one after the other.
-#[allow(clippy::too_many_arguments)]
-fn decode_task(
-    lay: &Layout,
-    dec: &mut Decoder<Patched<'_>>,
-    scratch: &mut Vec<u8>,
-    b0: usize,
-    task: &mut [u8],
-    band_bytes: usize,
-    extra: Option<&mut [u8]>,
-    extra_band: usize,
-) -> Result<Tally, CodecError> {
     let mut tally = Tally::default();
-    let mut extra = extra.map(|e| e.chunks_mut(extra_band.max(1)));
-    for (i, band) in task.chunks_mut(band_bytes.max(1)).enumerate() {
-        let extra_band = match extra.as_mut() {
-            Some(bands) => Some(bands.next().ok_or_else(|| err("extra-sample band out of range"))?),
-            None => None,
-        };
-        tally = tally + decode_band(lay, dec, scratch, b0.saturating_add(i), band, extra_band)?;
+    if extra.is_empty() {
+        for (i, band) in data.chunks_mut(band_bytes.max(1)).enumerate() {
+            tally = tally + decode_band(&p.lay, &mut dec, &mut scratch, first + i, band, None)?;
+        }
+        return Ok(tally);
+    }
+    for (i, (band, extra_band)) in data.chunks_mut(band_bytes.max(1)).zip(extra.chunks_mut(extra_band.max(1))).enumerate() {
+        tally = tally + decode_band(&p.lay, &mut dec, &mut scratch, first + i, band, Some(extra_band))?;
     }
     Ok(tally)
 }
@@ -560,37 +515,20 @@ fn finish_band(lay: &Layout, band: &mut [u8]) {
     }
 }
 
-#[cfg(test)]
-mod scratch_budget {
-    use super::{CodecError, bands_per_task, budget_workers};
+#[cfg(all(test, not(target_arch = "wasm32")))]
+mod zeroing_tests {
+    use super::{refill_zeroed, zeroed};
 
-    /// Only as many band workers run as fit beside the image, and none fitting is a limit error.
+    /// Zeroing a large buffer on a pool with many workers and small stacks: the work is split
+    /// into a bounded number of pieces, so no worker's stack fills up with nested splits.
     #[test]
-    fn workers_are_capped_by_the_room_beside_the_image() {
-        // NV-9: four threads, a 128 MiB strip scratch each, 8 MiB of image, 160 MiB of budget:
-        // one worker fits, not four.
-        let mib = 1u64 << 20;
-        assert_eq!(budget_workers(8 * mib, 128 * mib, 160 * mib, 4).unwrap(), 1);
-        assert_eq!(budget_workers(8 * mib, 32 * mib, 160 * mib, 4).unwrap(), 4);
-        assert_eq!(budget_workers(8 * mib, 32 * mib, 104 * mib, 16).unwrap(), 3);
-        assert!(matches!(budget_workers(8 * mib, 160 * mib, 160 * mib, 4), Err(CodecError::LimitExceeded(_))));
-        assert!(matches!(budget_workers(200 * mib, 1, 160 * mib, 4), Err(CodecError::LimitExceeded(_))));
-        // No scratch: every thread; no threads reported: still one worker.
-        assert_eq!(budget_workers(8 * mib, 0, 160 * mib, 4).unwrap(), 4);
-        assert_eq!(budget_workers(0, 1, u64::MAX, 0).unwrap(), 1);
-    }
-
-    /// Fewer workers than threads split the bands into at most that many consecutive runs.
-    #[test]
-    fn a_short_budget_groups_bands_into_as_many_tasks_as_workers() {
-        assert_eq!(bands_per_task(16, 4, 4), 1);
-        assert_eq!(bands_per_task(16, 8, 4), 1);
-        assert_eq!(bands_per_task(16, 1, 4), 16);
-        assert_eq!(bands_per_task(17, 3, 4), 6);
-        assert_eq!(bands_per_task(0, 0, 4), 1);
-        // Never more tasks than workers.
-        for (bands, workers) in [(1usize, 1usize), (7, 2), (100, 3), (5, 5)] {
-            assert!(bands.div_ceil(bands_per_task(bands, workers, 8)) <= workers);
-        }
+    fn zeroing_on_a_wide_pool_with_small_stacks_completes() {
+        let pool = rayon::ThreadPoolBuilder::new().num_threads(256).stack_size(256 << 10).build().unwrap();
+        let v = pool.install(|| zeroed(64 << 20)).unwrap();
+        assert!(v.len() == 64 << 20 && v.iter().all(|&b| b == 0));
+        let mut v = v;
+        v.fill(7);
+        let v = pool.install(|| refill_zeroed(v, 48 << 20)).unwrap();
+        assert!(v.len() == 48 << 20 && v.iter().all(|&b| b == 0));
     }
 }

@@ -1,5 +1,4 @@
-# Integration 0.23.0: retained fork wording plus translated new source labels.
-# craft-i18n e02939ef009218e81c44e8ec001fbb7603461de4 with fork overrides from 05d1bbbbcc6da1bea29b205831ddd25bfd798bf9.
+# PhotoCraft v0.24.1: craft-i18n e56d26244bbac099bfd42e23fb12f78a4be418a7 with retained fork overrides.
 # MIT OR Apache-2.0; see LICENSE-translations.txt and ATTRIBUTION.md.
 	% of all commits	% от всех коммитов
 	(No neutral color exists for {mode} mode.)	(Для режима «{mode}» нет нейтрального цвета.)
@@ -41,6 +40,7 @@
 	300%	300%
 	31 by 31 Average	Среднее 31 × 31
 	32 Bits/Channel	32 бита/канал
+	32 bit	32 бит
 	32 bit (float)	32 бит (float)
 	32 bits/pixel	32 бит/пиксел
 	32-bit Preview Options	Параметры предпросмотра 32 бит
@@ -4962,3 +4962,303 @@ smartSvg	AI/PDF/EPS contents will be edited as SVG. Saving replaces the embedded
 	Delete the currently selected count group	Удалить выбранную группу счётчиков
 	Toggle Character and Paragraph panels	Показать или скрыть панели «Символ» и «Абзац»
 	Toggle visibility of count group	Переключить видимость группы счётчиков
+	Rotate View Left	Повернуть вид влево
+	Rotate View Right	Повернуть вид вправо
+	(Custom)	(Настраиваемая)
+	1 file	1 файл
+	24 bit	24 бита
+	Accessibility	Специальные возможности
+	Actual Size	Реальный размер
+	Add a comment	Добавить комментарий
+	Add Guide	Добавить направляющую
+	Adjust	Настройка
+	Align center	Выровнять по центру
+	Align Left	По левому краю
+	Align left	Выровнять по левому краю
+	Align Right	По правому краю
+	Align right	Выровнять по правому краю
+	Align Text	Выравнивание текста
+	Align to Selection	Выровнять по выделению
+	Alignment:	Выравнивание:
+	All Categories	Все категории
+	All files	Все файлы
+	All pages	Все страницы
+	Angular	Угловой
+	Animation	Анимация
+	Animation effects	Эффекты анимации
+theme	Appearance	Оформление
+	Application	Приложение
+	Apply Character Style	Применить стиль символа
+	Apply to:	Применить к:
+	Arrow	Стрелка
+	ArtCraft website	Веб-сайт ArtCraft
+	Ascending	По возрастанию
+	Assign	Назначить
+	Auto ({percent}%)	Авто ({percent}%)
+	Automatically	Автоматически
+	Available	Доступно
+	Backspace	Backspace
+	Bar	Черта
+	Black and white	Чёрно-белый
+	Borders	Границы
+	Both sides	С обеих сторон
+	Break Link	Разорвать связь
+	Brown	Коричневый
+	Bullet	Маркер
+	Calculate	Вычислить
+	Category:	Категория:
+	Centered	По центру
+	Chamfer	Фаска
+	Change Case	Изменить регистр
+	Characters	Знаки
+	Check for updates	Проверить обновления
+	Close (Esc)	Закрыть (Esc)
+	Collate	Разобрать по копиям
+	Color Space	Цветовое пространство
+	Colors:	Цвета:
+	Colour	Цвет
+	Columns:	Столбцы:
+	Combine	Объединить
+	Commands:	Команды:
+	Comment	Комментарий
+	Comments	Комментарии
+	Community	Сообщество
+	Comparison	Сравнение
+	Composite	Составной
+	Contains	Содержит
+	Copies:	Копии:
+	Couldn't open {name}: {e}	Не удалось открыть {name}: {e}
+	Current page	Текущая страница
+	Curvature	Кривизна
+	Customize…	Настроить…
+	Date format	Формат даты
+	Dates	Даты
+	Decrease Font Size	Уменьшить размер шрифта
+	Delete Style	Удалить стиль
+	Deleted	Удалено
+	Descending	По убыванию
+	Description:	Описание:
+	Destination:	Назначение:
+	Dimensions	Размеры
+	Direction:	Направление:
+	Discard	Отменить
+	Double-click	Двойной щелчок
+	Download	Скачать
+	Draw	Рисование
+	Dutch	Нидерландский
+	Dynamic	Динамический
+	Edit Original	Редактировать оригинал
+	Editing	Редактирование
+	Ellipsis	Многоточие
+	Em Dash	Длинное тире
+	Em Space	Круглая шпация
+	Embed	Внедрить
+	En Dash	Среднее тире
+	En Space	Полукруглая шпация
+	Endpoint	Конечная точка
+	Enter	Enter
+	Envelope DL	Конверт DL
+	Even pages only	Только чётные страницы
+	Example: {sample}	Пример: {sample}
+	Export PDF	Экспортировать PDF
+	Exported to {path}	Экспортировано в {path}
+	Expression	Выражение
+	Extract	Извлечь
+	Favorites	Избранное
+	Field	Поле
+	Field properties	Свойства поля
+	Fields	Поля
+	Fields:	Поля:
+	Find and Replace	Найти и заменить
+	Find Next	Найти далее
+	Find:	Найти:
+	Find…	Найти…
+	Flatten	Объединить
+	Font Size	Размер шрифта
+	Font:	Шрифт:
+	Fonts	Шрифты
+	Format:	Формат:
+	French	Французский
+	Geometry	Геометрия
+	German	Немецкий
+	Graphic	Графический объект
+	Headings	Заголовки
+	Hidden text	Скрытый текст
+	High Resolution	Высокое разрешение
+	High resolution	Высокое разрешение
+	Hindi	Хинди
+	Hollow	Полый
+	Hue Shift	Сдвиг тона
+	Hyphenation	Расстановка переносов
+	Icon	Значок
+	Images	Изображения
+	Increase Font Size	Увеличить размер шрифта
+	Index	Предметный указатель
+	Insert	Вставка
+	Inspect Document	Проверить документ
+	Interface Language	Язык интерфейса
+	Interface language	Язык интерфейса
+	Interface Theme	Тема интерфейса
+	Intersect	Пересечение
+	Intersection	Пересечение
+	Isolate	Изолировать
+	Italian	Итальянский
+	Japanese	Японский
+	Join	Соединить
+	Join our Discord	Присоединяйтесь к нашему Discord
+	just now	только что
+	Keep:	Сохранять:
+	Korean	Корейский
+	Language:	Язык:
+	Later	Позже
+	Layout:	Макет:
+	Left to Right	Слева направо
+	Level 1	Уровень 1
+	Level 2	Уровень 2
+	Level 3	Уровень 3
+	Level 4	Уровень 4
+	Line spacing	Межстрочный интервал
+	Links	Связи
+	List View	Список
+	lowercase	строчные
+	Magnification	Масштаб
+	Margins	Поля
+	Merge	Объединить
+	Merge Cells	Объединить ячейки
+	Method:	Метод:
+	Missing	Отсутствует
+	Modified	Изменено
+	Mono	Моно
+	Navigation	Навигация
+	New from Template	Создать из шаблона
+	Next Change	Следующее изменение
+	Next Page	Следующая страница
+	Next page	Следующая страница
+	No limit	Без ограничения
+	No matches.	Совпадений нет.
+	No results	Ничего не найдено
+	Nonbreaking Space	Неразрывный пробел
+	Not available	Недоступно
+	Object	Объект
+	Odd pages only	Только нечётные страницы
+	Offline	Офлайн
+	Offset:	Смещение:
+	Omit	Пропустить
+	Open link	Открыть ссылку
+	Options…	Параметры…
+	Orientation:	Ориентация:
+	Outline	Контур
+	Overlap:	Перекрытие:
+	Page	Страница
+	Page {page} of {pages}	Страница {page} из {pages}
+	Pages	Страницы
+	Password	Пароль
+	Pink	Розовый
+	Polygon	Многоугольник
+	Polyline	Полилиния
+	Portuguese	Португальский
+	Position:	Положение:
+	Prefix	Префикс
+	Previous Change	Предыдущее изменение
+	Previous Page	Предыдущая страница
+	Previous page	Предыдущая страница
+	Printer:	Принтер:
+	Printing	Печать
+	Protect	Защита
+	PRs	PR
+	Pyramid	Пирамида
+	Rays	Лучи
+	Recent Colors	Последние цвета
+	Recover	Восстановить
+	Refresh	Обновить
+	Relaxed	Свободный
+	Reload	Перезагрузить
+	Rename Style	Переименовать стиль
+	Replace:	Заменить:
+	Reply	Ответить
+	Report	Отчёт
+	Reset…	Сбросить…
+	Review	Рецензирование
+	Rotation:	Поворот:
+	Rounded Rectangle	Скруглённый прямоугольник
+	Russian	Русский
+	Save as Template	Сохранить как шаблон
+	Save as Template…	Сохранить как шаблон…
+	Security	Безопасность
+	Segments	Сегменты
+	Select Objects	Выделить объекты
+	Selected pages	Выбранные страницы
+	Selection Tool	Инструмент «Выделение»
+	Set	Установить
+	Set as Default	Установить по умолчанию
+	Shape Effects	Эффекты формы
+	Share	Поделиться
+	Show Tool Tips	Показывать подсказки
+	Simplify	Упростить
+	Slice	Фрагмент
+	Sort by	Сортировать по
+	Source code on GitHub	Исходный код на GitHub
+	Spaces	Пробелы
+	Spanish	Испанский
+	Special	Специальный
+	Spelling	Орфография
+	Split	Разделить
+	Stacked	Стопкой
+	Start at:	Начать с:
+	Status	Состояние
+	Status Bar	Строка состояния
+	Style:	Стиль:
+	Subset	Подмножество
+	Subtitle	Подзаголовок
+	Summary	Сводка
+	Symbol	Символ
+	Tab	Табуляция
+	Table style	Стиль таблицы
+	Tables	Таблицы
+	Tabs	Табуляции
+	Templates	Шаблоны
+	Text:	Текст:
+	The passwords don't match.	Пароли не совпадают.
+	This document has no bookmarks.	В этом документе нет закладки.
+	Thumbnails	Миниатюры
+	Total	Всего
+	Translate	Перевести
+	Type Tool	Инструмент «Текст»
+	Typewriter	Печатная машинка
+	Typing	Ввод текста
+	Undo {action}	Отменить: {action}
+	Union	Объединение
+	UPPERCASE	ПРОПИСНЫЕ
+	User	Пользователь
+	Value	Значение
+	Value:	Значение:
+	Vertical Alignment	Вертикальное выравнивание
+	Voice	Голос
+	Warnings	Предупреждения
+	Watermark	Подложка
+	Words	Слова
+	yesterday	вчера
+	Your changes will be lost if you don't save them.	Если не сохранить, изменения будут потеряны.
+unit	{n} B	{n} Б
+	{n} files	{n} файлов
+unit	{n} GB	{n} ГБ
+unit	{n} GiB	{n} ГиБ
+	{n} h ago	{n} ч назад
+unit	{n} KB	{n} КБ
+unit	{n} KiB	{n} КиБ
+unit	{n} MB	{n} МБ
+unit	{n} MiB	{n} МиБ
+	{n} min ago	{n} мин назад
+unit	{n} TB	{n} ТБ
+unit	{n} TiB	{n} ТиБ
+	−Bin	−двоич.
+	● Recording	● Запись
+@msg	Couldn't open {name}: {e}	Не удалось открыть {name}: {e}
+@plural	{n} commit|{n} commits	{n} коммит|{n} коммита|{n} коммитов
+	Extra bold	Особо плотный
+	Open as Smart Object	Открывать как смарт-объект
+	Sharpen amount	Величина резкости
+	New Document from State	Создать новый документ из текущего состояния
+cameraData	Image Size	Размер изображения
+cameraData	Orientation	Ориентация
+cameraData	Resolution	Разрешение

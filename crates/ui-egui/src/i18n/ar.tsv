@@ -1,5 +1,4 @@
-# Integration 0.23.0: retained fork wording plus translated new source labels.
-# craft-i18n e02939ef009218e81c44e8ec001fbb7603461de4 with fork overrides from 05d1bbbbcc6da1bea29b205831ddd25bfd798bf9.
+# PhotoCraft v0.24.1: craft-i18n e56d26244bbac099bfd42e23fb12f78a4be418a7 with retained fork overrides.
 # MIT OR Apache-2.0; see LICENSE-translations.txt and ATTRIBUTION.md.
 	% of all commits	% من كل الإيداعات
 	(No neutral color exists for {mode} mode.)	(لا يوجد لون محايد لوضع {mode}.)
@@ -35,6 +34,7 @@
 	300%	300%
 	31 by 31 Average	متوسط 31 × 31
 	32 Bits/Channel	32 بت/قناة
+	32 bit	32 بت
 	32 bit (float)	32 بت (فاصلة عائمة)
 	32 bits/pixel	32 بت/بكسل
 	32-bit Preview Options	خيارات معاينة 32 بت
@@ -3904,3 +3904,200 @@ layerLabel	No Color	بلا لون
 	Delete the currently selected count group	حذف مجموعة العد المحددة حاليًا
 	Toggle Character and Paragraph panels	إظهار أو إخفاء لوحتي الحرف والفقرة
 	Toggle visibility of count group	تبديل ظهور مجموعة العد
+	(none)	(لا شيء)
+	1 file	ملف واحد
+	Accessibility	إمكانية الوصول
+	Actual Size	الحجم الفعلي
+	Add a comment	إضافة تعليق
+	Align left	محاذاة لليسار
+	Align right	محاذاة لليمين
+	Align Text	محاذاة النص
+	Alignment:	المحاذاة:
+	All files	كل الملفات
+	All pages	كل الصفحات
+	Angular	زاوي
+	Animation effects	تأثيرات الحركة
+	Application	التطبيق
+	Apply to:	تطبيق على:
+	Arrow	سهم
+	ArtCraft website	موقع ArtCraft
+	Auto ({percent}%)	تلقائي ({percent}%)
+	Automatically	تلقائياً
+	Available	متاح
+	Basic Latin	اللاتينية الأساسية
+	Black and white	أبيض وأسود
+	Both sides	الوجهان
+	Calculate	الحساب
+	Category:	الفئة:
+	Chamfer	شطف
+	Characters	الأحرف
+	Check for updates	التحقق من التحديثات
+	Choose…	اختيار…
+	Close (Esc)	إغلاق (Esc)
+	Collate	ترتيب النسخ
+	Colour	اللون
+	Combine	دمج
+	Comment	تعليق
+	Comments	التعليقات
+	Compare	مقارنة
+	Compatibility	التوافق
+	Convert	تحويل
+	Copies:	النسخ:
+	Couldn't open {name}: {e}	تعذّر فتح {name}: {e}
+	Current page	الصفحة الحالية
+	Date	تاريخ
+	Date format	تنسيق التاريخ
+	Dates	التواريخ
+	Deleted	محذوف
+	Description:	الوصف:
+	Diameter	القطر
+	Direction:	الاتجاه:
+	Discard	تجاهل
+	Display	عرض
+	Dot	نقطة
+	Double-click	نقر مزدوج
+	Download	تنزيل
+	Draw	رسم
+	Dynamic	ديناميكي
+	Editing	التحرير
+	Edit…	تحرير…
+	Endpoint	نقطة نهاية
+	Enter	إدخال
+	Even pages only	الصفحات الزوجية فقط
+	Example: {sample}	مثال: {sample}
+	Export to	تصدير إلى
+	Exported to {path}	تم التصدير إلى {path}
+	Expression	تعبير
+	Extract	استخراج
+	Field	الحقل
+	Field properties	خصائص الحقل
+	Fields	الحقول
+	Find and Replace	بحث واستبدال
+	Find…	بحث…
+	Flatten	تسطيح
+	Font:	الخط:
+	Fonts	الخطوط
+	Format:	التنسيق:
+	Full Screen	ملء الشاشة
+	Geometry	الهندسة
+	Graphic	رسم
+	Headings	العناوين
+	Hidden text	النص المخفي
+	Hide Others	إخفاء الطبقات الأخرى
+	High Resolution	دقة عالية
+	High resolution	دقة عالية
+	Icon	الأيقونة
+	Images	صور
+	Index	فهرس
+	Insert	إدراج
+	Interface Language	لغة الواجهة
+	Interface language	لغة الواجهة
+	Interface Theme	سمة الواجهة
+	Intersect	تقاطع
+	Intersection	تقاطع
+	Isolate	عزل
+	Join	وصل
+	Join our Discord	انضم إلى خادمنا على Discord
+	Join the ArtCraft Discord	انضم إلى خادم ArtCraft على Discord
+	just now	الآن
+	Justify	ضبط
+	Later	لاحقًا
+	Line spacing	تباعد الأسطر
+	List	قائمة
+	Magnification	التكبير
+	Margins	الهوامش
+	Measure	قياس
+	Merge Cells	دمج الخلايا
+	Modified	تاريخ التعديل
+	More	المزيد
+	Next Change	التغيير التالي
+	Next page	الصفحة التالية
+	No limit	بلا حد
+	No matches.	لا توجد تطابقات.
+	No results	لا نتائج
+	No selection	لا تحديد
+	Not available	غير متاح
+	Object	كائن
+	Odd pages only	الصفحات الفردية فقط
+	On	تشغيل
+	Open link	فتح الرابط
+	Options…	خيارات…
+	Orientation:	الاتجاه:
+	Outline	مخطط
+	Oval	شكل بيضاوي
+	Overlap:	التداخل:
+	Page	صفحة
+	Pages	الصفحات
+	Password	كلمة المرور
+	Percentage	نسبة مئوية
+	Pink	وردي
+	Polygon	مضلع
+	Polyline	خط متعدد
+	Preferences…	التفضيلات…
+	Prefix	البادئة
+	Previous Change	التغيير السابق
+	Previous page	الصفحة السابقة
+	Printer:	الطابعة:
+	Printing	الطباعة
+	Protect	حماية
+	PRs	طلبات السحب
+	Pyramid	هرم
+	Ready	جاهز
+	Recover	استعادة
+	Refresh	تحديث
+	Reload	إعادة تحميل
+	Reply	رد
+	Report	تقرير
+	Review	مراجعة
+	Rotation:	التدوير:
+	Save As	حفظ باسم
+	Security	الأمان
+	Select Objects	تحديد كائنات
+	Selected pages	الصفحات المحددة
+	Sensitivity	الحساسية
+	Services	الخدمات
+	Settings	الإعدادات
+	Share	مشاركة
+	Show All	إظهار الكل
+	Sort by	فرز حسب
+	Special	خاص
+	Split	تقسيم
+	Status	الحالة
+	Status Bar	شريط الحالة
+	Subset	مجموعة جزئية
+	Summary	الملخص
+	Table style	نمط الجدول
+	Tables	الجداول
+	The passwords don't match.	كلمتا المرور غير متطابقتين.
+	This document has no bookmarks.	هذا المستند لا يحتوي على إشارات مرجعية.
+	Thumbnails	المصغرات
+	Time	وقت
+	Total	الإجمالي
+	Translate	ترجمة
+	Typewriter	آلة كاتبة
+	Undo {action}	التراجع عن {action}
+	Ungroup	فك التجميع
+	Union	اتحاد
+	Unlock	إلغاء القفل
+	Update	تحديث
+	User	مستخدم
+	Value	القيمة
+	Value:	القيمة:
+	Warning	تحذير
+	Warnings	التحذيرات
+	Watermark	علامة مائية
+	Words	الكلمات
+	yesterday	أمس
+	Your changes will be lost if you don't save them.	ستفقد تغييراتك إن لم تحفظها.
+	{n} files	{n} ملفات
+	{n} h ago	قبل {n} ساعة
+	{n} min ago	قبل {n} دقيقة
+	−Bin	−Bin
+@plural	{n} byte|{n} bytes	{n} بايت|{n} بايت|{n} بايتان|{n} بايتات|{n} بايتاً|{n} بايت
+@plural	{n} commit|{n} commits	{n} إيداع|{n} إيداع|{n} إيداعان|{n} إيداعات|{n} إيداعاً|{n} إيداع
+	Open as Smart Object	فتح ككائن ذكي
+	New Document from State	إنشاء مستند جديد من الحالة الحالية
+	Resize for AI editing	تغيير الحجم للتحرير بالذكاء الاصطناعي
+cameraData	Image Size	حجم الصورة
+cameraData	Orientation	الاتجاه
+cameraData	Resolution	الدقة

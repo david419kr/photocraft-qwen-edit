@@ -1,5 +1,4 @@
-# Integration 0.23.0: retained fork wording plus translated new source labels.
-# craft-i18n e02939ef009218e81c44e8ec001fbb7603461de4 with fork overrides from 05d1bbbbcc6da1bea29b205831ddd25bfd798bf9.
+# PhotoCraft v0.24.1: craft-i18n e56d26244bbac099bfd42e23fb12f78a4be418a7 with retained fork overrides.
 # MIT OR Apache-2.0; see LICENSE-translations.txt and ATTRIBUTION.md.
 	% of all commits	Tüm commit'lerin yüzdesi
 	(No neutral color exists for {mode} mode.)	({mode} modu için nötr renk bulunmuyor.)
@@ -41,6 +40,7 @@
 	300%	300%
 	31 by 31 Average	31'e 31 Ortalama
 	32 Bits/Channel	32 Bit/Kanal
+	32 bit	32 bitlik
 	32 bit (float)	32 bitlik (kayan noktalı)
 	32 bits/pixel	32 bit/piksel
 	32-bit Preview Options	32 bit Önizleme Seçenekleri
@@ -4684,3 +4684,245 @@ smartSvg	Updates wait while another document or an editing dialog is active.	Ba�
 	Delete the currently selected count group	Seçili sayım grubunu sil
 	Toggle Character and Paragraph panels	Karakter ve Paragraf panellerini göster/gizle
 	Toggle visibility of count group	Sayım grubunun görünürlüğünü değiştir
+	Rotate View Left	Görünümü Sola Döndür
+	Rotate View Right	Görünümü Sağa Döndür
+	(Custom)	(Özel)
+	1 file	1 dosya
+	Accessibility	Erişilebilirlik
+	Actual Size	Gerçek Boyut
+	Add a comment	Yorum ekle
+	Adjust	Ayarla
+	Align Left	Sola Hizala
+	Align left	Sola hizala
+	Align Right	Sağa Hizala
+	Align right	Sağa hizala
+	Align Text	Metni Hizala
+	Alignment:	Hizalama:
+	All files	Tüm dosyalar
+	All pages	Tüm sayfalar
+	Animation	Animasyon
+	Animation effects	Animasyon efektleri
+	Any	Herhangi biri
+	Application	Uygulama
+	Apply Character Style	Karakter Stili Uygula
+	Apply to:	Uygula:
+	Arrow	Ok
+	Arrows	Oklar
+	ArtCraft website	ArtCraft web sitesi
+	Ascending	Artan
+	Assign	Ata
+	Auto ({percent}%)	Otomatik (%{percent})
+	Available	Kullanılabilir
+	Backspace	Geri Sil
+	Bar	Çubuk
+	Black and white	Siyah beyaz
+	Borders	Kenarlıklar
+	Both sides	Her iki taraf
+	Break Link	Bağlantıyı Kes
+	Bullet	Madde İşareti
+	Calculate	Hesapla
+	Category:	Kategori:
+	Centered	Ortalanmış
+	Change Case	Harf Büyüklüğünü Değiştir
+	Characters	Karakterler
+	Check for updates	Güncellemeleri denetle
+	Close (Esc)	Kapat (Esc)
+	Collate	Harmanla
+	Colors:	Renkler:
+	Colour	Renk
+	Columns:	Sütunlar:
+	Combine	Birleştir
+	Commands:	Komutlar:
+	Comment	Yorum
+	Comments	Yorumlar
+	Comparison	Karşılaştırma
+	Contains	İçerir
+	Copies:	Kopya:
+	Couldn't open {name}: {e}	{name} açılamadı: {e}
+	Current page	Geçerli sayfa
+	Customize…	Özelleştir…
+	Date format	Tarih biçimi
+	Dates	Tarihler
+	Decrease Font Size	Yazı Tipi Boyutunu Küçült
+	Delete Style	Stili Sil
+	Deleted	Silindi
+	Descending	Azalan
+	Description:	Açıklama:
+	Direction:	Yön:
+	Discard	Yoksay
+	Double-click	Çift tıklama
+	Download	İndir
+	Draw	Çiz
+	Dutch	Felemenkçe
+	Dynamic	Dinamik
+	Editing	Düzenleme
+	Ellipsis	Üç Nokta
+	Em Dash	Uzun Tire
+	Em Space	Em Boşluk
+	En Dash	Orta Tire
+	En Space	En Boşluk
+	Endpoint	Uç nokta
+	Envelope DL	Zarf DL
+	Even pages only	Yalnızca çift sayfalar
+	Example: {sample}	Örnek: {sample}
+	Export PDF	PDF Olarak Dışa Aktar
+	Exported to {path}	{path} konumuna aktarıldı
+	Exported {path}	Dışa aktarıldı: {path}
+	Expression	İfade
+	Extract	Ayıkla
+	Field	Alan
+	Field properties	Alan özellikleri
+	Fields	Alanlar
+	Fields:	Alanlar:
+	Find and Replace	Bul ve Değiştir
+	Find Next	Sonrakini Bul
+	Find:	Bul:
+	Find…	Bul…
+	Flatten	Düzleştir
+	Font Size	Yazı Tipi Boyutu
+	Font:	Yazı tipi:
+	Fonts	Yazı Tipleri
+	Format:	Biçim:
+	Geometry	Geometri
+	Graphic	Grafik
+	Headings	Başlıklar
+	Hidden text	Gizli metin
+	High Resolution	Yüksek Çözünürlük
+	High resolution	Yüksek çözünürlük
+	Hindi	Hintçe
+	Hollow	İçi Boş
+	Hyphenation	Heceleme
+	Icon	Simge
+	Images	Resimler
+	Increase Font Size	Yazı Tipi Boyutunu Büyüt
+	Index	Dizin
+	Insert	Ekle
+	Inspect Document	Belgeyi İncele
+	Interface language	Arayüz dili
+	Interface Theme	Arayüz Teması
+	Intersection	Kesişim
+	Italian	İtalyanca
+	Japanese	Japonca
+	Join our Discord	Discord'umuza katılın
+	just now	az önce
+	Korean	Korece
+	Later	Daha sonra
+	Level 1	Düzey 1
+	Level 2	Düzey 2
+	Level 3	Düzey 3
+	Level 4	Düzey 4
+	Line spacing	Satır aralığı
+	Links	Bağlantılar
+	lowercase	küçük harf
+	Magnification	Yakınlaştırma
+	Margins	Kenar Boşlukları
+	Merge	Birleştir
+	Merge Cells	Hücreleri Birleştir
+	Modified	Değiştirildi
+	Navigation	Gezinti
+	New from Template	Şablondan Yeni
+	Next Change	Sonraki Değişiklik
+	Next Page	Sonraki Sayfa
+	Next page	Sonraki sayfa
+	No limit	Sınır yok
+	No matches.	Eşleşme yok.
+	Nonbreaking Space	Bölünemez Boşluk
+	Object	Nesne
+	Odd pages only	Yalnızca tek sayfalar
+	Omit	Atla
+	Open link	Bağlantıyı aç
+	Options…	Seçenekler…
+	Orientation:	Yönlendirme:
+	Outline	Ana Hat
+	Overlap:	Örtüşme:
+	Page	Sayfa
+	Page {page} of {pages}	Sayfa {page} / {pages}
+	Pages	Sayfalar
+	Password	Parola
+	Pink	Pembe
+	Polygon	Çokgen
+	Polyline	Çoklu Çizgi
+	Position:	Konum:
+	Prefix	Önek
+	Previous Change	Önceki Değişiklik
+	Previous Page	Önceki sayfa
+	Previous page	Önceki sayfa
+	Printer:	Yazıcı:
+	Printing	Yazdırma
+	Protect	Koru
+	PRs	PR'lar
+	Pyramid	Piramit
+	Recent Colors	Son Kullanılan Renkler
+	Recover	Kurtar
+	Refresh	Yenile
+	Relaxed	Geniş Aralıklı
+	Reload	Yeniden yükle
+	Rename Style	Stili Yeniden Adlandır
+	Replace:	Değiştirilecek:
+	Reply	Yanıtla
+	Report	Rapor
+	Reset…	Sıfırla…
+	Review	İncele
+	Rotation:	Döndürme:
+	Rounded Rectangle	Yuvarlatılmış Dikdörtgen
+	Russian	Rusça
+	Save as Template	Şablon Olarak Kaydet
+	Security	Güvenlik
+	Select Objects	Nesneleri Seç
+	Selected pages	Seçili sayfalar
+	Set	Ayarla
+	Set as Default	Varsayılan Yap
+	Shape Effects	Şekil Efektleri
+	Share	Paylaş
+	Sort by	Sıralama ölçütü
+	Spaces	Boşluklar
+	Special	Özel
+	Spelling	Yazım
+	Split	Böl
+	Stacked	Yığılmış
+	Start at:	Başlangıç değeri:
+	Status	Durum
+	Status Bar	Durum Çubuğu
+	Style:	Stil:
+	Subset	Alt küme
+	Subtitle	Alt Başlık
+	Summary	Özet
+	Symbol	Sembol
+	Tab	Sekme
+	Table style	Tablo stili
+	Tables	Tablolar
+	Tabs	Sekmeler
+	Templates	Şablonlar
+	Text:	Metin:
+	The passwords don't match.	Parolalar eşleşmiyor.
+	This document has no bookmarks.	Bu belgede yer işareti yok.
+	Thumbnails	Küçük Resimler
+	Total	Toplam
+	Translate	Çevir
+	Typewriter	Daktilo
+	Typing	Yazma
+	Undo {action}	Geri Al: {action}
+	Union	Birleşim
+	UPPERCASE	BÜYÜK HARF
+	Value	Değer
+	Value:	Değer:
+	Vertical Alignment	Dikey Hizalama
+	Voice	Ses
+	W:	G:
+	Warnings	Uyarılar
+	Watermark	Filigran
+	Words	Sözcükler
+	yesterday	dün
+	Your changes will be lost if you don't save them.	Kaydetmezseniz değişiklikleriniz kaybolur.
+	{n} files	{n} dosya
+	{n} h ago	{n} sa önce
+	{n} min ago	{n} dk önce
+	−Bin	−Bin
+@plural	{n} byte|{n} bytes	{n} bayt|{n} bayt
+	Extra bold	Ekstra Kalın
+	Open as Smart Object	Akıllı nesne olarak aç
+	Sharpen amount	Keskinleştirme Miktarı
+	New Document from State	Geçerli durumdan yeni belge oluştur
+cameraData	Image Size	Görüntü Boyutu
+cameraData	Orientation	Oryantasyon
+cameraData	Resolution	Çözünürlük

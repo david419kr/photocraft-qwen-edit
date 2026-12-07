@@ -4,13 +4,10 @@
 //! context/source key. Completeness, malformed-input and round-trip tests remain gates.
 //! Command ids, control responses and stored history labels remain English.
 
-mod casing;
 mod catalog;
 use catalog::Catalog;
 mod system;
 
-#[cfg(test)]
-pub(crate) use system::with_decimal_separator;
 pub use system::{decimal_separator, system_lang};
 
 use std::cell::Cell;
@@ -43,6 +40,16 @@ static I18N: LazyLock<I18n> = LazyLock::new(|| {
     i18n
 });
 
+/// The same catalogs for the craft framework's components, which take their words from the
+/// framework's own craft-i18n through the `Host`.
+pub(crate) fn framework_i18n() -> &'static std::sync::Arc<craft::i18n::I18n> {
+    static FRAMEWORK: LazyLock<std::sync::Arc<craft::i18n::I18n>> = LazyLock::new(|| {
+        let offered: Vec<&str> = LANGUAGES.iter().map(|l| l.code).collect();
+        std::sync::Arc::new(craft::i18n::I18n::new(&CRAFT_I18N, &offered).0)
+    });
+    &FRAMEWORK
+}
+
 /// One supported UI language.
 pub struct LangInfo {
     /// BCP 47 code, lowercase (`ja`, `zh-hans`, `pt-br`). Also the `interface.language` value.
@@ -62,21 +69,7 @@ pub struct LangInfo {
 }
 
 /// A script's reading direction.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Dir {
-    Ltr,
-    Rtl,
-}
-
-/// Languages written right to left, by primary subtag: Arabic, Sorani Kurdish, Dhivehi, Persian,
-/// Hebrew, Pashto, Sindhi, Uyghur, Urdu, Yiddish.
-const RTL_LANGUAGES: [&str; 10] = ["ar", "ckb", "dv", "fa", "he", "ps", "sd", "ug", "ur", "yi"];
-
-/// The reading direction of a language code (`ar`, `fa-ir`, `he`; any case).
-pub fn dir_for_code(code: &str) -> Dir {
-    let primary = code.split(['-', '_']).next().unwrap_or("");
-    if RTL_LANGUAGES.iter().any(|l| l.eq_ignore_ascii_case(primary)) { Dir::Rtl } else { Dir::Ltr }
-}
+pub use craft::i18n::Direction as Dir;
 
 const LANGUAGE_COUNT: usize = 35;
 fn plural_one_other(n: u64) -> usize {
@@ -401,7 +394,7 @@ impl Lang {
 
     /// The language's reading direction.
     pub fn dir(self) -> Dir {
-        dir_for_code(self.code())
+        craft::i18n::direction(self.code())
     }
 
     fn catalog(self) -> &'static Catalog {
@@ -541,6 +534,36 @@ pub fn current() -> Lang {
     CURRENT.get()
 }
 
+type LangEntries<K, V> = std::collections::HashMap<(&'static str, usize, K), V>;
+
+/// Values built for a language and a caller-provided key. Catalog identity keeps test and
+/// preview catalogs separate even when they use the same language code.
+pub(crate) struct LangCache<K, V> {
+    entries: std::sync::OnceLock<std::sync::Mutex<LangEntries<K, V>>>,
+}
+
+impl<K: Eq + std::hash::Hash, V: Clone> LangCache<K, V> {
+    pub const fn new() -> Self {
+        Self { entries: std::sync::OnceLock::new() }
+    }
+
+    pub fn get_or_build(&self, key: K, build: impl FnOnce() -> V) -> V {
+        let lang = current();
+        let catalog = std::ptr::from_ref(lang.i18n()) as usize;
+        let mut entries =
+            self.entries.get_or_init(|| std::sync::Mutex::new(std::collections::HashMap::new())).lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        entries.entry((lang.code(), catalog, key)).or_insert_with(build).clone()
+    }
+}
+
+/// Names the language and catalog the UI is drawn in now, for a cache whose values hold translated text: equal keys
+/// mean equal text. Catalog identity keeps test and preview catalogs apart even under one language code, as
+/// [`LangCache::get_or_build`] does.
+pub(crate) fn current_key() -> (&'static str, usize) {
+    let lang = current();
+    (lang.code(), std::ptr::from_ref(lang.i18n()) as usize)
+}
+
 /// Temporarily draw in another language, restoring the previous one even on unwinding.
 /// Preferences previews use this without changing the saved setting or other dialogs.
 pub fn with_language<R>(lang: Lang, draw: impl FnOnce() -> R) -> R {
@@ -582,6 +605,22 @@ pub fn sync_context(ctx: &egui::Context, language: &str) {
 /// Does `lang` have a catalog entry for this plain string? (English never does: it is the source.)
 pub fn has(lang: Lang, s: &str) -> bool {
     lang.i18n().get(lang.lang, "", s).is_some()
+}
+
+/// Builds what the first frame reads from the catalogs ahead of it: the index, the rows of
+/// `language` (the `interface.language` preference) and the names the language menu lists. The
+/// desktop app runs it on a background thread while its window opens ([`crate::warm`]).
+#[cfg(not(target_arch = "wasm32"))]
+pub fn warm(language: &str) {
+    let lang = Lang::from_pref(language);
+    let _ = tr(lang, "File");
+    let framework = framework_i18n();
+    for l in framework.languages() {
+        let _ = framework.name(l);
+    }
+    if let Some(l) = framework.from_code(lang.code()) {
+        let _ = framework.t(l, "File");
+    }
 }
 
 /// Translate an English UI string into the current language ([`tr`] with [`current`]).
@@ -709,4 +748,26 @@ mod history_tests {
             assert_ne!(tr(ko, source), source);
         }
     }
+}
+
+#[cfg(test)]
+#[path = "../../../tests/localization/parity.rs"]
+pub(crate) mod parity;
+
+#[cfg(test)]
+pub(crate) fn check_coverage(gate: &str, lang: Lang, context: &str, keys: impl IntoIterator<Item = impl AsRef<str>>) {
+    let mut missing = Vec::new();
+    for key in keys {
+        let key = key.as_ref();
+        if lang.i18n().get(lang.lang, context, key).is_some() {
+            continue;
+        }
+        if context.is_empty() {
+            parity::verify_fallback(key, tr(lang, key));
+        } else {
+            parity::verify_fallback(tr(lang, key), tr_ctx(lang, context, key));
+        }
+        missing.push(key.to_owned());
+    }
+    parity::report(gate, lang.code(), context, missing);
 }
