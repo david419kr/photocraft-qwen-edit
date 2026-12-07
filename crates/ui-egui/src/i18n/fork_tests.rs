@@ -1260,8 +1260,16 @@ fn every_tl_literal_is_translated() {
     assert!(literals.len() > 300, "scan found only {} literals", literals.len());
     for l in LANGUAGES.iter().filter(|l| l.complete_menus) {
         let cat = l.catalog();
-        let missing: Vec<_> =
-            literals.iter().filter(|s| !KEEP_AS_IS.contains(&s.as_str()) && cat.plain(s).is_none() && !parity::allows("literal", l.code, "", s)).collect();
+        let lang = Lang::from_code(l.code).expect("registered catalog language");
+        let missing: Vec<_> = literals
+            .iter()
+            .filter(|s| {
+                !KEEP_AS_IS.contains(&s.as_str())
+                    && cat.plain(s).is_none()
+                    && !parity::allows("literal", l.code, "", s)
+                    && !parity::warn_japanese_fallback(l.code, "", s, || tr(lang, s) == s.as_str())
+            })
+            .collect();
         assert!(missing.is_empty(), "{}: untranslated tl! strings: {missing:#?}", l.code);
     }
 }

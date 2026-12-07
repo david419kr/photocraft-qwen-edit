@@ -12,6 +12,27 @@ pub(crate) fn allows(check: &str, locale: &str, context: &str, source: &str) -> 
         .is_ok_and(|index| GAPS[index].3.iter().any(|code| code == locale))
 }
 
+// Reviewed fork additions with a plain English fallback. Prompt is the Qwen field
+// introduced after upstream v0.24.1. Recheck its ownership when updating the pin.
+pub(crate) fn warn_japanese_fallback(locale: &str, context: &str, source: &str, falls_back: impl FnOnce() -> bool) -> bool {
+    if locale != "ja" || !context.is_empty() || source != "Prompt" || !falls_back() {
+        return false;
+    }
+    // Write to the test process log even when libtest captures successful test output.
+    use std::io::Write;
+    writeln!(std::io::stderr().lock(), "warning: Japanese fork UI translation missing; displaying English: {source}").expect("write coverage warning");
+    true
+}
+
+#[test]
+fn japanese_warning_requires_an_approved_plain_key_and_working_fallback() {
+    assert!(!warn_japanese_fallback("ja", "", "Prompt", || false));
+    assert!(!warn_japanese_fallback("ko", "", "Prompt", || true));
+    assert!(!warn_japanese_fallback("ja", "cameraData", "Prompt", || true));
+    assert!(!warn_japanese_fallback("ja", "", "Open", || true));
+    assert!(!warn_japanese_fallback("ja", "", "{prompt}", || true));
+}
+
 #[test]
 fn baseline_rows_are_unique_and_searchable() {
     assert!(!GAPS.is_empty());

@@ -16,6 +16,8 @@ PhotoCraft originally used tests for complete translations while the catalogs li
 
 Each JSON line in `upstream-gaps.jsonl` contains the check, the exact context, the exact source string, and sorted locale codes. Rows are sorted by the first three fields. An exception applies only to the same check and locale. A translated fork key stays protected even if the release lacks it. The xtask guard requires removing an exception when a catalog supplies the translation again.
 
+The separate Japanese fallback warning currently covers the plain Qwen field label `Prompt`, introduced by fork commit `32173da2bf` and absent from the pinned upstream UI. Both fork completeness checks verify the actual English fallback before warning. The focused regression job surfaces the warning in Actions. Other locales, upstream keys, contextual labels, placeholders and catalog integrity remain subject to their existing checks. Review ownership again when changing the upstream pin.
+
 ## v0.24.1 comparison
 
 Counts below are distinct missing (locale, context, source) tuples within each check. A key can participate in multiple checks. The fork-only difference was empty for each row.

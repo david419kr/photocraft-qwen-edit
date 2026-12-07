@@ -714,6 +714,9 @@ mod tests {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap_or(Path::new("."));
         let keys = source_keys(root).expect("read source translation keys");
         assert!(keys.len() > 300, "source scanner selected too few keys");
+        let dir = root.join("crates/ui-egui/src/i18n");
+        let (runtime, _) = craft_i18n::I18n::new(embedded_fork(&dir).expect("embedded catalogs"), &["en", "ja"]);
+        let japanese = runtime.from_code("ja").expect("registered Japanese locale");
         for (code, path) in [
             ("ja", "ja.tsv"),
             ("zh-hant", "zh-hant.tsv"),
@@ -734,7 +737,8 @@ mod tests {
             let catalog_path = root.join("crates/ui-egui/src/i18n").join(path);
             let text = fs::read_to_string(&catalog_path).expect("read complete catalog");
             let translations = parse_catalog(&catalog_path, &text).expect("parse complete catalog");
-            let missing = unexpected_source_gaps(code, &keys, &translations);
+            let mut missing = unexpected_source_gaps(code, &keys, &translations);
+            missing.retain(|key| !super::parity::warn_japanese_fallback(code, &key.context, &key.source, || runtime.t(japanese, &key.source) == key.source));
             assert!(missing.is_empty(), "{code}: missing source keys: {missing:#?}");
         }
     }

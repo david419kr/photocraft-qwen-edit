@@ -61,6 +61,10 @@ def main():
         with (output / (name + ".log")).open("w", encoding="utf-8") as log:
             completed = subprocess.run(command, cwd=root, stdout=log, stderr=subprocess.STDOUT)
         text = (output / (name + ".log")).read_text(encoding="utf-8", errors="replace")
+        if name == "ui-catalogs":
+            for line in text.splitlines():
+                if line.startswith("warning: Japanese fork UI translation missing; displaying English: "):
+                    print("::warning::" + line.removeprefix("warning: "), flush=True)
         counts = re.findall(r"test result: (?:ok|FAILED)\. (\d+) passed; (\d+) failed; (\d+) ignored", text)
         passed = sum(int(p) for p, _, _ in counts)
         failed = sum(int(f) for _, f, _ in counts)
