@@ -17,7 +17,7 @@ spec.loader.exec_module(m)
 
 class SafetyTests(unittest.TestCase):
     def config(self):
-        c = json.loads((ROOT/'config.json').read_text())
+        c = json.loads((ROOT/'config.json').read_text(encoding='utf-8'))
         for k in ('feature_sha', 'base_sha', 'feature_tree', 'build_sha', 'build_tree', 'merge_sha', 'upstream_sha', 'fork_base_sha'):
             c[k] = 'a'*40
         for k in ('artifact_sha256', 'regression_artifact_sha256', 'zip_sha256', 'executable_sha256'):
@@ -150,7 +150,7 @@ class SafetyTests(unittest.TestCase):
         self.assertIn('PR #27', notes)
 
     def test_updater_probe_covers_recent_and_same_day_releases(self):
-        source = (ROOT/'check-updater-identity.py').read_text()
+        source = (ROOT/'check-updater-identity.py').read_text(encoding='utf-8')
         self.assertIn('previous_tags = ["261207-0.24.2", "261207-0.24.1", "261112-0.23.1", "261112-0.23.0", "261110-0.22.0", "261110-0.21.0", "261107-0.21.0"]', source)
         self.assertIn('select(fixture(tag, name, hash), tag).unwrap().is_none()', source)
 
@@ -188,7 +188,7 @@ class SafetyTests(unittest.TestCase):
 
     def test_draft_asset_mismatch_stops_without_upload(self):
         m.C = self.config()
-        notes = (ROOT/'release-notes.md').read_text().replace('{{TAG}}', m.C['tag'])
+        notes = (ROOT/'release-notes.md').read_text(encoding='utf-8').replace('{{TAG}}', m.C['tag'])
         release = dict(id=1, tag_name=m.C['tag'], draft=True, prerelease=False,
                        body=notes, name=m.C['title'], target_commitish=m.C['merge_sha'],
                        assets=[dict(id=17,name='old.zip',digest='sha256:bad',state='uploaded')])
@@ -199,7 +199,7 @@ class SafetyTests(unittest.TestCase):
         api.assert_called_once_with('git/matching-refs/tags/'+m.C['tag'])
 
     def test_final_source_requires_identical_tree_and_no_main_ci_wait(self):
-        source = (ROOT/'publish.py').read_text()
+        source = (ROOT/'publish.py').read_text(encoding='utf-8')
         self.assertIn("C['build_sha'] == C['feature_sha'] and C['build_tree'] == C['feature_tree']", source)
         self.assertIn("merge['tree']['sha'] == C['feature_tree']", source)
         self.assertNotIn("checked_run(C['post_merge_ci_run']", source)
