@@ -144,7 +144,7 @@ class SafetyTests(unittest.TestCase):
         run.assert_not_called()
 
     def test_release_notes_have_no_preview_claim(self):
-        notes = (ROOT/'release-notes.md').read_text()
+        notes = (ROOT/'release-notes.md').read_text(encoding='utf-8')
         self.assertNotIn('with preview', notes)
         self.assertIn('Selected Areas', notes)
         self.assertIn('PR #27', notes)
