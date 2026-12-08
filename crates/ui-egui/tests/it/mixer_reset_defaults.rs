@@ -190,6 +190,8 @@ fn constructors_and_implicit_mixer_commands_keep_global_defaults() {
     let mut implicit = app();
     let mut explicit = app();
     for app in [&mut implicit, &mut explicit] {
+        // The UI starts on Brush, which owns a pressure preset. Mixer first use keeps the generic settings.
+        pick(app, Tool::MixerBrush);
         assert_eq!(*app.session.tools.brush, session_defaults);
         app.run("layer.new.layer", json!({})).unwrap();
         app.run("edit.fill", json!({"color": "#8090a0"})).unwrap();

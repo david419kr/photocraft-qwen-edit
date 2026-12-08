@@ -48,7 +48,7 @@ fn preferences_start_and_stop_the_agent_link_and_the_policy_follows() {
     // On: the control channel and the policy over the chosen folder, without a restart.
     app.run("prefs.set", json!({"values": {"integrations.connectAgents": true, "integrations.readRoot": "/work"}})).unwrap();
     tick(&mut app, &ctx);
-    assert!(port(&app).is_some() && app.control.is_some());
+    assert!(port(&app).is_some() && app.control.is_some(), "{:?}", app.services.agent_link.as_ref().unwrap().status().problem);
     assert!(app.services.automation_command.is_some());
     assert!(app.session.automation_gate.is_some(), "actions agents record keep the policy");
     assert_eq!(asked.lock().unwrap().last().map(|s| s.read_root.clone()).as_deref(), Some("/work"));
