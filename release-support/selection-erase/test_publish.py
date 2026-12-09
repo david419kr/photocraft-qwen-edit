@@ -25,7 +25,7 @@ class SafetyTests(unittest.TestCase):
         for k in ('pr', 'pr_ci_run', 'candidate_run', 'artifact_id', 'regression_artifact_id'):
             c[k] = 1
         c.update(upstream_published_at='2026-11-09T00:00:00Z', upstream_updated_at='2026-11-09T00:00:00Z')
-        c.update(tag='261208-0.24.3', title='PhotoCraft test', publisher_branch='publish/test', publish_enabled=False, publish_tag='')
+        c.update(tag='261209-0.24.4', title='PhotoCraft test', publisher_branch='publish/test', publish_enabled=False, publish_tag='')
         return c
 
     def test_pending_rejected(self):
@@ -151,7 +151,7 @@ class SafetyTests(unittest.TestCase):
 
     def test_updater_probe_covers_recent_and_same_day_releases(self):
         source = (ROOT/'check-updater-identity.py').read_text(encoding='utf-8')
-        self.assertIn('previous_tags = ["261207-0.24.2", "261207-0.24.1", "261112-0.23.1", "261112-0.23.0", "261110-0.22.0", "261110-0.21.0", "261107-0.21.0"]', source)
+        self.assertIn('previous_tags = ["261208-0.24.3", "261207-0.24.2", "261207-0.24.1", "261112-0.23.1", "261112-0.23.0", "261110-0.22.0", "261110-0.21.0", "261107-0.21.0"]', source)
         self.assertIn('select(fixture(tag, name, hash), tag).unwrap().is_none()', source)
 
     def test_ansi_log_is_captured_not_printed(self):
