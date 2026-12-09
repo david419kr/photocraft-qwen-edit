@@ -90,6 +90,11 @@ pub fn options_bar(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
         reset_warp(app);
     }
     if out.apply {
+        // The options bar runs before the canvas. Its Enter belongs to the transform even
+        // when committing ends the session and restores the Brush in this same pass.
+        use craft::ui::runtime::keys::{Intent, with_window_intents};
+        let rtl = crate::i18n::current().dir() == crate::i18n::Dir::Rtl;
+        with_window_intents(&ctx, rtl, |intents| intents.take(Intent::Submit));
         commit(app);
     } else if out.discard {
         cancel(app);
@@ -112,6 +117,23 @@ pub(crate) fn bar_key(app: &PhotocraftApp) -> Option<u64> {
     if let Some(w) = s.warp() {
         let v = warp_values(w);
         (v.style, v.vertical, v.bend.to_bits(), v.horizontal.to_bits(), v.vertical_distortion.to_bits(), v.grid, w.on_type).hash(&mut hasher);
+    }
+    app.transform_preview.as_ref().and_then(|pv| pv.split).hash(&mut hasher);
+    Some(hasher.finish())
+}
+
+/// What decides how the bar lays out, of what [`bar_key`] holds: the phase, the interpolation, the reference point,
+/// what the session allows, the Warp group's choices and the armed split. Not the values its number fields show (the
+/// box, its skew, the Warp group's amounts), which a drag changes in every frame (#21698).
+pub(crate) fn bar_layout_key(app: &PhotocraftApp) -> Option<u64> {
+    use std::hash::{Hash, Hasher};
+    let t = app.ui.transform.as_ref()?;
+    let s = &t.session;
+    let mut hasher = std::collections::hash_map::DefaultHasher::new();
+    (s.phase(), s.interpolation(), s.reference_point(), s.allows()).hash(&mut hasher);
+    if let Some(w) = s.warp() {
+        let v = warp_values(w);
+        (v.style, v.vertical, v.grid, w.on_type).hash(&mut hasher);
     }
     app.transform_preview.as_ref().and_then(|pv| pv.split).hash(&mut hasher);
     Some(hasher.finish())
