@@ -53,9 +53,37 @@ jobs:
       - name: Clippy across the complete workspace
         run: cargo clippy --workspace --all-targets --locked --features heif -- -D warnings
 
-  regressions:
+  pinned-clippy:
+    name: Rust 1.95 Clippy
     needs: lint
-    if: github.repository == 'david419kr/photocraft-qwen-edit' && (github.ref == 'refs/heads/update/0.24.4' || github.ref == 'refs/heads/update/0.24.3' || github.ref == 'refs/heads/update/0.24.2' || github.ref == 'refs/heads/update/0.24.1' || github.ref == 'refs/heads/update/0.23.1' || github.ref == 'refs/heads/update/0.23.0' || github.ref == 'refs/heads/update/0.22.0' || github.ref == 'refs/heads/update/0.21.0' || github.ref == 'refs/heads/update/0.20.2' || github.ref == 'refs/heads/update/0.20.1' || github.ref == 'refs/heads/fix/cmyk-adjustment-fill' || github.ref == 'refs/heads/fix/psd-import-20gib')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      RUSTUP_TOOLCHAIN: 1.95.0
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check candidate ancestry
+        run: |
+          git merge-base --is-ancestor "$QWEN_UPSTREAM_SHA" HEAD
+          git merge-base --is-ancestor "$QWEN_BASE_SHA" HEAD
+      - uses: dtolnay/rust-toolchain@1.95.0
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: qwen-candidate-clippy
+      - name: Native UI dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libxkbcommon-dev libwayland-dev libx11-dev libxrandr-dev libxi-dev libgl1-mesa-dev libgtk-3-dev
+      - name: Rust 1.95 Clippy before regressions
+        run: cargo clippy --workspace --all-targets --locked --features heif -- -D warnings
+
+  regressions:
+    name: Focused fork regressions
+    needs: pinned-clippy
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     env:
@@ -64,8 +92,6 @@ jobs:
       CRAFT_FONTS_REQUIRED: "1"
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
       # The full i18n regression set draws CJK and Arabic in a strict first frame.
       # Use the same pinned font input as full PR CI; missing glyphs must fail.
       - name: Check out regression fonts
@@ -75,14 +101,7 @@ jobs:
           ref: b076417b5880bd4154bd22f00695b1d28c6bea83
           path: craft-fonts
           persist-credentials: false
-      - name: Check candidate ancestry
-        run: |
-          git merge-base --is-ancestor "$QWEN_UPSTREAM_SHA" HEAD
-          git merge-base --is-ancestor "$QWEN_BASE_SHA" HEAD
       - uses: dtolnay/rust-toolchain@1.95.0
-        with:
-          components: rustfmt, clippy
-          targets: wasm32-unknown-unknown
       - uses: Swatinem/rust-cache@v2
         with:
           key: qwen-candidate-linux
@@ -90,10 +109,35 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends libxkbcommon-dev libwayland-dev libx11-dev libxrandr-dev libxi-dev libgl1-mesa-dev libgtk-3-dev
-      - name: Rust 1.95 Clippy before regressions
-        run: cargo clippy --workspace --all-targets --locked --features heif -- -D warnings
       - name: Focused fork regressions (zero tests is an error)
         run: python3 scripts/check-qwen-regressions.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qwen-regressions-${{ github.sha }}
+          path: target/qwen-regressions/
+          if-no-files-found: error
+
+  architecture:
+    name: Formatting and architecture
+    needs: lint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      RUSTUP_TOOLCHAIN: 1.95.0
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.95.0
+        with:
+          components: rustfmt
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: qwen-candidate-architecture
+      - name: Native UI dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libxkbcommon-dev libwayland-dev libx11-dev libxrandr-dev libxi-dev libgl1-mesa-dev libgtk-3-dev
       - name: Formatting, lint and architecture
         run: |
           cargo fmt --all -- --check
@@ -102,16 +146,18 @@ jobs:
           cargo xtask parity
           cargo xtask scorecard --check
           git diff --exit-code -- docs/parity-checklist.md
+
+  installer:
+    name: Installer and package verifier
+    needs: lint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
       - name: Installer and package verifier tests
         run: |
           python3 -X utf8 qwen-image21-installer/scripts/tests/test_qwen_image21_setup.py -v
           python3 -m unittest discover -s scripts/tests -p 'test_*.py' -v
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: qwen-regressions-${{ github.sha }}
-          path: target/qwen-regressions/
-          if-no-files-found: error
 
   windows:
     if: github.repository == 'david419kr/photocraft-qwen-edit' && (github.ref == 'refs/heads/update/0.24.4' || github.ref == 'refs/heads/update/0.24.3' || github.ref == 'refs/heads/update/0.24.2' || github.ref == 'refs/heads/update/0.24.1' || github.ref == 'refs/heads/update/0.23.1' || github.ref == 'refs/heads/update/0.23.0' || github.ref == 'refs/heads/update/0.22.0' || github.ref == 'refs/heads/update/0.21.0' || github.ref == 'refs/heads/update/0.20.2' || github.ref == 'refs/heads/update/0.20.1' || github.ref == 'refs/heads/fix/cmyk-adjustment-fill' || github.ref == 'refs/heads/fix/psd-import-20gib')
