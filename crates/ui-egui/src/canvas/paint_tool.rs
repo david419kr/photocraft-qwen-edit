@@ -644,7 +644,11 @@ impl CanvasTool for PaintTool<'_> {
             // The Selection Brush's and the Brush's plain Enter (#20341, #17611): ignored during a
             // stroke, else it puts the keyboard in the options bar's Opacity field with the value
             // selected.
-            if matches!(app.ui.tool, Tool::SelectionBrush | Tool::Brush) && matches!(key, ToolKey::Submit) && cx.mods == Mods::NONE {
+            if matches!(app.ui.tool, Tool::SelectionBrush | Tool::Brush)
+                && matches!(key, ToolKey::Submit)
+                && cx.mods == Mods::NONE
+                && app.framework.dialogs.is_empty()
+            {
                 if !stroking {
                     match app.ui.tool {
                         Tool::Brush => app.ui.focus_brush_opacity = true,

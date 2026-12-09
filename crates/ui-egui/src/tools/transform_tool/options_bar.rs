@@ -90,6 +90,11 @@ pub fn options_bar(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
         reset_warp(app);
     }
     if out.apply {
+        // The options bar runs before the canvas. Its Enter belongs to the transform even
+        // when committing ends the session and restores the Brush in this same pass.
+        use craft::ui::runtime::keys::{Intent, with_window_intents};
+        let rtl = crate::i18n::current().dir() == crate::i18n::Dir::Rtl;
+        with_window_intents(&ctx, rtl, |intents| intents.take(Intent::Submit));
         commit(app);
     } else if out.discard {
         cancel(app);

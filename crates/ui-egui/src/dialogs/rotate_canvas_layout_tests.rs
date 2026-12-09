@@ -86,7 +86,7 @@ fn the_dialog_is_titled_rotate_canvas() {
 #[test]
 fn the_controls_are_the_angle_field_two_radios_ok_and_cancel() {
     let (h, id) = dialog();
-    let angle = h.get_by_role_and_label(Role::SpinButton, "Angle").rect();
+    let angle = h.get_by_role_and_label(Role::Dialog, "Rotate Canvas").get_by_role_and_label(Role::SpinButton, "Angle").rect();
     let cw = h.get_by_role_and_label(Role::RadioButton, "Clockwise").rect();
     let ccw = h.get_by_role_and_label(Role::RadioButton, "Counter clockwise").rect();
     // One row, left to right.
@@ -170,7 +170,7 @@ fn a_set_angle_keeps_the_hundredths_and_stops_at_359_99() {
 fn the_arrow_keys_step_hundredths_and_tenths() {
     let (mut h, id) = dialog();
     set_angle(&mut h, id, 30.0);
-    h.get_by_role_and_label(Role::SpinButton, "Angle").click();
+    h.get_by_role_and_label(Role::Dialog, "Rotate Canvas").get_by_role_and_label(Role::SpinButton, "Angle").click();
     h.run_steps(3);
     h.key_press(Key::ArrowUp);
     h.run_steps(3);
@@ -180,7 +180,7 @@ fn the_arrow_keys_step_hundredths_and_tenths() {
     assert_eq!(angle(&h, id), Some(30.02), "a second press");
     // Shift moves a tenth, onto the tenths (the framework's large step lands on its grid).
     set_angle(&mut h, id, 30.1);
-    h.get_by_role_and_label(Role::SpinButton, "Angle").click();
+    h.get_by_role_and_label(Role::Dialog, "Rotate Canvas").get_by_role_and_label(Role::SpinButton, "Angle").click();
     h.run_steps(3);
     h.key_press_modifiers(Modifiers::SHIFT, Key::ArrowUp);
     h.run_steps(3);

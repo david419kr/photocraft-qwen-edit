@@ -58,9 +58,7 @@ fn sent(h: &H, id: DialogId) -> serde_json::Map<String, Value> {
 
 /// The dialog's number field `label`: the Layers panel to the right has an Opacity field of its own.
 fn spin<'a>(h: &'a H, label: &'a str) -> egui_kittest::Node<'a> {
-    h.get_all_by_role_and_label(Role::SpinButton, label)
-        .min_by(|a, b| a.rect().left().total_cmp(&b.rect().left()))
-        .unwrap_or_else(|| panic!("no {label} field"))
+    h.get_by_role_and_label(Role::Dialog, "Apply Image").get_by_role_and_label(Role::SpinButton, label)
 }
 
 fn shown(h: &H, label: &str) -> bool {
@@ -129,7 +127,7 @@ fn opacity_is_a_whole_percent_with_a_slider_arrow() {
     assert!(h.query_all_by_label("%").any(|n| (n.rect().center().y - field_y).abs() < 4.0), "a % after the Opacity field");
     // The panels have sliders of their own: the arrow adds one, from 0 to 100.
     let before = h.query_all_by_role(Role::Slider).count();
-    let arrow = h.get_all_by_role_and_label(Role::Button, "Slider").min_by(|a, b| a.rect().left().total_cmp(&b.rect().left())).expect("the Opacity arrow");
+    let arrow = h.get_by_role_and_label(Role::Dialog, "Apply Image").get_by_role_and_label(Role::Button, "Slider");
     assert!((arrow.rect().center().y - field_y).abs() < 4.0, "the arrow sits beside the Opacity field");
     arrow.click();
     h.run_steps(4);
