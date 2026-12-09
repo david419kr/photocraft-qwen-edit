@@ -36,7 +36,7 @@ impl Session {
         self.edit_state.find_cursor = None;
         self.edit_state.find_start = None;
         let Some(saved) = self.edit_state.find_selection.take() else { return };
-        if !self.tracked(saved.doc).is_some_and(|st| st.revision == saved.revision) {
+        if self.tracked(saved.doc).is_none_or(|st| st.revision != saved.revision) {
             return;
         }
         let before = self.active_layer_stamp();

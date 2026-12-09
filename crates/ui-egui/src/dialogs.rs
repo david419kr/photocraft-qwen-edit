@@ -303,7 +303,7 @@ pub(crate) mod params {
     fn check_frame_document(app: &PhotocraftApp, key: &str) -> Result<(), Label> {
         let captured = captured(app, key);
         if let Some(document) = captured.get("frameDocument")
-            && !document.as_u64().is_some_and(|id| app.session.active().is_some_and(|st| st.doc.id.0 == id))
+            && document.as_u64().is_none_or(|id| app.session.active().is_none_or(|st| st.doc.id.0 != id))
         {
             return Err(Label::from(tl!("The active document changed. Return to the original document or reopen the dialog.")));
         }
