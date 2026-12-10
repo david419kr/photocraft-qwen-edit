@@ -232,7 +232,7 @@ Corpus floors (`crates/io/tests/it/corpus.rs`): the enforced minimums; the corpu
 
 **Settings that do nothing: 12 of 241** (target 0, #204). Counted by the prefs audit (`xtask/src/scorecard.rs`): a `Preferences` field counts as read when code outside the prefs model (`prefs.rs` except its `impl Session` blocks; tests excluded; the schema-driven dialog never names a field) accesses `section.field`, or `.section` and `.field` in the same file, or calls a section method that reads `self.field`. It is a heuristic lower bound: a generic name can look read when it isn't.
 
-Unread: `workspace.auto_show_hidden_panels`, `workspace.enable_floating_document_window_docking`, `performance.legacy_compositing`, `guides_grid_and_slices.artboard_guide_color`, `guides_grid_and_slices.artboard_guide_style`, `guides_grid_and_slices.show_inactive_artboard_guides`, `guides_grid_and_slices.inactive_artboard_guide_color`, `guides_grid_and_slices.inactive_artboard_guide_style`, `plug_ins.show_extension_panels`, `plug_ins.allow_scripts_to_connect`, `type_.text_engine`, `enhanced_controls.scrubby_slider_acceleration`.
+Unread: `workspace.enable_floating_document_window_docking`, `performance.legacy_compositing`, `guides_grid_and_slices.artboard_guide_color`, `guides_grid_and_slices.artboard_guide_style`, `guides_grid_and_slices.show_inactive_artboard_guides`, `guides_grid_and_slices.inactive_artboard_guide_color`, `guides_grid_and_slices.inactive_artboard_guide_style`, `plug_ins.show_extension_panels`, `plug_ins.allow_scripts_to_connect`, `type_.text_engine`, `enhanced_controls.scrubby_slider_acceleration`.
 
 | Id | Target | Status | Issue | Note |
 |---|---|---|---|---|
