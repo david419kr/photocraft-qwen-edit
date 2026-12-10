@@ -69,7 +69,7 @@ def validate_config(config):
         require(re.fullmatch('[0-9a-f]{64}', config[key]), f'Invalid {key}')
     for key in ('pr', 'pr_ci_run', 'candidate_run', 'artifact_id', 'regression_artifact_id'):
         require(type(config[key]) is int and config[key] > 0, f'Invalid {key}')
-    require(re.fullmatch(r'\d{6}-(?:(?:[2-9]|[1-9]\d+)-)?0\.24\.4', config['tag']), 'Invalid release tag')
+    require(re.fullmatch(r'\d{6}-(?:(?:[2-9]|[1-9]\d+)-)?0\.24\.5', config['tag']), 'Invalid release tag')
     require(config['metadata_allowlist'] == [], 'Metadata allowance changed')
     require(config['focused_groups'] == 41, 'Focused group requirement changed')
     require(type(config['publish_enabled']) is bool, 'publish_enabled must be boolean')
@@ -137,11 +137,7 @@ def source_gates():
     merge = api('git/commits/'+C['merge_sha'])
     require([p['sha'] for p in merge['parents']] == [C['base_sha'], C['feature_sha']], 'Merge parents mismatch')
     require(merge['tree']['sha'] == C['feature_tree'], 'Merge must have exact feature tree')
-    require(api('git/ref/heads/main')['object']['sha'] == '9a59933a1bd4b029486bc749aae21be6ad13388d', 'Main advanced or differs')
-    followup = api('pulls/35')
-    require(followup['merged'] and followup['merge_commit_sha'] == '9a59933a1bd4b029486bc749aae21be6ad13388d', 'Workflow-only follow-up mismatch')
-    compare = api('compare/'+C['merge_sha']+'...9a59933a1bd4b029486bc749aae21be6ad13388d')
-    require(compare['merge_base_commit']['sha'] == C['merge_sha'] and [f['filename'] for f in compare['files']] == ['.github/workflows/qwen-candidate.yml'], 'Main differs beyond candidate workflow')
+    require(api('git/ref/heads/main')['object']['sha'] == C['merge_sha'], 'Main advanced or differs')
     ci, jobs = checked_run(C['pr_ci_run'], C['feature_sha'], '.github/workflows/ci.yml', 'pull_request')
     require(ci['updated_at'] <= pr['merged_at'], 'PR CI reran after merge')
     runs = pages('actions/workflows/ci.yml/runs?event=pull_request&head_sha='+C['feature_sha'], 'workflow_runs')
@@ -155,19 +151,17 @@ def source_gates():
     require(len(proofs) == 1 and int(proofs[0][1]) == C['pr'], 'Missing PR provenance')
     test_merge = api('git/commits/'+proofs[0][2])
     require([p['sha'] for p in test_merge['parents']] == [C['base_sha'], C['feature_sha']] and test_merge['tree']['sha'] == C['feature_tree'], 'PR tested stale or different merge tree')
-    candidate, candidate_jobs = checked_run(C['candidate_run'], C['build_sha'], '.github/workflows/qwen-candidate.yml', 'push', 'cancelled')
+    candidate, candidate_jobs = checked_run(C['candidate_run'], C['build_sha'], '.github/workflows/qwen-candidate.yml', 'push')
     candidate_runs = pages('actions/workflows/qwen-candidate.yml/runs?head_sha='+C['build_sha'], 'workflow_runs')
     matching_candidates = [r for r in candidate_runs if r['head_branch'] == candidate['head_branch']]
     require(matching_candidates and max(r['id'] for r in matching_candidates) == C['candidate_run'], 'Pinned candidate is not latest for source and branch')
-    require({j['name']: j['conclusion'] for j in candidate_jobs} == {'early Clippy': 'success', 'regressions': 'cancelled', 'windows': 'success'}, 'Candidate jobs not all green')
-    regression = next(j for j in candidate_jobs if j['name'] == 'regressions')
-    steps = {s['name']: s['conclusion'] for s in regression['steps']}
-    require(steps['Rust 1.95 Clippy before regressions'] == steps['Focused fork regressions (zero tests is an error)'] == 'success' and steps['Formatting, lint and architecture'] == 'cancelled' and steps['Installer and package verifier tests'] == 'skipped', 'Unexpected candidate step results')
+    required = ["early Clippy","windows","Rust 1.95 Clippy","Installer and package verifier","Formatting and architecture","Focused fork regressions"]
+    require({j['name']: j['conclusion'] for j in candidate_jobs} == dict.fromkeys(required, 'success'), 'Candidate jobs not all green')
     # Exact merged tree and parents were verified above. User forbids duplicate main CI waiting.
     upstream = api('releases/tags/'+C['upstream_tag'], repo=C['upstream_repo'])
     require((upstream['id'], upstream['draft'], upstream['prerelease'], upstream['published_at'], upstream['updated_at']) == (C['upstream_release_id'], False, False, C['upstream_published_at'], C['upstream_updated_at']), 'Upstream release changed')
     require(api('git/ref/tags/'+C['upstream_tag'], repo=C['upstream_repo'])['object']['sha'] == C['upstream_sha'], 'Upstream tag changed')
-    return {'pr_ci': ci['html_url'], 'candidate_run': C['candidate_run'], 'candidate_conclusion': candidate['conclusion'], 'supplemental_validation': 'Dot cloud, exact build SHA: rustfmt, layers, WASM, parity 676/676, scorecard, generated checklist clean; installer 14 passed, package verification 11 passed and 3 Linux skips. Actions regression job timed out after 41 focused groups passed.', 'post_merge_ci': 'not required: exact PR/merge tree equality verified', 'pr_test_merge': proofs[0][2]}
+    return {'pr_ci': ci['html_url'], 'candidate_run': C['candidate_run'], 'candidate_conclusion': candidate['conclusion'], 'post_merge_ci': 'not required: exact PR/merge tree equality verified', 'pr_test_merge': proofs[0][2]}
 
 
 def download_artifact_bytes(rid, archive):
@@ -216,7 +210,7 @@ def focused_checks():
 def verify_binary(executable):
     output = run('pwsh', '-NoProfile', '-File', str(HERE/'verify-binary.ps1'), '-Executable', str(executable.resolve()))
     evidence = json.loads(output)
-    require(C['tag'] in evidence['version'] and 'upstream 0.24.4' in evidence['version'] and 'PhotoCraft Local Qwen AI ' in evidence['version'], 'Executable identity mismatch')
+    require(C['tag'] in evidence['version'] and 'upstream 0.24.5' in evidence['version'] and 'PhotoCraft Local Qwen AI ' in evidence['version'], 'Executable identity mismatch')
     return evidence
 
 

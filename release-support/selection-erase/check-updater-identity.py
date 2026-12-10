@@ -39,11 +39,11 @@ fn fixture(tag: &str, name: &str, hash: &str) -> ApiRelease {
 '''
     code += "fn main() {\n"
     code += f"let tag = {json.dumps(tag)}; let name = {json.dumps(name)}; let hash = {json.dumps(build['zip_sha256'])};\n"
-    previous_tags = ["261208-0.24.3", "261207-0.24.2", "261207-0.24.1", "261112-0.23.1", "261112-0.23.0", "261110-0.22.0", "261110-0.21.0", "261107-0.21.0"]
+    previous_tags = ["261209-0.24.4", "261208-0.24.3", "261207-0.24.2", "261207-0.24.1", "261112-0.23.1", "261112-0.23.0", "261110-0.22.0", "261110-0.21.0", "261107-0.21.0"]
     for previous_tag in previous_tags:
         code += f"    assert!(select(fixture(tag, name, hash), {json.dumps(previous_tag)}).unwrap().is_some());\n"
     code += r'''
-    let selected = select(fixture(tag, name, hash), "261105-0.20.2").unwrap().unwrap();
+    let selected = select(fixture(tag, name, hash), "261209-0.24.4").unwrap().unwrap();
     assert!(select(fixture(tag, name, hash), "261102-0.19.0").unwrap().is_some());
     assert_eq!(selected.tag, tag);
     assert_eq!(selected.asset_name, name);
@@ -51,7 +51,7 @@ fn fixture(tag: &str, name: &str, hash: &str) -> ApiRelease {
     assert!(select(fixture(tag, name, hash), tag).unwrap().is_none());
     let mut draft = fixture(tag, name, hash); draft.draft = true;
     assert!(select(draft, "261102-0.19.0").unwrap().is_none());
-    println!("Production updater selects the approved upstream 0.24.4 asset; equal installed/latest versions offer no update.");
+    println!("Production updater selects the approved upstream 0.24.5 asset; equal installed/latest versions offer no update.");
 }
 '''
     probe = root / "updater-identity-check.rs"
@@ -60,7 +60,7 @@ fn fixture(tag: &str, name: &str, hash: &str) -> ApiRelease {
     subprocess.run(["rustc", "--edition=2024", str(probe), "-o", str(binary)], check=True)
     subprocess.run([str(binary.resolve())], check=True)
     result = dict(installed_tag=tag, latest_tag=tag, selected_asset=name,
-                  selected_sha256=build["zip_sha256"], old_installation_offered=True, old_installation_tag="261105-0.20.2", older_0_19_offered=True,
+                  selected_sha256=build["zip_sha256"], old_installation_offered=True, old_installation_tag="261209-0.24.4", older_0_19_offered=True,
                   equal_version_offer=False, superseded_asset_ignored=True,
                   prior_release_tags_offered=previous_tags,
                   product_source_sha=build["source_sha"],

@@ -1,4 +1,4 @@
-PhotoCraft Local Qwen AI build **261209**, based on upstream **0.24.4**. The date identifies this fork's build; the upstream number tracks the PhotoCraft release integrated into it.
+PhotoCraft Local Qwen AI build **261210**, based on upstream **0.24.5**. The date identifies this fork's build; the upstream number tracks the PhotoCraft release integrated into it.
 
 ## Updating an existing installation
 
@@ -14,16 +14,16 @@ AI generation targets Windows x64 with an NVIDIA RTX GPU and a CUDA 13 compatibl
 
 ## Included
 
-- Corrects grayscale PCX palette decoding and keyboard Enter handling when a dialog or transform owns the input.
+- Keeps Fixed Size marquee selections intact when moved beyond the canvas and back.
 - Qwen generation, editing, Fill and removal; non-destructive layers, Undo/Redo, cancellation and document-local jobs.
 - Model/text-encoder/CFG/Turbo controls, HyMT isolation and residency, XMP and Metadata None privacy including native saves, and AVIF support.
 - Selected-tool/native-color persistence, Quick Mask Selected Areas, local selection erase, PR #27 external upscalers, portable updater and pinned installer dependencies.
 
-Ubuntu and Windows PR CI passed. All 41 focused regression groups passed before their combined job reached its time limit. The remaining architecture and installer checks completed separately on the same source. Actual CUDA inference, VRAM behavior, interactive Windows UI/IME and real external-upscaler inference remain separate hardware checks. See [PR #34](https://github.com/david419kr/photocraft-qwen-edit/pull/34) for validation details and limitations.
+Ubuntu and Windows PR CI passed. All 41 focused regression groups passed on the tested source (1,347 passed, 4 ignored). Both Clippy checks and the separate architecture and installer checks passed. Actual CUDA inference, VRAM behavior, interactive Windows UI/IME and real external-upscaler inference remain separate hardware checks. See [PR #36](https://github.com/david419kr/photocraft-qwen-edit/pull/36) for validation details and limitations.
 
 ## Guides
 
-- [English guide](https://github.com/david419kr/photocraft-qwen-edit/blob/261209-0.24.4/README.md)
-- [한국어 안내](https://github.com/david419kr/photocraft-qwen-edit/blob/261209-0.24.4/README.ko.md)
+- [English guide](https://github.com/david419kr/photocraft-qwen-edit/blob/261210-0.24.5/README.md)
+- [한국어 안내](https://github.com/david419kr/photocraft-qwen-edit/blob/261210-0.24.5/README.ko.md)
 
 The ZIP contains the executable, portable marker, offline README, installer launcher, scripts and licenses. It excludes personal settings, images, models and external runtimes. The executable uses the static MSVC CRT; no separate CRT package is bundled. The original tested ZIP is published without rebuilding or repacking. A SHA256 sidecar and detailed release provenance are attached.
