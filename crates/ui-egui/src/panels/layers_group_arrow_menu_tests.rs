@@ -153,7 +153,7 @@ fn the_arrow_entries_open_and_close_groups_without_history() {
 fn harness() -> H {
     let mut s = session();
     // No update check: its prompt is modal and would take the clicks.
-    s.execute("prefs.set", json!({"path": "general.automaticallyCheckUpdates", "value": false})).unwrap();
+    s.execute("prefs.set", json!({"path": "general.automaticUpdateCheck", "value": false})).unwrap();
     crate::layers_panel_nodes::harness(s)
 }
 
