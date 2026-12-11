@@ -146,6 +146,10 @@ Artwork shown in the screenshots (all public domain, via Wikimedia Commons; deta
 |---|---|---|---|---|
 | `crates/codecs/tests/data/avif/*.avif` | Solid colour AVIF fixtures | PhotoCraft contributors | Original synthetic pixels, encoded by libaom/libheif; [`README.md`](crates/codecs/tests/data/avif/README.md) | MIT OR Apache-2.0, [`LICENSE.txt`](crates/codecs/tests/data/avif/LICENSE.txt) |
 
+The [Smart Object interpolation regression](crates/engine-core/src/cmd/smart_cmds/tests.rs)
+generates its own 8 × 8 black-and-white edge PNG in Rust from constant pixels. It is
+original work by PhotoCraft contributors, licensed MIT OR Apache-2.0.
+
 ## External test corpora (not committed, not shipped)
 
 `corpus/` is gitignored; externally sourced corpus files are never committed to the repository.
