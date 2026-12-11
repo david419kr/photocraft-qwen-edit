@@ -1,7 +1,7 @@
-name: Verify and publish PhotoCraft 0.24.5 release
+name: Verify and publish PhotoCraft 0.24.6 release
 on:
   push:
-    branches: ['publish/261210-0245']
+    branches: ['publish/261211-0246']
 permissions:
   contents: write
   actions: read
@@ -11,7 +11,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   verify-and-promote:
-    if: github.repository == 'david419kr/photocraft-qwen-edit' && github.ref == 'refs/heads/publish/261210-0245'
+    if: github.repository == 'david419kr/photocraft-qwen-edit' && github.ref == 'refs/heads/publish/261211-0246'
     runs-on: windows-2022
     timeout-minutes: 30
     steps:
@@ -64,7 +64,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: photocraft-0245-release-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          name: photocraft-0246-release-evidence-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             source/dist/verified-artifact.json
             source/dist/release-provenance.json

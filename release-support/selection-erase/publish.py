@@ -69,7 +69,7 @@ def validate_config(config):
         require(re.fullmatch('[0-9a-f]{64}', config[key]), f'Invalid {key}')
     for key in ('pr', 'pr_ci_run', 'candidate_run', 'artifact_id', 'regression_artifact_id'):
         require(type(config[key]) is int and config[key] > 0, f'Invalid {key}')
-    require(re.fullmatch(r'\d{6}-(?:(?:[2-9]|[1-9]\d+)-)?0\.24\.5', config['tag']), 'Invalid release tag')
+    require(re.fullmatch(r'\d{6}-(?:(?:[2-9]|[1-9]\d+)-)?0\.24\.6', config['tag']), 'Invalid release tag')
     require(config['metadata_allowlist'] == [], 'Metadata allowance changed')
     require(config['focused_groups'] == 41, 'Focused group requirement changed')
     require(type(config['publish_enabled']) is bool, 'publish_enabled must be boolean')
@@ -210,7 +210,7 @@ def focused_checks():
 def verify_binary(executable):
     output = run('pwsh', '-NoProfile', '-File', str(HERE/'verify-binary.ps1'), '-Executable', str(executable.resolve()))
     evidence = json.loads(output)
-    require(C['tag'] in evidence['version'] and 'upstream 0.24.5' in evidence['version'] and 'PhotoCraft Local Qwen AI ' in evidence['version'], 'Executable identity mismatch')
+    require(C['tag'] in evidence['version'] and 'upstream 0.24.6' in evidence['version'] and 'PhotoCraft Local Qwen AI ' in evidence['version'], 'Executable identity mismatch')
     return evidence
 
 
