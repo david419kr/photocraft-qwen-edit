@@ -135,7 +135,7 @@ class ReuseTests(unittest.TestCase):
         self.jobs.pop()
         self.assertFalse(self.result())
 
-    def job_condition(self, job, cancelled=False, proof="success", skip="false"):
+    def job_condition(self, job, cancelled=False, proof="success", skip="false", linux_skip=""):
         text = (Path(__file__).resolve().parents[1] / ".github/workflows/ci.yml").read_text()
         block = text.split(f"\n  {job}:\n", 1)[1].split("\n  #", 1)[0]
         expression = re.search(r"^    if: (.+)$", block, re.MULTILINE).group(1)
@@ -146,6 +146,7 @@ class ReuseTests(unittest.TestCase):
             "needs.provenance.result": proof, "needs.provenance.outputs.skip": skip,
             "needs.lint.result": "success", "needs.platforms.result": "success",
             "needs.platforms.outputs.windows": "true", "needs.platforms.outputs.web": "true",
+            "needs.platforms.outputs.linux_skip": linux_skip,
             "needs.turn.result": "skipped", "needs.turn.outputs.run": "",
             "github.event_name": "pull_request", "github.event.action": "synchronize", "github.event.label.name": "",
         }
@@ -153,7 +154,13 @@ class ReuseTests(unittest.TestCase):
         expression = re.sub(r"(?:needs|github)\.[a-z_.]+", lambda match: repr(values[match[0]]), expression)
         expression = expression.replace("!cancelled()", repr(not cancelled))
         expression = expression.replace("&&", " and ").replace("||", " or ")
-        return eval(expression, {"__builtins__": {}}, {})
+        expression = expression.replace("!(", "not (")
+        functions = {"contains": lambda text, part: part in text, "format": str.format}
+        return eval(expression, {"__builtins__": {}}, functions)
+
+    def test_without_heif_uses_exact_package_names(self):
+        self.assertTrue(self.job_condition("test-without-heif", linux_skip="photocraft-io-extra"))
+        self.assertFalse(self.job_condition("test-without-heif", linux_skip="photocraft-ui photocraft-io"))
 
     def test_failed_proof_still_runs_validation(self):
         jobs = ["lint", "platforms", "gate", "windows", "test-without-heif", "corpus", "web"]
