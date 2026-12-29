@@ -159,7 +159,7 @@ pub fn quick_export_xmp(doc: &Document, contact: bool) -> Option<String> {
     for k in ["author", "copyright", "title", "copyrightStatus", "copyrightUrl"] {
         // `unknown` is only the copyrighted flag's "not set" (`read_file_info`): the same word in an
         // author, a title or a notice is text the user wrote.
-        if let Some(v) = info.get(k).filter(|v| v.as_str().is_some_and(|s| !s.is_empty() && !(k == "copyrightStatus" && s == "unknown"))) {
+        if let Some(v) = info.get(k).filter(|v| v.as_str().is_some_and(|s| !(s.is_empty() || k == "copyrightStatus" && s == "unknown"))) {
             keep.insert(k.into(), v.clone());
         }
     }

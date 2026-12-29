@@ -385,7 +385,7 @@ pub(super) fn faint_dynamic(d: Dynamic, strength: f32) -> Option<Dynamic> {
 pub(super) fn lone_flow(options: &Descriptor) -> Option<f32> {
     let written = options.class_id.is("PbTl") && options.items.len() == 2 && options.get("brushPreset").is_some();
     let flow = options.get("flow").and_then(|v| if let Value::Integer(v) = v { Some(*v) } else { None })?;
-    (written && (0..100).contains(&flow)).then(|| flow as f32 / 100.0)
+    (written && (0..100).contains(&flow)).then_some(flow as f32 / 100.0)
 }
 
 /// Tool options that hold only a Flow.

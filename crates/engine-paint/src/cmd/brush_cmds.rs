@@ -902,7 +902,7 @@ fn matches_auto_erase_foreground(
     // (255 / 256), so there too the Pencil's own pixel misses for some colours (#32220). Compared as stored: outside
     // sRGB two Lab colours can read as the same RGB.
     // 16-bit strokes outside what was measured keep the exact match below (#32220). A mouse has full pressure.
-    let measured_16 = !selected && !brush.behind && !brush.erase && !(p0.pressure_present && p0.pressure < 1.0);
+    let measured_16 = !(selected || brush.behind || brush.erase || p0.pressure_present && p0.pressure < 1.0);
     let levelled = match format.sample {
         photocraft_color::SampleType::U8 => true,
         photocraft_color::SampleType::U16 => measured_16,

@@ -734,7 +734,7 @@ pub(super) fn path_to_selection(s: &mut Session, p: &Value) -> Result<Value> {
         let alone = mode == SelectionMode::Replace;
         // A path that covers no pixel of the canvas selects nothing by itself (#29268).
         doc.selection = match &made {
-            Some(made) if !(alone && !made.on_canvas) => sel::try_combine_band(doc.selection.as_ref(), &made.coverage, made.area, mode)?,
+            Some(made) if !alone || made.on_canvas => sel::try_combine_band(doc.selection.as_ref(), &made.coverage, made.area, mode)?,
             Some(_) => None,
             // No mask was drawn because the result was known to be nothing. A selection that has appeared since the command
             // read it would need the mask, so the command stops rather than guess.

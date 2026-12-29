@@ -723,6 +723,7 @@ fn round_corners_preview_refuses_a_selection_that_ok_refuses() {
             &[],
             &color,
             None,
+            None,
         )
     };
     let doc = s.active().unwrap().doc.clone();
@@ -761,6 +762,7 @@ fn round_corners_preview_rounds_the_paths_when_a_live_shape_is_active() {
             photocraft_engine::channel_cmds::ChannelTarget::Composite,
             &[],
             &color,
+            None,
             None,
         )
         .unwrap_or_else(|| panic!("layers {layers}: the selected path shape previews rounded"));

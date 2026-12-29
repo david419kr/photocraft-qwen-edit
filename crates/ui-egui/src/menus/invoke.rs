@@ -995,9 +995,9 @@ fn invoke_unguarded_typed(app: &mut PhotocraftApp, ctx: &egui::Context, id: &str
             Ok(Value::Null)
         }
         "help.about" => Ok(dialog_reply(crate::credits::open_about(app, Default::default()))),
-        "help.update.check" => crate::updates::check(app),
-        "help.update.install" => crate::updates::install(app),
-        "help.update.dismiss" => crate::updates::dismiss(app),
+        "help.update.check" => crate::updates::check(app).map_err(EngineError::Other),
+        "help.update.install" => crate::updates::install(app).map_err(EngineError::Other),
+        "help.update.dismiss" => crate::updates::dismiss(app).map_err(EngineError::Other),
         "help.systemInfo" => {
             let dialog = crate::credits::open_system_info(app);
             Ok(json!({"dialog": dialog.value().to_string(), "info": crate::gpu_status::system_info_json(app)}))

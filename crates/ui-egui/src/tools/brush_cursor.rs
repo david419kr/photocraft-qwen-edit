@@ -276,7 +276,7 @@ const PIXEL_ROUNDING: f32 = 1e-5;
 /// where the steps cannot be told from the smooth disc, and for a tip that cannot be traced.
 fn pixel_footprint(app: &mut PhotocraftApp, at: Point, view: &CanvasView, pixels_per_point: f32) -> Option<BezPath> {
     let shows_pixels = [Vec2::new(1.0, 0.0), Vec2::new(0.0, 1.0)].iter().all(|axis| view.map_vec(*axis).length() * pixels_per_point >= 1.0 - PIXEL_ROUNDING);
-    if !shows_pixels || !(at.x.is_finite() && at.y.is_finite()) {
+    if !(shows_pixels && at.x.is_finite() && at.y.is_finite()) {
         return None;
     }
     let format = target_format(app);

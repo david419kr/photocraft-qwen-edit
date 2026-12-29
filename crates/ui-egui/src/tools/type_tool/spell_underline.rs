@@ -63,7 +63,7 @@ pub(super) fn show(app: &mut PhotocraftApp, ui: &egui::Ui, canvas: egui::Rect, v
     // A word is kept unless the selection overlaps it (half-open: a word that only touches the selection's far end is
     // not covered by it) or the caret is in it or at either of its ends.
     let marked: Vec<[usize; 2]> =
-        app.canvas_tools.type_tool.spell.found.iter().copied().filter(|&[a, b]| !(a < hi && lo < b) && !(a <= caret && caret <= b)).collect();
+        app.canvas_tools.type_tool.spell.found.iter().copied().filter(|&[a, b]| !(a < hi && lo < b || a <= caret && caret <= b)).collect();
     if marked.is_empty() {
         return;
     }
@@ -147,7 +147,7 @@ fn char_ranges(text: &str, bytes: impl Iterator<Item = (usize, usize)>) -> Vec<[
 /// Names the languages of the edit that no dictionary checks, once per edit session and language.
 fn notice_unchecked(app: &mut PhotocraftApp, session: &str, languages: Vec<String>) {
     let spell = &mut app.canvas_tools.type_tool.spell;
-    if !spell.noticed.as_ref().is_some_and(|(s, _)| s.as_str() == session) {
+    if spell.noticed.as_ref().is_none_or(|(s, _)| s.as_str() != session) {
         spell.noticed = Some((session.to_string(), Vec::new()));
     }
     let Some((_, seen)) = spell.noticed.as_mut() else { return };

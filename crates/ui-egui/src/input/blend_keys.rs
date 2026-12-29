@@ -267,8 +267,8 @@ pub(crate) fn fired(app: &mut PhotocraftApp, f: &Fired) -> bool {
                 .filter(|_| app.ui.tool == Tool::Gradient && app.ui.tool_options.gradient_classic)
                 .map_or(&[][..], |st| photocraft_engine::new_layer::greyed_modes(&st.doc));
             let enabled = |item: &Item| {
-                !(pencil_refuses_special_modes && matches!(item, Item::Behind | Item::Clear))
-                    && !matches!(item, Item::Blend(mode) if gradient_greyed.contains(mode))
+                !(pencil_refuses_special_modes && matches!(item, Item::Behind | Item::Clear)
+                    || matches!(item, Item::Blend(mode) if gradient_greyed.contains(mode)))
                     && brush_mode_menu::enabled(app, *item)
             };
             let keys = BlendKeys::new(&entries).enabled(&enabled);

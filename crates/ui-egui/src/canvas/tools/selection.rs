@@ -701,7 +701,7 @@ impl CanvasTool for SelectionPass<'_> {
             && let Some(at) = cx.space().map(|space| space.view.to_doc(pointer.pos))
             && let drag = drag_kind(&self.probe, at, pointer.mods, self.bar, PressRule::Drags)
             && !matches!(drag, Some(DragKind::Pixels { .. }))
-            && !(!pointer.mods.cmd && self.refused_wand())
+            && (pointer.mods.cmd || !self.refused_wand())
         {
             self.probe = self.scope.with_app(|app| {
                 run(app, "select.drop", json!({}));
@@ -967,7 +967,7 @@ pub(crate) fn run_commit(app: &mut PhotocraftApp, tool: Tool, shape: SelectionSh
             };
             let ellipse = tool == Tool::EllipseMarquee;
             let mut params = json!({"x": r(rect.x0), "y": r(rect.y0), "width": r(rect.x1 - rect.x0), "height": r(rect.y1 - rect.y0), "mode": mode, "ellipse": ellipse, "antiAlias": anti_alias, "feather": feather});
-            if ellipse && tool == Tool::EllipseMarquee && app.ui.tool_options.ellipse_marquee.style == "fixedSize" {
+            if ellipse && app.ui.tool_options.ellipse_marquee.style == "fixedSize" {
                 params["clipToCanvas"] = json!(false);
             }
             // `line` names the History step after the tool; a line has no anti-aliasing.

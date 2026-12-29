@@ -143,7 +143,7 @@ fn mul(a: u64, b: u64) -> Result<u64, IoError> {
 fn whole_plane_bytes(channel: Option<&ChannelData>, plane: u64, assume_stored: bool) -> u64 {
     match channel {
         Some(c) if is_zip(c) => {
-            let encoded = c.stored.as_ref().map_or_else(|| if assume_stored { c.data.len() as u64 } else { 0 }, |s| s.len);
+            let encoded = c.stored.as_ref().map_or(if assume_stored { c.data.len() as u64 } else { 0 }, |s| s.len);
             plane.saturating_add(encoded)
         }
         _ => 0,

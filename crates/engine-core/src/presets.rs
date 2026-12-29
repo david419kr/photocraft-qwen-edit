@@ -719,7 +719,7 @@ pub(crate) fn edit_groups<T: Named>(groups: &mut Vec<Group<T>>, action: &str, p:
                 let group = req_str(p, "group", cmd)?;
                 let gi = groups.iter().position(|g| g.name == group).ok_or_else(|| bad(cmd, format!("no group \"{group}\"")))?;
                 let ii = position.as_u64().and_then(|i| usize::try_from(i).ok()).ok_or_else(|| bad(cmd, "position must be a nonnegative integer"))?;
-                if !groups[gi].items.get(ii).is_some_and(|item| item.name() == name) {
+                if groups[gi].items.get(ii).is_none_or(|item| item.name() != name) {
                     return Err(bad(cmd, format!("no preset \"{name}\" at position {ii} in group \"{group}\"")));
                 }
                 Loc::Top(gi, ii)

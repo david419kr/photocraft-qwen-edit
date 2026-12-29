@@ -799,7 +799,7 @@ pub fn joint_alpha_of_stroke(s: &Session, params: &Value) -> Option<usize> {
     let alpha = joint_alpha(st)?;
     let same_target = target_of(params) == Target::Pixels
         && crate::color_channels::target(s, params).is_ok_and(|colors| colors == crate::color_channels::selected(s))
-        && !params.get("target").is_some_and(|t| t.as_str().is_some_and(|name| name != "pixels"));
+        && params.get("target").is_none_or(|t| t.as_str().is_none_or(|name| name == "pixels"));
     let same_layer = crate::commands::layer_param(s, params).ok() == st.active_layer;
     (same_target && same_layer).then_some(alpha)
 }

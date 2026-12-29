@@ -309,6 +309,7 @@ fn inline_preview(
             request.target,
             &documents,
             &app.session.color().settings,
+            photocraft_engine::ai_cmds::harmonize::preview_source(&app.session, request.active).as_deref(),
             Some(request.tool_colors),
         ),
     }

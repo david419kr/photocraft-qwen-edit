@@ -53,7 +53,7 @@ fn seconds(d: &Descriptor, key: &str) -> Option<f64> {
     let (Value::Descriptor(t) | Value::GlobalObject(t)) = d.get(key)? else { return None };
     let n = int(t.get("numerator")?)?;
     let den = int(t.get("denominator")?)?;
-    (den > 0 && n >= 0).then(|| n as f64 / den as f64)
+    if den > 0 && n >= 0 { Some(n as f64 / den as f64) } else { None }
 }
 
 /// Seconds to a whole frame count at `fps`, capped at [`MAX_DURATION`].

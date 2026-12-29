@@ -319,9 +319,7 @@ fn map_event(app: &mut PhotocraftApp, ctx: &egui::Context, event: LayersEvent<La
         // rows selected it keeps doing nothing.
         LayersEvent::ThumbClick { part: LayerPart::VectorMask, mods, .. } if mods.alt && !(mods.cmd || mods.ctrl) && selection.len() > 1 => {}
         LayersEvent::ThumbClick { layer: id, part: LayerPart::VectorMask, mods, .. } if mods.alt && !(mods.cmd || mods.ctrl) => {
-            if selection.len() <= 1 {
-                map_event(app, ctx, LayersEvent::Select(LayerSelect::new(SelectionChange::Set(vec![id]), Some(LayerPart::VectorMask)).by_click()), actions);
-            }
+            map_event(app, ctx, LayersEvent::Select(LayerSelect::new(SelectionChange::Set(vec![id]), Some(LayerPart::VectorMask)).by_click()), actions);
         }
         LayersEvent::ThumbClick { layer: id, part, mods, .. } => thumb_click_actions(st, id, part, mods, actions),
         LayersEvent::MaskLink { layer: id, part, linked, .. } => {

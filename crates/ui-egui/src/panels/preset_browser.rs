@@ -2877,7 +2877,7 @@ fn after(app: &mut PhotocraftApp, ctx: &egui::Context, panel: PresetPanel, event
                         if matches!(key, PresetKey::Group(_)) {
                             moving_folder = moved;
                         }
-                        !moved && !(moving_folder && matches!(key, PresetKey::Item(_)))
+                        !(moved || moving_folder && matches!(key, PresetKey::Item(_)))
                     })
                     .collect();
                 let head = &remaining[..mv.to.min(remaining.len())];

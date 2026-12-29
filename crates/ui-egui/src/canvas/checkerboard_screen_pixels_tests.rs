@@ -17,7 +17,7 @@ fn canvas_cell_side(shape: &Shape, texture: TextureId, pixels_per_point: f32) ->
             let width = (right.pos.x - left.pos.x).abs() * pixels_per_point;
             let repeats = (right.uv.x - left.uv.x).abs();
             // Skip any matching texture drawn in a small thumbnail or swatch.
-            (width > 100.0 && repeats > 0.0).then(|| width / (2.0 * repeats))
+            if width > 100.0 && repeats > 0.0 { Some(width / (2.0 * repeats)) } else { None }
         }
         _ => None,
     }

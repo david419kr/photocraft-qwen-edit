@@ -133,7 +133,7 @@ fn bar(app: &mut PhotocraftApp, ui: &mut egui::Ui, tool: Tool, open: &mut BarOpe
     // The Shape tools' Path mode hides Fill and Stroke (an outline has no paint); the tool's
     // geometry, the Line's arrowheads included, stays. A mask or channel takes the foreground colour instead.
     let into_channel = shape_tool_paints_channel(app);
-    let paint = !(is_shape_tool(tool) && draws_path(&app.ui.tool_options)) && !into_channel;
+    let paint = !(is_shape_tool(tool) && draws_path(&app.ui.tool_options) || into_channel);
     crate::shape_options::options_bar(app, ui, tool, paint);
     if is_shape_tool(tool) {
         // Path operations, alignment and arrangement, in Shape and Path mode.

@@ -111,7 +111,7 @@ fn keyed(rows: &[ToolPreset]) -> impl Iterator<Item = (String, &ToolPreset)> {
 /// Notes the row `name` a right-click menu is open on, with the [`rows_changes`] at its opening: a menu that stays open
 /// on the same row keeps its first note.
 pub(crate) fn observe_menu(stamp: &mut Option<(String, u64)>, name: &str, changes: u64) {
-    if !stamp.as_ref().is_some_and(|(target, _)| target == name) {
+    if stamp.as_ref().is_none_or(|(target, _)| target != name) {
         *stamp = Some((name.to_owned(), changes));
     }
 }

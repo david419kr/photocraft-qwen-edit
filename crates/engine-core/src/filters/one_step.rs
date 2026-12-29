@@ -40,7 +40,7 @@ impl Unrasterize {
     /// rasterizing in (an edit of its steps or Stop did, and the action can't give a step back). The view and the layer
     /// selection stay as they are now: the user could change them while the job ran.
     pub fn restore(&self, s: &mut Session) {
-        if self.provenance.is_some() && !s.recording.target.is_some_and(|(start, _)| start <= self.journal) {
+        if self.provenance.is_some() && s.recording.target.is_none_or(|(start, _)| start > self.journal) {
             return;
         }
         let Some(st) = s.docs.iter_mut().find(|st| Arc::ptr_eq(&st.doc, &self.rasterized)) else { return };

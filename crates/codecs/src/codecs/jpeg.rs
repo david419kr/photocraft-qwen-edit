@@ -998,6 +998,19 @@ pub(crate) fn encode(src: &Image, plan: Plan, opts: &EncodeOptions) -> Result<Ve
     };
     let mut out = Vec::new();
     let mut enc = jpeg_encoder::Encoder::new(&mut out, opts.jpeg_quality.clamp(1, 100));
+    // A caller that names its own tables gets exactly those in the DQT: the writer takes them
+    // verbatim in natural order, with no quality scaling applied to them. The fields are public, so
+    // a table built without `JpegQuantisationTables::new` is raised to 1 here too: the writer divides
+    // by every entry.
+    if let Some(tables) = opts.jpeg_quantisation_tables {
+        let entries = |table: [u8; 64]| Box::new(table.map(|v| u16::from(v.max(1))));
+        enc.set_quantization_tables(
+            jpeg_encoder::QuantizationTableType::Custom(entries(tables.luma)),
+            jpeg_encoder::QuantizationTableType::Custom(entries(tables.chroma)),
+        );
+    }
+    // CMYK is always written 4:4:4: subsampled 4-component JPEGs are not
+    // decoded consistently across implementations.
     // CMYK is always written 4:4:4: subsampled 4-component JPEGs are not
     // decoded consistently across implementations.
     let subsampled = opts.jpeg_chroma_subsampling && img.layout() == ChannelLayout::Rgb;

@@ -579,7 +579,7 @@ fn path_shape_plan(s: &Session, p: &Value) -> Result<PathShape> {
             .find(|name| v.as_str() == Some(name))
             .ok_or_else(|| bad(format!("`historyName` must be one of \"{}\"", SHAPE_TOOL_STEPS.join("\", \""))))?,
     };
-    let path = crate::vector_cmds::parse_path(p.get("path").unwrap_or(&Value::Null)).map_err(&bad)?;
+    let path = crate::vector_cmds::parse_path(p.get("path").unwrap_or(&Value::Null)).map_err(bad)?;
     photocraft_vector::flatten::validate_shape(&path, None).map_err(|e| bad(e.into()))?;
     outline_fill_mode_refusal(s, p)?;
     if color(p.get("color"), s.tools.foreground).iter().any(|v| !v.is_finite()) {

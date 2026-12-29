@@ -161,7 +161,7 @@ struct PatternTexture {
 /// an empty id is refused; an unknown one is refused by the resolver.
 fn pattern_texture(s: &Session, p: &Value) -> Result<Option<PatternTexture>> {
     let Some(value) = p.get("pattern") else { return Ok(None) };
-    if !value.as_str().is_some_and(|id| !id.is_empty()) {
+    if value.as_str().is_none_or(|id| id.is_empty()) {
         return Err(bad(CMD, "`pattern` must be a pattern id"));
     }
     let pattern = crate::pattern_cmds::resolve_param(s, CMD, p)?;

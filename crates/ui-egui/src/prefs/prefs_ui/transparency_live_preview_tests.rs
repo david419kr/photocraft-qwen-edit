@@ -55,7 +55,7 @@ fn cell_side(h: &H, colors: [[u8; 3]; 2]) -> Option<f32> {
                 let [left, right, ..] = mesh.vertices.as_slice() else { return None };
                 let width = (right.pos.x - left.pos.x).abs();
                 let repeats = (right.uv.x - left.uv.x).abs();
-                (width > 100.0 && repeats > 0.0).then(|| width / (2.0 * repeats))
+                if width > 100.0 && repeats > 0.0 { Some(width / (2.0 * repeats)) } else { None }
             }
             _ => None,
         }

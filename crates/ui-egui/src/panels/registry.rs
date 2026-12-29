@@ -514,7 +514,7 @@ fn full_layout(glyphs_icon: bool) -> Layout<String> {
         .iter()
         .filter_map(|panel| panel.float_size.map(|size| (panel.id, size)))
         .zip(1_u64..)
-        .filter(|((id, _), _)| !STYLE_GROUP.contains(id) && !(glyphs_icon && *id == "glyphs"))
+        .filter(|((id, _), _)| !(STYLE_GROUP.contains(id) || glyphs_icon && *id == "glyphs"))
         .map(|((id, size), window)| Floating::single(window, vec![id.to_owned()], 0, float_rect(id, size)))
         .collect();
     Layout::new(Some(root), floating)

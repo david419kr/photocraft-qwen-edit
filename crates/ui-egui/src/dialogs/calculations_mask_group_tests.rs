@@ -175,6 +175,7 @@ fn the_preview_reads_the_mask_from_the_chosen_document() {
         &docs,
         &Default::default(),
         None,
+        None,
     )
     .expect("the preview runs with the mask's document");
     run(&mut app, CALC, params);

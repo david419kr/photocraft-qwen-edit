@@ -911,7 +911,7 @@ pub(crate) fn symmetry_before_path_delete(s: &Session, path: &str) -> Option<(u6
     // A type's path is the symmetry too while it is the active one, though strokes mirror across
     // its whole axes rather than the path (#17376).
     let active_path = st.doc.paths.iter().any(taken_from);
-    if !(can_source_axis && symmetry.path_source() == Some(path)) && !active_path {
+    if !(active_path || can_source_axis && symmetry.path_source() == Some(path)) {
         return None;
     }
     Some((st.history.row_id(st.history.past_len())?, symmetry))

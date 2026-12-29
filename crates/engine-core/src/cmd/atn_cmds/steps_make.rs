@@ -139,12 +139,11 @@ fn gradient_params(t: &Descriptor) -> Option<Map<String, Value>> {
             p.insert("method".into(), "smooth".into());
         }
         None => {}
-        Some(Some(4096.0)) if !smooth => {
-            if p.get("style").is_some_and(|s| s == "linear") {
-                p.insert("method".into(), "classic".into());
-                p.insert("smoothness".into(), json!(100));
-            }
+        Some(Some(4096.0)) if !smooth && p.get("style").is_some_and(|s| s == "linear") => {
+            p.insert("method".into(), "classic".into());
+            p.insert("smoothness".into(), json!(100));
         }
+        Some(Some(4096.0)) if !smooth => {}
         Some(_) => return None,
     }
     let (mut stops, mut mids, mut previous) = (Vec::new(), Vec::new(), 0.0);

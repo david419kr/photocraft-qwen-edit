@@ -440,9 +440,9 @@ pub(crate) fn remember_opentype_result(app: &mut PhotocraftApp, result: &serde_j
 /// (`trackingBy`, ...) is no setting of its own, and paragraph keys stay with their paragraphs. A
 /// vertical scale of 0 % is none either: the engine ignores it, so the layer keeps its value.
 fn kept_for_new_type(key: &str, value: &serde_json::Value) -> bool {
-    !matches!(key, "color" | "metricsAsShown" | "leadingBy" | "baselineShiftBy" | "trackingBy")
-        && !(key == "verticalScale" && value.as_f64() == Some(0.0))
-        && !is_paragraph_setting(key, value)
+    !(matches!(key, "color" | "metricsAsShown" | "leadingBy" | "baselineShiftBy" | "trackingBy")
+        || key == "verticalScale" && value.as_f64() == Some(0.0)
+        || is_paragraph_setting(key, value))
 }
 
 fn is_paragraph_setting(key: &str, value: &serde_json::Value) -> bool {

@@ -280,7 +280,7 @@ impl CanvasTool for StopSampler<'_> {
 /// user can no longer see (#12009).
 fn use_transparency(app: &PhotocraftApp) -> bool {
     let o = &app.ui.tool_options;
-    !(o.gradient_classic && !super::fill_layer_active(app)) || o.gradient_transparency
+    !o.gradient_classic || super::fill_layer_active(app) || o.gradient_transparency
 }
 
 /// The document point under screen position `pos`.

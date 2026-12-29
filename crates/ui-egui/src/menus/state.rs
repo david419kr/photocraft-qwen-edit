@@ -317,7 +317,7 @@ pub fn is_enabled(app: &PhotocraftApp, id: &str) -> bool {
     can_run(app, id)
         && !crate::view_cmds::nothing_to_correct(app, id)
         && !crate::enable_rules::layer_mask_menu_blocks(app, id)
-        && !(id == "file.save" && nothing_to_save(app, || own_file_moved_on(app)))
+        && (id != "file.save" || !nothing_to_save(app, || own_file_moved_on(app)))
 }
 
 /// Whether the active document has nothing File › Save would write: a new document nobody changed (#26071), or one

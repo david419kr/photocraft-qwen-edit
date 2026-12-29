@@ -102,7 +102,7 @@ fn new_tool_presets(library: &[ToolPreset], file: Vec<ToolPreset>) -> Vec<ToolPr
         }
     }
     let empty_taken = library.iter().any(|old| old.name.is_empty());
-    file.into_iter().zip(held).filter(|(new, held)| !held && !(empty_taken && new.name.is_empty())).map(|(new, _)| new).collect()
+    file.into_iter().zip(held).filter(|(new, held)| !(*held || empty_taken && new.name.is_empty())).map(|(new, _)| new).collect()
 }
 
 pub fn specs() -> Vec<crate::commands::CommandSpec> {

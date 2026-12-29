@@ -951,8 +951,7 @@ pub fn visible_quick_actions(app: &PhotocraftApp, content: &LayerContent) -> Vec
         .iter()
         .copied()
         .filter(|(_, id)| {
-            !(live_shape && *id == "shape.roundCorners")
-                && !(locked && *id == "layer.removeBackground")
+            !(live_shape && *id == "shape.roundCorners" || locked && *id == "layer.removeBackground")
                 && crate::menus::is_live(id)
                 && crate::menus::is_enabled(app, id)
         })
