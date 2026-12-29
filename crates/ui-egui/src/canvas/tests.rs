@@ -1618,6 +1618,7 @@ fn ai_bar_only_appears_on_the_primary_canvas_with_chrome() {
             let ctx = app.ctx().clone();
             app.background_jobs = false;
             app.run("file.new", json!({"width": 64, "height": 64})).unwrap();
+            app.session.ai_backend = Some(std::sync::Arc::new(crate::ai_edit_ui_tests::Echo));
             app.ui.ai.available = true;
             app.ui.view.screen_mode = mode;
             let view = app.ui.views[0].clone();

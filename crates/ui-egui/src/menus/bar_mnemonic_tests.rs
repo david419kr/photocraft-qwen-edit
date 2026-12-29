@@ -190,7 +190,11 @@ fn a_translated_edit_menu_holds_no_letter_for_its_submenus() {
     h.run_steps(4);
     alt(&mut h, Key::E);
     assert!(h.query_all_by_label_contains("Farbe").next().is_some(), "the menu is the translated one");
-    assert_eq!(access_key(&h, "Find and Replace Text…").as_deref(), Some("A"), "the first row with a free A");
+    // The fork's four AI commands precede Undo and participate in row-order assignment.
+    let rows = open_rows(&h);
+    let find = rows.iter().position(|(label, _)| label == "Find and Replace Text…").unwrap();
+    assert!(rows[..find].iter().any(|(_, key)| key.as_deref() == Some("A")), "an earlier row already uses A: {rows:?}");
+    assert_eq!(access_key(&h, "Find and Replace Text…").as_deref(), Some("N"), "the first free letter");
     assert_eq!(access_key(&h, "Transform"), None, "every letter of the label is taken by a row above it");
 }
 

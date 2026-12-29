@@ -115,7 +115,18 @@ fn drag_grip(h: &mut Harness, d: Vec2) {
 
 #[test]
 fn shows_only_with_the_crop_tool() {
+    struct ImageActions;
+    impl photocraft_engine::ai_cmds::AiBackend for ImageActions {
+        fn generate(
+            &self,
+            _: &photocraft_engine::ai_cmds::AiRequest,
+            _: &photocraft_engine::jobs::JobCtx,
+        ) -> photocraft_engine::Result<photocraft_raster::Rgba8Image> {
+            panic!("switching tools must not submit a job")
+        }
+    }
     let mut h = harness();
+    h.state_mut().session.ai_backend = Some(std::sync::Arc::new(ImageActions));
     assert!(bar(&h).is_some());
     control(&mut h, "ui.set", json!({"tool": "brush"}));
     // Another tool hides the Crop bar; unified image actions take its place on the white Background.

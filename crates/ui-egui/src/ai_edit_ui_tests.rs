@@ -4,7 +4,7 @@ use photocraft_engine::jobs::JobCtx;
 use photocraft_raster::Rgba8Image;
 use std::sync::Arc;
 
-struct Echo;
+pub(crate) struct Echo;
 impl AiBackend for Echo {
     fn generate(&self, r: &AiRequest, ctx: &JobCtx) -> photocraft_engine::Result<Rgba8Image> {
         ctx.check()?;

@@ -15,7 +15,9 @@ type H = Harness<'static, Box<PhotocraftApp>>;
 
 /// The desktop window over a document with no type layer, the Type tool picked with Inter.
 fn harness() -> H {
-    let mut h = Harness::builder().with_size(vec2(1600.0, 1000.0)).with_max_steps(64).build_eframe(move |cc| {
+    // The shared font picker took 71 frames to settle under parallel cargo test.
+    // Keep the idle-frame check and the Escape and Quick Mask assertions below.
+    let mut h = Harness::builder().with_size(vec2(1600.0, 1000.0)).with_max_steps(128).build_eframe(move |cc| {
         PhotocraftApp::setup_context(&cc.egui_ctx, crate::theme::AppTheme::pro());
         let mut app = PhotocraftApp::with_context(cc.egui_ctx.clone(), photocraft_engine::Session::new(), Services::default());
         app.run("file.new", json!({"width": 200, "height": 100})).unwrap();
