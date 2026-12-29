@@ -57,7 +57,7 @@ fn the_two_conversions_are_stacked_radio_buttons_with_no_dropdown() {
     assert!(tops[0] < tops[1], "Rectangular to Polar above Polar to Rectangular: {tops:?}");
     // The group is named for assistive technology; no dropdown is left.
     h.get_by_role_and_label(Role::RadioGroup, "Mode");
-    assert!(h.query_by_role_and_label(Role::ComboBox, "Mode").is_none(), "no Mode dropdown");
+    assert!(h.get_by_role_and_label(Role::Dialog, "Polar Coordinates").query_by_role_and_label(Role::ComboBox, "Mode").is_none(), "no Mode dropdown");
     assert_eq!(selected(&h), ["Rectangular to Polar"], "nothing remembered: Rectangular to Polar");
     assert_eq!(mode(&h, id).as_deref(), Some("rectangularToPolar"), "the command value stays");
 }

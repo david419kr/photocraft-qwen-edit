@@ -426,7 +426,6 @@ theme	Appearance	દેખાવ
 	File Info…	ફાઇલની માહિતી…
 	File Name	ફાઇલનું નામ
 	File Size	ફાઇલનું કદ
-@id	file.close	બંધ કરો
 	Files	ફાઇલો
 	Fill	ભરણ
 	Fill:	ભરણ:
@@ -1265,49 +1264,6 @@ theme	Appearance	દેખાવ
 	{n} min ago	{n} મિનિટ પહેલાં
 @plural	{n} step|{n} steps	{n} પગલું|{n} પગલાં
 	● Recording	● રેકોર્ડિંગ
-@id	age.justNow	હમણાં જ
-@id	age.yesterday	ગઈકાલે
-@id	comments.accepted	સ્વીકાર્યું
-@id	comments.cancelled	રદ કર્યું
-@id	comments.checked	ચેક કરેલું
-@id	comments.collapseAll	બધાં પાનાં સંકેલો
-@id	comments.completed	પૂર્ણ
-@id	comments.copyText	લખાણની નકલ કરો
-@id	comments.empty	હજી કોઈ ટિપ્પણી નથી.
-@id	comments.emptyHint	ટીકા સાધન પસંદ કરો અથવા ઉપર લખો.
-@id	comments.expandAll	બધાં પાનાં વિસ્તારો
-@id	comments.filter	ટિપ્પણીઓ ફિલ્ટર કરો
-@id	comments.filterCheck	ચેક ચિહ્ન
-@id	comments.mark	ચેક ચિહ્ન મૂકો
-@id	comments.marked	ચિહ્ન મૂકેલું
-@id	comments.noColor	રંગ નહીં
-@id	comments.noMatch	કોઈ ટિપ્પણી મેળ ખાતી નથી.
-@id	comments.page	પાનું {label}
-@id	comments.post	પોસ્ટ કરો
-@id	comments.rejected	નકાર્યું
-@id	comments.reply	જવાબ ઉમેરો
-@id	comments.search	ટિપ્પણીઓમાં શોધો
-@id	comments.setStatus	સ્થિતિ સેટ કરો
-@id	comments.showAll	બધું બતાવો
-@id	comments.sortBy	આ મુજબ ક્રમ: {sort}
-@id	comments.title	ટિપ્પણીઓ {n}
-@id	comments.unchecked	ચેક ન કરેલું
-@id	comments.unknownAuthor	અજ્ઞાત લેખક
-@id	comments.unmark	ચેક ચિહ્ન દૂર કરો
-@id	dock.auto_collapse	આઇકન પૅનલ આપમેળે સંકેલો
-@id	dock.close_group	ટૅબ જૂથ બંધ કરો
-@id	dock.close_others	જૂથની અન્ય પૅનલ બંધ કરો
-@id	dock.collapse_to_icons	આઇકનમાં સંકેલો
-@id	dock.float_group	ટૅબ જૂથ ડૉકમાંથી છૂટું કરો
-@id	dock.float_panel	પૅનલ ડૉકમાંથી છૂટી કરો
-@id	dock.move_group_to	જૂથ અહીં ખસેડો…
-@id	dock.move_panel_to	પૅનલ અહીં ખસેડો…
-@id	dock.step_group_down	જૂથ નીચે ખસેડો
-@id	dock.step_group_up	જૂથ ઉપર ખસેડો
-@id	dock.toggle_maximize	પૅનલ મહત્તમ કરો
-@id	menu.panelAutoCollapse	આઇકન પૅનલ આપમેળે સંકેલો
-@id	menu.panelCollapseToIcons	આઇકનમાં સંકેલો
-@id	menu.panelMoveTo	પૅનલ અહીં ખસેડો
 	%	%
 	% of height	ઊંચાઈના %
 	% of width	પહોળાઈના %

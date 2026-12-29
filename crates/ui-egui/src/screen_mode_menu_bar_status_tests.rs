@@ -14,6 +14,8 @@ fn app_window(documents: usize) -> AppHarness {
     let mut h = Harness::builder().with_size(egui::vec2(1440.0, 900.0)).with_max_steps(64).build_eframe(move |cc| {
         PhotocraftApp::setup_context(&cc.egui_ctx, Default::default());
         let mut app = PhotocraftApp::with_context(cc.egui_ctx.clone(), photocraft_engine::Session::new(), Default::default());
+        // Auto-Select belongs to Move. The fork starts on Brush.
+        app.ui.tool = crate::state::Tool::Move;
         for _ in 0..documents {
             app.run("file.new", json!({"width": 400, "height": 300})).unwrap();
         }

@@ -1188,50 +1188,6 @@ theme	Appearance	രൂപഭാവം
 	Typing	ടൈപ്പിംഗ്
 	Underline	അടിവരയിട്ടത്
 	Undo	പഴയപടിയാക്കുക
-@id	age.justNow	ഇപ്പോൾ
-@id	age.yesterday	ഇന്നലെ
-@id	comments.accepted	സ്വീകരിച്ചു
-@id	comments.cancelled	റദ്ദാക്കി
-@id	comments.checked	ശരിയടയാളമിട്ടത്
-@id	comments.collapseAll	എല്ലാ പേജുകളും ചുരുക്കുക
-@id	comments.completed	പൂർത്തിയായി
-@id	comments.copyText	എഴുത്ത് പകർത്തുക
-@id	comments.empty	ഇതുവരെ അഭിപ്രായങ്ങളൊന്നുമില്ല.
-@id	comments.emptyHint	അടയാളപ്പെടുത്തൽ ഉപകരണം തിരഞ്ഞെടുക്കുക അല്ലെങ്കിൽ മുകളിൽ എഴുതുക.
-@id	comments.expandAll	എല്ലാ പേജുകളും വികസിപ്പിക്കുക
-@id	comments.filter	അഭിപ്രായങ്ങൾ ഫിൽട്ടർ ചെയ്യുക
-@id	comments.filterCheck	ശരിയടയാളം
-@id	comments.mark	ശരിയടയാളമിടുക
-@id	comments.marked	അടയാളമിട്ടത്
-@id	comments.noColor	നിറമില്ല
-@id	comments.noMatch	പൊരുത്തപ്പെടുന്ന അഭിപ്രായങ്ങളില്ല.
-@id	comments.page	പേജ് {label}
-@id	comments.post	പോസ്റ്റ് ചെയ്യുക
-@id	comments.rejected	നിരസിച്ചു
-@id	comments.reply	മറുപടി ചേർക്കുക
-@id	comments.search	അഭിപ്രായങ്ങളിൽ തിരയുക
-@id	comments.setStatus	നില സജ്ജമാക്കുക
-@id	comments.showAll	എല്ലാം കാണിക്കുക
-@id	comments.sortBy	അടുക്കൽ ക്രമം: {sort}
-@id	comments.title	അഭിപ്രായങ്ങൾ {n}
-@id	comments.unchecked	ശരിയടയാളമിടാത്തത്
-@id	comments.unknownAuthor	അജ്ഞാത രചയിതാവ്
-@id	comments.unmark	ശരിയടയാളം നീക്കം ചെയ്യുക
-@id	dock.auto_collapse	ഐക്കൺ പാനലുകൾ സ്വയമേവ ചുരുക്കുക
-@id	dock.close_group	ടാബ് ഗ്രൂപ്പ് അടയ്ക്കുക
-@id	dock.close_others	ഗ്രൂപ്പിലെ മറ്റ് പാനലുകൾ അടയ്ക്കുക
-@id	dock.collapse_to_icons	ഐക്കണുകളായി ചുരുക്കുക
-@id	dock.float_group	ടാബ് ഗ്രൂപ്പ് ഡോക്കിൽ നിന്ന് വേർപെടുത്തുക
-@id	dock.float_panel	പാനൽ ഡോക്കിൽ നിന്ന് വേർപെടുത്തുക
-@id	dock.move_group_to	ഗ്രൂപ്പ് നീക്കേണ്ട ഇടം…
-@id	dock.move_panel_to	പാനൽ നീക്കേണ്ട ഇടം…
-@id	dock.step_group_down	ഗ്രൂപ്പ് താഴേക്ക് നീക്കുക
-@id	dock.step_group_up	ഗ്രൂപ്പ് മുകളിലേക്ക് നീക്കുക
-@id	dock.toggle_maximize	പാനൽ വലുതാക്കുക
-@id	file.close	അടയ്ക്കുക
-@id	menu.panelAutoCollapse	ഐക്കൺ പാനലുകൾ സ്വയമേവ ചുരുക്കുക
-@id	menu.panelCollapseToIcons	ഐക്കണുകളായി ചുരുക്കുക
-@id	menu.panelMoveTo	പാനൽ നീക്കേണ്ട ഇടം
 	Undo {action}	{action} പഴയപടിയാക്കുക
 	Ungroup	ഗ്രൂപ്പ് വേർപെടുത്തുക
 	Uniform	ഏകരൂപം

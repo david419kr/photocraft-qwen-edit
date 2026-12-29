@@ -96,7 +96,7 @@ fn checkbox_defaults_on_and_controls_png_pixels_and_embedding() {
     click(&mut h, Role::CheckBox, EMBED);
     h.get_by_label("Metadata").click();
     h.run_steps(3);
-    h.get_by_label("All").click();
+    h.get_by_label("Copyright and Contact Info").click();
     h.run_steps(3);
     assert_eq!(checkbox(&h, CONVERT), Toggled::False);
     assert_eq!(checkbox(&h, EMBED), Toggled::True);

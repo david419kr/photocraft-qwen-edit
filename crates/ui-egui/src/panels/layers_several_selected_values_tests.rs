@@ -45,8 +45,9 @@ fn select_both(h: &mut H, first: &str, second: &str) {
 
 /// The blend mode, Opacity and Fill the panel shows.
 fn shown(h: &H) -> (String, Option<f64>, Option<f64>) {
-    let percent = |name| h.get_by_role_and_label(Role::SpinButton, name).accesskit_node().numeric_value().map(f64::round);
-    let blend = h.get_by_role_and_label(Role::ComboBox, "Blend Mode").accesskit_node().value().unwrap_or_default().to_string();
+    let panel = h.get_by_role_and_label(Role::TabPanel, "Layers");
+    let percent = |name| panel.get_by_role_and_label(Role::SpinButton, name).accesskit_node().numeric_value().map(f64::round);
+    let blend = panel.get_by_role_and_label(Role::ComboBox, "Blend Mode").accesskit_node().value().unwrap_or_default().to_string();
     (blend, percent("Opacity"), percent("Fill"))
 }
 
@@ -56,7 +57,7 @@ fn layer(h: &H, name: &str) -> Layer {
 
 /// Types `text` over the Opacity field's value, then Enter.
 fn type_opacity(h: &mut H, text: &str) {
-    let at = h.get_by_role_and_label(Role::SpinButton, "Opacity").rect().center();
+    let at = h.get_by_role_and_label(Role::TabPanel, "Layers").get_by_role_and_label(Role::SpinButton, "Opacity").rect().center();
     click(h, at, Modifiers::NONE);
     h.key_press_modifiers(Modifiers::COMMAND, Key::A);
     h.event(egui::Event::Text(text.into()));

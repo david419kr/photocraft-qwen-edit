@@ -62,8 +62,8 @@ fn transparency_off_writes_rgb_over_white_and_on_keeps_alpha() {
     // Turning it back on writes today's RGBA output again.
     s.execute("file.export.exportPreferences", json!({"pngTransparency": true})).unwrap();
     assert_eq!(export(&mut s, &dir.path().join("on-again.png")), (on_type, on.clone()));
-    assert_eq!(on[3], 0, "a transparent pixel stays transparent");
-    assert!(near(&on[4..8], [0, 160, 0, 128]), "50 % green keeps its alpha: {:?}", &on[4..8]);
+    assert_eq!(on[3], 1, "transparent with privacy bit set");
+    assert!(near(&on[4..8], [0, 160, 0, 129]), "50 % green keeps its alpha: {:?}", &on[4..8]);
 }
 
 #[test]

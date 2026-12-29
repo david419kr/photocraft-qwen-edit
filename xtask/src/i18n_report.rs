@@ -711,7 +711,7 @@ mod tests {
         let keys = source_keys(root).expect("read source translation keys");
         assert!(keys.len() > 300, "source scanner selected too few keys");
         let dir = root.join("crates/ui-egui/src/i18n");
-        let registry = fs::read_to_string(dir.with_extension("rs")).expect("read locale registry");
+        let registry = fs::read_to_string(root.join("crates/ui-base/src/i18n.rs")).expect("read locale registry");
         let languages = registered_languages(&registry).expect("registered languages");
         let codes: Vec<_> = languages.iter().map(|lang| lang.code.as_str()).collect();
         let (runtime, mut problems) = craft_i18n::I18n::new(embedded_fork(&dir).expect("embedded catalogs"), &codes);

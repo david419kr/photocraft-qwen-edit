@@ -104,7 +104,7 @@ fn a_targeted_alpha_channel_under_a_shape_layer_follows_the_depth_rule() {
     open(&mut h);
     assert!(h.state().ui.transform.as_ref().is_some_and(|t| t.target.is_some()), "the box is over the channel");
     assert_eq!(session_interpolation(&h), Interpolation::Bilinear, "the channel opens on Bilinear");
-    assert!(entries_enabled(&mut h).iter().all(|(label, on)| *on == !["Bicubic", "Bicubic Smoother", "Bicubic Sharper"].contains(&label.as_str())));
+    assert!(entries_enabled(&mut h).iter().all(|(label, on)| *on != ["Bicubic", "Bicubic Smoother", "Bicubic Sharper"].contains(&label.as_str())));
 }
 
 #[test]

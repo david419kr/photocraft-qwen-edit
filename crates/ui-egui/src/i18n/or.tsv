@@ -31,8 +31,6 @@
 	Adjust	ସମାୟୋଜନ କରନ୍ତୁ
 	Adjustments	ସମାୟୋଜନ
 	Advanced	ଉନ୍ନତ
-@id	age.justNow	ଏବେ ଏବେ
-@id	age.yesterday	ଗତକାଲି
 	Align	ଆଲାଇନ କରନ୍ତୁ
 	Align center	କେନ୍ଦ୍ରରେ ଆଲାଇନ କରନ୍ତୁ
 	Align Left	ବାମରେ ଆଲାଇନ କରନ୍ତୁ
@@ -225,33 +223,6 @@ theme	Appearance	ରୂପ
 	Commands:	କମାଣ୍ଡ:
 	Comment	ମନ୍ତବ୍ୟ
 	Comments	ମନ୍ତବ୍ୟ
-@id	comments.accepted	ଗ୍ରହଣ କରାଯାଇଛି
-@id	comments.cancelled	ବାତିଲ ହୋଇଛି
-@id	comments.checked	ଚେକ ହୋଇଛି
-@id	comments.collapseAll	ସବୁ ପୃଷ୍ଠା ସଙ୍କୁଚିତ କରନ୍ତୁ
-@id	comments.completed	ସମ୍ପୂର୍ଣ୍ଣ
-@id	comments.copyText	ଟେକ୍ସଟ କପି କରନ୍ତୁ
-@id	comments.empty	ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ମନ୍ତବ୍ୟ ନାହିଁ।
-@id	comments.emptyHint	ଏକ ଟିପ୍ପଣୀ ଟୁଲ ବାଛନ୍ତୁ କିମ୍ବା ଉପରେ ଲେଖନ୍ତୁ।
-@id	comments.expandAll	ସବୁ ପୃଷ୍ଠା ବିସ୍ତାର କରନ୍ତୁ
-@id	comments.filter	ମନ୍ତବ୍ୟ ଫିଲ୍ଟର କରନ୍ତୁ
-@id	comments.filterCheck	ଚେକ ଚିହ୍ନ
-@id	comments.mark	ଚେକ ଚିହ୍ନ ଦିଅନ୍ତୁ
-@id	comments.marked	ଚିହ୍ନିତ
-@id	comments.noColor	ରଙ୍ଗ ନାହିଁ
-@id	comments.noMatch	କୌଣସି ମନ୍ତବ୍ୟ ମେଳ ଖାଉନାହିଁ।
-@id	comments.page	ପୃଷ୍ଠା {label}
-@id	comments.post	ପୋଷ୍ଟ କରନ୍ତୁ
-@id	comments.rejected	ଅଗ୍ରାହ୍ୟ କରାଯାଇଛି
-@id	comments.reply	ଉତ୍ତର ଯୋଡ଼ନ୍ତୁ
-@id	comments.search	ମନ୍ତବ୍ୟରେ ଖୋଜନ୍ତୁ
-@id	comments.setStatus	ସ୍ଥିତି ସେଟ କରନ୍ତୁ
-@id	comments.showAll	ସବୁ ଦେଖାନ୍ତୁ
-@id	comments.sortBy	ସଜାଇବାର ଆଧାର: {sort}
-@id	comments.title	ମନ୍ତବ୍ୟ {n}
-@id	comments.unchecked	ଚେକ ହୋଇନାହିଁ
-@id	comments.unknownAuthor	ଅଜଣା ଲେଖକ
-@id	comments.unmark	ଚେକ ଚିହ୍ନ ହଟାନ୍ତୁ
 	Commits	କମିଟ
 	Community	ସମୁଦାୟ
 	Company	କମ୍ପାନୀ
@@ -361,17 +332,6 @@ theme	Appearance	ରୂପ
 	Distribute	ସମାନ ଭାବେ ବାଣ୍ଟନ୍ତୁ
 	Divide	ଭାଗ କରନ୍ତୁ
 	Dock Panel	ପ୍ୟାନେଲ ଡକ କରନ୍ତୁ
-@id	dock.auto_collapse	ଆଇକନ ପ୍ୟାନେଲ ସ୍ୱୟଂ ସଙ୍କୁଚିତ କରନ୍ତୁ
-@id	dock.close_group	ଟ୍ୟାବ ଗୋଷ୍ଠୀ ବନ୍ଦ କରନ୍ତୁ
-@id	dock.close_others	ଗୋଷ୍ଠୀର ଅନ୍ୟ ପ୍ୟାନେଲ ବନ୍ଦ କରନ୍ତୁ
-@id	dock.collapse_to_icons	ଆଇକନରେ ସଙ୍କୁଚିତ କରନ୍ତୁ
-@id	dock.float_group	ଟ୍ୟାବ ଗୋଷ୍ଠୀକୁ ଡକରୁ ଅଲଗା କରନ୍ତୁ
-@id	dock.float_panel	ପ୍ୟାନେଲକୁ ଡକରୁ ଅଲଗା କରନ୍ତୁ
-@id	dock.move_group_to	ଗୋଷ୍ଠୀକୁ ଏଠାକୁ ଘୁଞ୍ଚାନ୍ତୁ…
-@id	dock.move_panel_to	ପ୍ୟାନେଲକୁ ଏଠାକୁ ଘୁଞ୍ଚାନ୍ତୁ…
-@id	dock.step_group_down	ଗୋଷ୍ଠୀକୁ ତଳକୁ ଘୁଞ୍ଚାନ୍ତୁ
-@id	dock.step_group_up	ଗୋଷ୍ଠୀକୁ ଉପରକୁ ଘୁଞ୍ଚାନ୍ତୁ
-@id	dock.toggle_maximize	ପ୍ୟାନେଲ ବଡ଼ କରନ୍ତୁ
 	Document	ଡକ୍ୟୁମେଣ୍ଟ
 	Document Title	ଡକ୍ୟୁମେଣ୍ଟ ଶୀର୍ଷକ
 	Documents	ଡକ୍ୟୁମେଣ୍ଟ
@@ -466,7 +426,6 @@ theme	Appearance	ରୂପ
 	File Info…	ଫାଇଲ ସୂଚନା…
 	File Name	ଫାଇଲ ନାମ
 	File Size	ଫାଇଲ ଆକାର
-@id	file.close	ବନ୍ଦ କରନ୍ତୁ
 	Files	ଫାଇଲ
 	Fill	ଭରଣ
 	Fill:	ଭରଣ:
@@ -727,9 +686,6 @@ theme	Appearance	ରୂପ
 	Medium Dots	ମଧ୍ୟମ ବିନ୍ଦୁ
 	Medium Gray	ମଧ୍ୟମ ଧୂସର
 	Medium Lines	ମଧ୍ୟମ ଲାଇନ
-@id	menu.panelAutoCollapse	ଆଇକନ ପ୍ୟାନେଲ ସ୍ୱୟଂ ସଙ୍କୁଚିତ କରନ୍ତୁ
-@id	menu.panelCollapseToIcons	ଆଇକନରେ ସଙ୍କୁଚିତ କରନ୍ତୁ
-@id	menu.panelMoveTo	ପ୍ୟାନେଲକୁ ଏଠାକୁ ଘୁଞ୍ଚାନ୍ତୁ
 	Merge	ମିଶାନ୍ତୁ
 	Merge Cells	ସେଲ ମିଶାନ୍ତୁ
 	Merge Layers	ଲେୟାର ମିଶାନ୍ତୁ

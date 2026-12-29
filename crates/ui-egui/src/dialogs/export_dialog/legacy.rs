@@ -127,7 +127,9 @@ impl HostedLegacyExportAs {
     fn new(ctx: &egui::Context, file_name: String, source: PixelSize, options: ExportOptions, defaults: ExportFormatDefaults) -> Self {
         let RememberedValues { mut values, canvas_source } = saved_value::<Option<RememberedValues>>(ctx, &SAVED)
             .unwrap_or(RememberedValues { values: Values { options, ..Values::default() }, canvas_source: None });
+        let metadata = values.options.metadata;
         values.options = values.options.fitted(&dialog_formats(), &RESAMPLE_CHOICES, source);
+        values.options.metadata = metadata;
         values.options.scale_all.clear();
         // An old crop with no known matching source can silently cut off the new image.
         if canvas_source != Some(source) || values.canvas.is_some_and(|s| s.into_iter().any(|v| v == 0 || f64::from(v) > MAX_PX)) {
@@ -323,7 +325,9 @@ impl StackDialog for HostedLegacyExportAs {
             }
             _ => {
                 set_serde_field(&mut self.values.options, field, value)?;
+                let metadata = self.values.options.metadata;
                 self.values.options = self.values.options.clone().fitted(&dialog_formats(), &RESAMPLE_CHOICES, self.source);
+                self.values.options.metadata = metadata;
             }
         }
         self.revision = self.revision.saturating_add(1);
@@ -560,6 +564,8 @@ fn metadata_controls(ui: &mut egui::Ui, values: &mut Values) {
         RadioGroup::new(tl!("Metadata").to_string(), Bind::bound(&mut values.options.metadata)).show(ui, |ui, _| {
             Radio::new(ExportMetadata::None).label(tl!("None").to_string()).show(ui);
             Radio::new(ExportMetadata::Copyright).label(tl!("Copyright and Contact Info").to_string()).show(ui);
+            Radio::new(ExportMetadata::Exif).label(tl!("EXIF").to_string()).show(ui);
+            Radio::new(ExportMetadata::All).label(tl!("All").to_string()).show(ui);
         });
     });
 }

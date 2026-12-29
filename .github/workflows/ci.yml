@@ -323,7 +323,9 @@ jobs:
       # with the toolchain) links the test binaries instead of link.exe, and the test links skip
       # identical-code folding and PDBs; the link arguments in build.rs (/DELAYLOAD, delayimp.lib)
       # are lld-link options too.
+      # Building the engine and UI test binaries together exhausted the runner commit limit.
       env: |
+        CARGO_BUILD_JOBS=1
         PHOTOCRAFT_FULL_SWEEP=${{ (inputs.full_sweep || startsWith(github.head_ref, 'update/') || github.event_name == 'schedule') && '1' || '0' }}
         PHOTOCRAFT_NO_PRINT=1
         LPDEST=photocraft-no-such-printer
@@ -331,7 +333,7 @@ jobs:
         CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER=rust-lld
         CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS=-Clink-arg=/OPT:NOICF -Clink-arg=/DEBUG:NONE
         PHOTOCRAFT_CI_EXCLUDE=photocraft-web photocraft-web-boot ${{ needs.platforms.outputs.windows_gpu == 'false' && 'photocraft-gpu' || '' }} ${{ needs.platforms.outputs.windows_skip }}
-      timeout-minutes: 100
+      timeout-minutes: 240
       lint-command: cargo xtask-gate clippy
       archive-command: cargo xtask-gate archive
       after-archive-command: cargo xtask-gate doctest
@@ -476,7 +478,7 @@ jobs:
   corpus:
     needs: lint
     if: ${{ !cancelled() && needs.lint.result == 'success' && (github.event.action != 'labeled' || github.event.label.name == 'full-ci' || github.event.label.name == 'run-ci') }}
-    timeout-minutes: 30
+    timeout-minutes: 60
     # Real-file corpus tests (cargo feature `corpus`), on every PR and on main. The corpora are
     # pinned in xtask/src/corpus_pins.rs and sha256-verified (xtask/*.sha256) after both a cache
     # restore and a download; a missing corpus fails the tests. The cache key changes only when a
@@ -484,6 +486,9 @@ jobs:
     name: corpus tests
     runs-on: ubuntu-latest
     env:
+      # The engine corpus includes BIZ UDMincho vertical and horizontal line breaks.
+      CRAFT_FONTS_DIR: ${{ github.workspace }}/craft-fonts
+      CRAFT_FONTS_REQUIRED: "1"
       # test-corpus builds with --release, but here without the release profile's thin LTO and
       # single codegen unit: they ran LTO over the dependency graph for each of the ~95 corpus test
       # binaries, so building took 23.5 of the job's 37 minutes while the tests ran for 1.5.
@@ -497,6 +502,13 @@ jobs:
           egress-policy: audit
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
+      - name: Check out the same pinned fonts as the native test jobs
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: storytold/craft-fonts
+          ref: cc9269cd8d8258785dac603fba3122e5d2556795
+          path: craft-fonts
           persist-credentials: false
       - uses: step-security/dtolnay-rust-toolchain@8dd607977d06adf4ed49b190381e74c17a9dd25f # v1.0.0
         with:

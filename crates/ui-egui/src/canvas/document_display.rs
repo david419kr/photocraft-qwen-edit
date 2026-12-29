@@ -1275,7 +1275,9 @@ fn contextual_task_bar(app: &mut PhotocraftApp, ui: &mut egui::Ui, bar_area: Rec
         }
     }
     drawn |= crate::frame_tool::task_bar::show(ui, app, bar_area);
-    if !drawn && primary && pass.primary && crate::tools::place_action_bar::eligible(app) && !app.ui.view.hides_chrome() {
+    // Embedded sessions without an AI service use the standard image and selection bars.
+    // The desktop installs its service even while ComfyUI is offline.
+    if !drawn && primary && pass.primary && app.session.ai_backend.is_some() && crate::tools::place_action_bar::eligible(app) && !app.ui.view.hides_chrome() {
         let state = &app.session.documents()[host.idx];
         if let Some(layer) = state.active_layer {
             app.ui.enter_task_bar_context(crate::state::TaskBarContext::Image { doc: state.doc.id.0, layer: layer.0 });

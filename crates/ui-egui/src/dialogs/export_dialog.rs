@@ -82,7 +82,7 @@ fn valid_setting(key: &str, v: &Value) -> bool {
         "width" | "height" | "canvasWidth" | "canvasHeight" => num(1.0, MAX_PX),
         "lossless" | "transparency" | "lockAspect" | "embedProfile" | "smallerFile" => v.is_boolean(),
         "resample" => v.as_str().is_some_and(|s| export_resample(s).is_ok()),
-        "metadata" => one_of(&["none", "copyright", "exif", "all"]),
+        "metadata" => one_of(&["none", "copyright", "exif", "all", "forkExif", "forkAll"]),
         "tgaBits" => one_of(&["auto", "24", "32"]),
         "sizing" => one_of(&["scale", "pixels"]),
         "profile" => one_of(&["document", "srgb"]),
@@ -187,7 +187,12 @@ pub(crate) fn options_of(f: &Map<String, Value>) -> ExportOptions {
     }
     // Metadata is None or Copyright and Contact Info (#13729); the earlier `exif` and `all`, still in
     // remembered settings, presets and recorded actions, load as Copyright.
-    o.metadata = if metadata_choice(&f) == "copyright" { ExportMetadata::Copyright } else { ExportMetadata::None };
+    o.metadata = match metadata_choice(&f) {
+        "copyright" => ExportMetadata::Copyright,
+        "forkExif" => ExportMetadata::Exif,
+        "forkAll" => ExportMetadata::All,
+        _ => ExportMetadata::None,
+    };
     o.profile = match s(&f, "profile").as_str() {
         "srgb" => ExportProfile::Srgb,
         "document" => ExportProfile::Document,
@@ -240,7 +245,9 @@ pub(crate) fn settings_from(options: &ExportOptions, source: PixelSize) -> Map<S
         _ => DEFAULT_RESAMPLE,
     };
     let metadata = match options.metadata {
-        ExportMetadata::Copyright | ExportMetadata::Exif | ExportMetadata::All => "copyright",
+        ExportMetadata::Copyright => "copyright",
+        ExportMetadata::Exif => "forkExif",
+        ExportMetadata::All => "forkAll",
         _ => "none",
     };
     let bits = match options.bits {
@@ -982,7 +989,13 @@ fn tga_bits(f: &Map<String, Value>) -> Option<photocraft_io::TgaBits> {
 /// Metadata: `none` or `copyright` (Copyright and Contact Info). The dialog's earlier `exif` and
 /// `all`, still in remembered settings, presets and recorded actions, load as Copyright.
 fn metadata_choice(f: &Map<String, Value>) -> &'static str {
-    if matches!(s(f, "metadata").as_str(), "copyright" | "exif" | "all") { "copyright" } else { "none" }
+    // Never silently expand a saved upstream preset into a full metadata disclosure.
+    match s(f, "metadata").as_str() {
+        "copyright" | "exif" | "all" => "copyright",
+        "forkAll" => "forkAll",
+        "forkExif" => "forkExif",
+        _ => "none",
+    }
 }
 
 fn settings(f: &Map<String, Value>) -> ExportSettings {
@@ -1004,7 +1017,7 @@ fn settings(f: &Map<String, Value>) -> ExportSettings {
         jpeg_quantisation_tables: (fmt == "jpg" && jpg_step == JPG_QUALITY_DEFAULT).then(step_six_tables),
         webp_lossless: fmt != "webp" || lossless(f),
         webp_quality: (fmt == "webp" && !lossless(f)).then_some(quality),
-        xmp_all: false,
+        xmp_all: metadata_choice(f) == "forkAll",
         xmp_contact: metadata_choice(f) == "copyright",
         tga_bits: if fmt == "tga" { tga_bits(f) } else { None },
         embed_icc: metadata != "none" && f.get("embedProfile").and_then(Value::as_bool).unwrap_or(true),

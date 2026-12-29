@@ -186,8 +186,7 @@ fn indexed_png_reports_that_it_is_not_interlaced() {
     assert!(!plain.warnings.iter().any(|w| w.contains("interlac")), "{:?}", plain.warnings);
 }
 
-/// CodeRabbit on #15023: the palette PNG writes no XMP, so a packet Metadata keeps (Copyright and
-/// Contact Info's part, or all of it) is reported as dropped; Metadata: None drops it silently.
+/// Indexed PNG supports XMP in this fork. Report a requested packet only when the encoder drops it.
 #[test]
 fn indexed_png_reports_the_xmp_it_drops() {
     let mut d = doc(ColorMode::Indexed);
@@ -196,15 +195,20 @@ fn indexed_png_reports_the_xmp_it_drops() {
         r#"<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description rdf:about="" xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:rights><rdf:Alt><rdf:li xml:lang="x-default">Example Studio</rdf:li></rdf:Alt></dc:rights></rdf:Description></rdf:RDF></x:xmpmeta>"#
             .into(),
     );
-    let warned = |xmp: XmpEmbed| {
-        let mut opts = photocraft_io::ExportOptions { xmp, ..Default::default() };
-        opts.encode.embed_metadata = true;
-        let r = photocraft_io::export(&d, "x.png", &opts).unwrap();
-        assert_eq!(r.bytes[25], 3, "a palette PNG");
-        r.warnings.iter().any(|w| w.contains("XMP"))
-    };
-    assert!(warned(XmpEmbed::Contact) && warned(XmpEmbed::All));
-    assert!(!warned(XmpEmbed::None));
+    for xmp in [XmpEmbed::Contact, XmpEmbed::All, XmpEmbed::None] {
+        for embed in [true, false] {
+            let mut opts = photocraft_io::ExportOptions { xmp, ..Default::default() };
+            opts.encode.embed_metadata = embed;
+            let r = photocraft_io::export(&d, "x.png", &opts).unwrap();
+            assert_eq!(r.bytes[25], 3, "a palette PNG");
+            let packet = photocraft_codecs::decode(&r.bytes).unwrap().meta.xmp;
+            assert_eq!(r.warnings.iter().any(|w| w.contains("XMP")), !embed && xmp != XmpEmbed::None);
+            assert_eq!(packet.is_some(), embed && xmp != XmpEmbed::None, "{xmp:?}, embed={embed}, warnings={:?}", r.warnings);
+            if let Some(packet) = packet {
+                assert!(packet.contains("Example Studio"));
+            }
+        }
+    }
 }
 
 #[test]

@@ -126,7 +126,8 @@ fn azerbaijani_preferences_draw_terms_and_glyphs() {
         crate::prefs_ui::open_preferences(h.state_mut(), "interface");
         h.run_steps(4);
         let text = drawn_text(&h);
-        for expected in [interface, light, tr(lang(code), "UI font size"), tr(lang(code), "UI scale")] {
+        assert_eq!(tr(lang(code), "Light Theme"), light);
+        for expected in [interface, tr(lang(code), "UI Language"), tr(lang(code), "UI Font Size"), tr(lang(code), "UI Scaling")] {
             assert!(text.iter().any(|text| text == expected), "{code}: missing {expected:?}");
             h.ctx.fonts_mut(|fonts| {
                 for c in expected.chars().chain("ƏəĞğIıİiÖöŞşÜüÇç".chars()).filter(|c| c.is_alphabetic()) {

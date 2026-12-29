@@ -70,7 +70,7 @@ fn the_options_box_holds_the_reference_check_boxes_in_two_columns() {
         // #26366
         assert!((dropdown.rect().width() - 250.0).abs() <= 1.0, "{} is 250 points wide, as measured: {:?}", label(&dropdown), dropdown.rect());
     }
-    let updates = h.get_by_role_and_label(Role::CheckBox, "Automatically Check for Updates").rect();
+    let updates = h.get_by_role_and_label(Role::CheckBox, "Automatically check for updates").rect();
     assert!(updates.top() >= options.rect().bottom(), "Automatically Check for Updates is below the box: {updates:?}");
     for zoom in ZOOM {
         assert!(h.query_by_label(zoom).is_none(), "{zoom} is on Tools, not General");

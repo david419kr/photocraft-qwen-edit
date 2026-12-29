@@ -78,19 +78,22 @@ fn tagged_document(layout: ChannelLayout, sample: SampleType) -> photocraft_doc:
     doc
 }
 
-/// #10105: Export As with Metadata "None" leaves out EXIF and XMP but keeps the document
+/// #10105: Encoder-level metadata opt-out leaves out EXIF and XMP but keeps the document
 /// resolution, in every model and depth.
 #[test]
 fn export_with_metadata_off_keeps_the_document_resolution() {
     use ChannelLayout::*;
     use SampleType::*;
-    let opts = ExportOptions { encode: EncodeOptions { embed_metadata: false, ..Default::default() }, xmp: XmpEmbed::None, ..Default::default() };
+    let opts = ExportOptions { encode: EncodeOptions { embed_metadata: false, ..Default::default() }, xmp: XmpEmbed::All, ..Default::default() };
     let docs = [(Gray, U8), (Rgb, U8), (Rgb, U16), (Cmyk, U8), (Rgb, F32)];
     for (layout, sample) in docs {
         let doc = tagged_document(layout, sample);
         let exts: &[&str] = if layout == Cmyk { &["jpg", "tif"] } else { &["jpg", "png", "tif"] };
         for ext in exts {
             let what = format!("{layout:?} {sample:?} → {ext}");
+            let clean = ExportOptions { xmp: XmpEmbed::None, ..opts.clone() };
+            let stripped = photocraft_codecs::decode(&export(&doc, ext, &clean).unwrap().bytes).unwrap();
+            assert!(stripped.meta.dpi.is_none() && stripped.meta.exif.is_none() && stripped.meta.xmp.is_none(), "{what}");
             let back = photocraft_codecs::decode(&export(&doc, ext, &opts).unwrap().bytes).unwrap();
             assert_eq!(back.meta.dpi, Some((300.0, 300.0)), "{what}");
             assert!(back.meta.xmp.is_none(), "{what}");
@@ -106,7 +109,7 @@ fn export_with_metadata_off_keeps_the_document_resolution() {
     }
 }
 
-/// The palette PNG an Indexed Color document exports writes the resolution with Metadata "None".
+/// The palette PNG an Indexed Color document exports retains resolution with the encoder-level opt-out.
 #[test]
 fn indexed_png_with_metadata_off_keeps_the_document_resolution() {
     let pal = [[10, 20, 30], [200, 100, 50], [7, 8, 9]];
@@ -114,7 +117,9 @@ fn indexed_png_with_metadata_off_keeps_the_document_resolution() {
     let mut doc = import("indexed.png", &png).unwrap().document;
     assert_eq!(doc.mode, photocraft_color::ColorMode::Indexed);
     doc.resolution_dpi = 300.0;
-    let opts = ExportOptions { encode: EncodeOptions { embed_metadata: false, ..Default::default() }, xmp: XmpEmbed::None, ..Default::default() };
+    let opts = ExportOptions { encode: EncodeOptions { embed_metadata: false, ..Default::default() }, xmp: XmpEmbed::All, ..Default::default() };
+    let clean = ExportOptions { xmp: XmpEmbed::None, ..opts.clone() };
+    assert_eq!(photocraft_codecs::decode(&export(&doc, "png", &clean).unwrap().bytes).unwrap().meta, photocraft_codecs::Metadata::default());
     let back = photocraft_codecs::decode(&export(&doc, "png", &opts).unwrap().bytes).unwrap();
     assert_eq!(back.meta.dpi, Some((300.0, 300.0)));
 }

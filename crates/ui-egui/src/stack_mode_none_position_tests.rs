@@ -46,8 +46,10 @@ fn none_is_a_catalog_row_seen_by_parity() {
     for (got, (label, id)) in entries.iter().zip(EXPECTED.iter()) {
         assert_eq!((got.1, got.2, got.3), (*label, None, *id));
     }
+    assert!(crate::menus::is_live("edit.generativeFill"));
+    assert_eq!(CATALOG.iter().filter(|entry| entry.3 == "edit.generativeFill").count(), 1);
     let report = crate::menus::parity::compute();
-    // The adjustment kinds of #17622 have their commands now; AI Fill waits for its command (#41), three Dynamic
+    // The adjustment kinds of #17622 have their commands now; the fork implements AI Fill. Three Dynamic
     // Text layouts for the text engine (#6653), and eight Language Options entries for their settings (#12039, #31473, #6685).
     assert!(crate::menus::is_live("layer.newAdjustmentLayer.grain"));
     assert!(crate::menus::is_live("layer.newAdjustmentLayer.clarityDehaze"));
@@ -55,7 +57,6 @@ fn none_is_a_catalog_row_seen_by_parity() {
     assert_eq!(
         missing,
         [
-            "AI Fill… (`edit.generativeFill`)",
             "Convert to Dynamic Text › Circle (`type.dynamicText.circle`)",
             "Convert to Dynamic Text › Arch (`type.dynamicText.arch`)",
             "Convert to Dynamic Text › Bow (`type.dynamicText.bow`)",

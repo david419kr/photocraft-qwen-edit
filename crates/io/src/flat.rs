@@ -2256,6 +2256,12 @@ pub fn export_flat_with_renderer(
 /// one id per placed document (#647), and the free-form descriptions, which can hold the same
 /// sensitive text.
 fn strip_xmp(meta: &mut codecs::Metadata, opts: &ExportOptions) {
+    // Upstream's encoder-level opt-out keeps print resolution. The fork's explicit
+    // Metadata None policy below is stricter and always suppresses DPI too.
+    if opts.xmp == XmpEmbed::All && !opts.encode.embed_metadata {
+        *meta = codecs::Metadata { dpi: meta.dpi, ..Default::default() };
+        return;
+    }
     match opts.xmp {
         XmpEmbed::All => {}
         XmpEmbed::None | XmpEmbed::ExifOnly => {
@@ -2547,6 +2553,9 @@ fn stream_png_with_renderer(
     // metadata (and their warnings) before anything is rendered.
     let mut meta = src.meta();
     strip_xmp(&mut meta, opts);
+    if opts.xmp == XmpEmbed::All && !opts.encode.embed_metadata {
+        encode.embed_metadata = true; // Only DPI survived strip_xmp.
+    }
     if opts.strip_exif {
         meta.exif = None;
     }
@@ -2763,6 +2772,9 @@ pub(crate) fn encode_image(img: &Image, format: Format, opts: &ExportOptions, mu
         encode.embed_metadata = false;
         encode.embed_icc = false;
         encode.png_scrub_alpha_lsb = true;
+    }
+    if opts.xmp == XmpEmbed::All && !encode.embed_metadata && img.meta == (codecs::Metadata { dpi: img.meta.dpi, ..Default::default() }) {
+        encode.embed_metadata = true;
     }
     for w in codecs::fidelity_warnings_with(img, format, &encode) {
         if crate::ai_metadata::has_history(img.meta.xmp.as_deref()) && matches!(w, codecs::FidelityWarning::MetadataTooLarge { what: "XMP", .. }) {
@@ -3404,14 +3416,16 @@ mod streamed_png_tests {
         }
     }
 
-    /// Export As with Metadata "None" keeps the resolution in a streamed PNG too (#10105).
+    /// Encoder-level metadata opt-out keeps the resolution in a streamed PNG too (#10105).
     #[test]
     fn a_streamed_png_keeps_the_resolution_with_metadata_off() {
         let mut doc = Document::new("print", Size::new(40, 300), ColorMode::Rgb, SampleType::U8);
         doc.resolution_dpi = 300.0;
         doc.metadata.xmp = Some("<x:xmpmeta xmlns:x='adobe:ns:meta/'/>".into());
         doc.layers = vec![layer(&doc, &[(doc.bounds(), &[0.9, 0.5, 0.1, 1.0])])].into();
-        let opts = ExportOptions { encode: codecs::EncodeOptions { embed_metadata: false, ..Default::default() }, xmp: XmpEmbed::None, ..Default::default() };
+        let opts = ExportOptions { encode: codecs::EncodeOptions { embed_metadata: false, ..Default::default() }, xmp: XmpEmbed::All, ..Default::default() };
+        let clean = ExportOptions { xmp: XmpEmbed::None, ..opts.clone() };
+        assert_eq!(decoded(&same_as_whole(&doc, 64, &clean).bytes).meta, codecs::Metadata::default());
         let back = decoded(&same_as_whole(&doc, 64, &opts).bytes);
         assert_eq!(back.meta.dpi, Some((300.0, 300.0)));
         assert!(back.meta.xmp.is_none());

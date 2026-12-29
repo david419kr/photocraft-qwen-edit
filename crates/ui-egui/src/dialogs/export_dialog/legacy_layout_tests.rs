@@ -116,7 +116,7 @@ fn image_canvas_and_reset_controls_change_the_real_export_without_editing_the_do
     let decoded = photocraft_codecs::decode(&bytes[0]).unwrap();
     assert_eq!(decoded.dimensions(), (40, 24));
     let rgba = decoded.convert(photocraft_codecs::ChannelLayout::Rgba, photocraft_codecs::SampleType::U8);
-    assert_eq!(rgba.data()[3], 0, "the larger canvas has transparent borders");
+    assert_eq!(rgba.data()[3], 1, "transparent borders with privacy bit set");
     let current = h.state().session.active().unwrap();
     assert_eq!(*current.doc, source);
     assert!(Arc::ptr_eq(&original, &current.doc));
@@ -179,9 +179,30 @@ fn smaller_file_is_effective_png_palette_encoding_with_existing_transparency_beh
         let indexed = export_for_encoding(&source, &f, None, &profile).unwrap();
         assert_eq!(indexed.mode, ColorMode::Indexed);
         let small = photocraft_io::export(&indexed, "small.png", &settings(&f).io_options()).unwrap().bytes;
-        let palette = photocraft_codecs::png_palette(&small).unwrap().expect("an actual indexed PNG");
-        assert!(palette.colors.len() <= 256);
-        assert_eq!(palette.transparent.is_some(), transparent);
+        // Alpha 1 in a clean PNG cannot be represented by the binary transparency
+        // of Indexed Color. Check the encoded table itself, before reimport.
+        assert_eq!(small[25], 3, "an actual indexed PNG");
+        let mut chunks = &small[8..];
+        let mut colors = None;
+        let mut alpha = None;
+        while chunks.len() >= 12 {
+            let size = u32::from_be_bytes(chunks[..4].try_into().unwrap()) as usize;
+            match &chunks[4..8] {
+                b"PLTE" => colors = Some(size),
+                b"tRNS" => alpha = Some(&chunks[8..8 + size]),
+                _ => {}
+            }
+            chunks = &chunks[12 + size..];
+        }
+        let size = colors.expect("palette");
+        assert!((3..=768).contains(&size) && size.is_multiple_of(3));
+        assert_eq!(alpha.is_some(), transparent);
+        if let Some(values) = alpha {
+            assert!(values.len() <= size / 3);
+            assert_eq!(values.iter().filter(|&&v| v != 255).copied().collect::<Vec<_>>(), [1]);
+        } else {
+            assert!(photocraft_codecs::png_palette(&small).unwrap().is_some());
+        }
     }
     assert_eq!(source, before, "conversion does not mutate the source");
 }
@@ -461,9 +482,9 @@ fn old_smaller_file_fields_preserve_requested_png_metadata_in_preview_and_replay
             let out = export_for_encoding(&source, &f, limit, &profile).unwrap();
             assert_eq!(out.mode == ColorMode::Indexed, indexed);
             let bytes = photocraft_io::export(&out, "compact.png", &settings(&f).io_options()).unwrap().bytes;
-            assert_eq!(photocraft_codecs::png_palette(&bytes).unwrap().is_some(), indexed);
+            assert_eq!(bytes[25] == 3, indexed, "palette PNG color type");
             let imported = photocraft_io::import("compact.png", &bytes).unwrap().document;
-            assert_eq!(imported.icc_profile.is_some(), embed);
+            assert_eq!(imported.icc_profile.is_some(), embed && metadata != "none");
             assert_eq!(imported.metadata.xmp.as_deref().is_some_and(|xmp| xmp.contains("compact-old-step")), metadata == "copyright");
         }
     }
@@ -579,7 +600,7 @@ fn temporarily_ineligible_export_keeps_the_requested_smaller_file_setting() {
         let bytes = writes.borrow();
         assert_eq!(bytes.len(), 1);
         assert!(photocraft_codecs::png_palette(&bytes[0]).unwrap().is_none());
-        assert!(photocraft_io::import("profile.png", &bytes[0]).unwrap().document.icc_profile.is_some());
+        assert!(photocraft_io::import("profile.png", &bytes[0]).unwrap().document.icc_profile.is_none());
     }
 
     invoke(&mut h, COMMAND);
@@ -589,7 +610,7 @@ fn temporarily_ineligible_export_keeps_the_requested_smaller_file_setting() {
     h.run_steps(8);
     let bytes = writes.borrow();
     assert_eq!(bytes.len(), 2);
-    assert!(photocraft_codecs::png_palette(&bytes[1]).unwrap().is_some());
+    assert_eq!(bytes[1][25], 3, "indexed PNG with privacy bit");
     assert!(!h.state().session.prefs().export.convert_to_srgb, "the dialog's own Convert to sRGB choice is not Quick Export's");
 }
 

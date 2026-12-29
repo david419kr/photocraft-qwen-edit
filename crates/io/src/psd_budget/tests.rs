@@ -49,6 +49,9 @@ fn large_off_canvas_layer_is_rejected_without_decoding_its_tiny_data() {
     file.header.width = 1;
     file.header.height = 1;
     file.layers_mut()[0].rect = Rect::from_xywh(-15_000, -15_000, 30_000, 30_000);
+    // Banded decoding reuses one workspace. Retained tile surfaces still accumulate across layers.
+    let record = file.layers()[0].clone();
+    file.layer_info.as_mut().unwrap().layers = vec![record; 8];
     assert!(matches!(check(&file, DEFAULT_PSD_IMPORT_PIXEL_BYTES), Err(IoError::PsdImportBudget { .. })));
     // Both ordinary import routes must fail before reading a deliberately missing merged
     // section. No enormous decoded plane is ever constructed by this test.
@@ -519,6 +522,9 @@ fn preflight_rejection_and_approval_files_release_gate() {
     file.header.width = 1;
     file.header.height = 1;
     file.layers_mut()[0].rect = Rect::from_xywh(0, 0, 20_000, 20_000);
+    // Banded decoding reuses one workspace. Retained tile surfaces still accumulate across layers.
+    let record = file.layers()[0].clone();
+    file.layer_info.as_mut().unwrap().layers = vec![record; 7];
     let bytes = file.to_bytes().unwrap();
 
     let gb = 1u64 << 30;
@@ -814,6 +820,8 @@ fn real_import_and_standalone_conversion_enforce_twenty_gib_with_scratch() {
     let file = testgen::small(Version::Psd, Compression::Zip);
     let bytes = file.to_bytes().unwrap();
     let base = estimate(&file);
+    let source_base = super::estimate_reopen(&file).unwrap().total_bytes;
+    assert!(source_base >= base, "reopening also accounts for the encoded channel bytes");
     let cap = 20u64 << 30;
     let snapshot = crate::memory::MemorySnapshot { available_ram: Some(64 << 30), swap_free: Some(u64::MAX), commit_headroom: None };
     crate::memory::with_mock_memory(snapshot, || {
@@ -833,9 +841,12 @@ fn real_import_and_standalone_conversion_enforce_twenty_gib_with_scratch() {
                 with_test_tile_charge(cap + 1 - base, || {
                     assert!(matches!(crate::import_with_options("over.psd", &bytes, &opts),
                         Err(IoError::PsdImportBudget { required, limit, .. }) if required == cap + 1 && limit == cap));
-                    let source = craft_psd::Source::new(bytes.clone());
-                    assert!(matches!(crate::import_source_with_limit("over.psd", source, &photocraft_raster::Interrupt::NONE, caller_limit),
-                        Err(IoError::PsdImportBudget { required, limit, .. }) if required == cap + 1 && limit == cap));
+                    // Keep the same absolute boundary on the file-backed route.
+                    with_test_tile_charge(cap + 1 - source_base, || {
+                        let source = craft_psd::Source::new(bytes.clone());
+                        assert!(matches!(crate::import_source_with_limit("over.psd", source, &photocraft_raster::Interrupt::NONE, caller_limit),
+                            Err(IoError::PsdImportBudget { required, limit, .. }) if required == cap + 1 && limit == cap));
+                    });
                     let (doc, warnings) = crate::psd_to_document(&file);
                     assert!(doc.layers.is_empty());
                     assert!(warnings.iter().any(|warning| warning.contains(&format!("limit is {cap} bytes"))));

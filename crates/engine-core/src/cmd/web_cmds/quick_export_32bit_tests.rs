@@ -69,7 +69,7 @@ fn rgb_png_encodes_linear_samples_only_at_32_bits() {
 fn png_keeps_alpha_and_respects_profile_and_conversion_preferences() {
     let image = export_png(&mut document(32, "transparent", 0.5), true);
     assert_eq!(image.layout(), ChannelLayout::Rgba);
-    assert_eq!(&image.data()[..8], &[229, 96, 96, 128, 96, 96, 229, 128]);
+    assert_eq!(&image.data()[..8], &[229, 96, 96, 129, 96, 96, 229, 129], "Metadata None sets the alpha low bit");
 
     let image = export_png(&mut document(32, "white", 1.0), false);
     assert_eq!(&image.data()[..6], &[200, 30, 30, 30, 30, 200]);

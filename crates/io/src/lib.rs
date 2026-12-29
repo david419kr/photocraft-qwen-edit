@@ -1490,6 +1490,9 @@ fn export_stages_with_renderer(
     ctl: &photocraft_raster::Interrupt,
     renderer: Option<&mut dyn BandRenderer>,
 ) -> Result<EncodedExport, IoError> {
+    // The flat Contact encoder needs the original packet to extract its allowlist.
+    // Layered and document formats still get the redacted copy.
+    let original = doc;
     let mut clean;
     let doc = if opts.xmp != XmpEmbed::All {
         clean = doc.clone();
@@ -1636,7 +1639,8 @@ fn export_stages_with_renderer(
         }
         return Ok(res.into());
     }
-    flat::export_flat_with_renderer(doc, format, opts, ctl, renderer).map(EncodedExport::from)
+    let flat_doc = if opts.xmp == XmpEmbed::Contact { original } else { doc };
+    flat::export_flat_with_renderer(flat_doc, format, opts, ctl, renderer).map(EncodedExport::from)
 }
 
 /// Warns when the saved PSD/PSB's preflight pixel memory estimate exceeds PhotoCraft's import

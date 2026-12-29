@@ -1200,10 +1200,10 @@ fn profile_and_metadata_follow_the_existing_exporter() {
     assert_eq!(doc, before);
 }
 
-/// #10105: Export As with Metadata "None" (the dialog's default) writes the document resolution,
+/// #10105: Explicit EXIF keeps the document resolution. The fork removes it with None,
 /// at full size and scaled (resampling keeps the ppi, as Image Size does).
 #[test]
-fn export_as_with_metadata_none_keeps_the_document_resolution() {
+fn export_as_resolution_respects_metadata_policy() {
     use std::sync::{Arc, Mutex};
     for (format, scale, side) in [("jpg", 100, 40), ("png", 100, 40), ("tif", 100, 40), ("jpg", 50, 20), ("png", 50, 20)] {
         let written = Arc::new(Mutex::new(Vec::new()));
@@ -1219,12 +1219,14 @@ fn export_as_with_metadata_none_keeps_the_document_resolution() {
         }));
         app.run("file.new", json!({"width": 40, "height": 40, "resolution": 300})).unwrap();
         let path = format!("out.{format}");
-        replay(&mut app, &json!({"path": path, "format": format, "sizing": "scale", "scale": scale, "metadata": "none"})).unwrap();
-        let bytes = written.lock().unwrap().clone();
-        assert!(!bytes.is_empty(), "{}", app.ui.status);
-        let back = photocraft_codecs::decode(&bytes).unwrap();
-        assert_eq!(back.width(), side, "{path} at {scale} %");
-        assert_eq!(back.meta.dpi, Some((300.0, 300.0)), "{path} at {scale} %");
+        for (metadata, expected) in [("none", None), ("exif", Some((300.0, 300.0)))] {
+            replay(&mut app, &json!({"path": path, "format": format, "sizing": "scale", "scale": scale, "metadata": metadata})).unwrap();
+            let bytes = written.lock().unwrap().clone();
+            assert!(!bytes.is_empty(), "{}", app.ui.status);
+            let back = photocraft_codecs::decode(&bytes).unwrap();
+            assert_eq!(back.width(), side, "{path} at {scale} %");
+            assert_eq!(back.meta.dpi, expected, "{path} at {scale} % ({metadata})");
+        }
     }
 }
 
@@ -1270,7 +1272,7 @@ fn avif_export_uses_quality_and_keeps_transparency() {
     let mut f = Map::new();
     f.insert("format".into(), json!("avif"));
     f.insert("quality".into(), json!(72));
-    f.insert("metadata".into(), json!("all"));
+    f.insert("metadata".into(), json!("forkAll"));
     assert_eq!(settings(&f).jpeg_quality, Some(72));
     assert!(settings(&f).xmp_all);
     let mut doc = Document::new("alpha", photocraft_doc::Size::new(4, 2), photocraft_doc::ColorMode::Rgb, photocraft_doc::SampleType::U8);
@@ -1327,8 +1329,8 @@ fn layered_preview_runs_outside_the_ui_frame_fork_contract() {
     for (choice, xmp) in [
         (None, photocraft_io::XmpEmbed::ExifOnly),
         (Some("none"), photocraft_io::XmpEmbed::None),
-        (Some("exif"), photocraft_io::XmpEmbed::ExifOnly),
-        (Some("all"), photocraft_io::XmpEmbed::All),
+        (Some("forkExif"), photocraft_io::XmpEmbed::ExifOnly),
+        (Some("forkAll"), photocraft_io::XmpEmbed::All),
     ] {
         let mut tiff_fields = Map::from_iter([("format".into(), json!("tif")), ("scale".into(), json!(100))]);
         if let Some(choice) = choice {
@@ -1361,12 +1363,12 @@ fn profile_and_metadata_follow_the_existing_exporter_fork_contract() {
     f.insert("embedProfile".into(), json!(true));
     assert!(!settings(&f).embed_icc, "None strips ICC even when the remembered profile choice is enabled");
     assert!(!settings(&f).io_options().encode.embed_icc);
-    f.insert("metadata".into(), json!("exif"));
+    f.insert("metadata".into(), json!("forkExif"));
     assert!(settings(&f).embed_icc, "EXIF restores the remembered profile choice");
     let exif = settings(&f);
     assert!(!exif.xmp_all && exif.embed_metadata);
     assert_eq!(exif.io_options().xmp, photocraft_io::XmpEmbed::ExifOnly);
-    f.insert("metadata".into(), json!("all"));
+    f.insert("metadata".into(), json!("forkAll"));
     f.insert("embedProfile".into(), json!(true));
     let all = settings(&f);
     assert!(all.xmp_all && all.embed_metadata && all.embed_icc);
@@ -1392,7 +1394,7 @@ fn profile_and_metadata_follow_the_existing_exporter_fork_contract() {
     let stripped = photocraft_io::export(&converted, "out.jpg", &settings(&f).io_options()).unwrap().bytes;
     assert!(!stripped.windows(b"ICC_PROFILE".len()).any(|w| w == b"ICC_PROFILE"));
     assert!(!stripped.windows(b"secret".len()).any(|w| w == b"secret"));
-    f.insert("metadata".into(), json!("all"));
+    f.insert("metadata".into(), json!("forkAll"));
     f.insert("embedProfile".into(), json!(true));
     let kept = photocraft_io::export(&converted, "out.jpg", &settings(&f).io_options()).unwrap().bytes;
     assert!(kept.windows(b"ICC_PROFILE".len()).any(|w| w == b"ICC_PROFILE"));

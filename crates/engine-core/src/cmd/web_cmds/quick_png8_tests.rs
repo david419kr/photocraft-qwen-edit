@@ -58,7 +58,7 @@ fn on_quick_export_writes_a_palette_png_with_binary_transparency() {
     assert_eq!(&png[12..16], b"IHDR");
     assert_eq!(png[25], 3, "colour type 3: palette");
     assert!(png.windows(4).any(|w| w == b"tRNS"), "with tRNS");
-    assert_eq!(pixel(&png, 0, 0)[3], 0, "transparent stays transparent");
+    assert_eq!(pixel(&png, 0, 0)[3], 1, "transparent with privacy bit set");
     assert_eq!(pixel(&png, 5, 5), [0, 160, 0, 255], "50 % green becomes opaque in its own colour");
     assert_eq!(pixel(&png, 15, 5), [0, 0, 255, 255]);
 }
@@ -68,5 +68,5 @@ fn off_quick_export_writes_a_truecolour_png_as_before() {
     let mut s = session();
     let png = quick_export(&mut s, "full.png");
     assert_eq!(png[25], 6, "colour type 6: RGBA");
-    assert_eq!(pixel(&png, 5, 5)[3], 128, "partial alpha kept");
+    assert_eq!(pixel(&png, 5, 5)[3], 129, "partial alpha with privacy bit set");
 }

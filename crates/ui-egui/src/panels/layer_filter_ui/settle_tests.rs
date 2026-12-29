@@ -66,7 +66,8 @@ fn selected(app: &PhotocraftApp) -> Vec<String> {
 }
 
 fn opacity_greyed(h: &H) -> bool {
-    h.query_all_by_role(Role::SpinButton)
+    h.get_by_role_and_label(Role::TabPanel, "Layers")
+        .query_all_by_role(Role::SpinButton)
         .find(|n| n.accesskit_node().label().is_some_and(|l| l.trim_end_matches(':') == "Opacity"))
         .expect("the Opacity field")
         .accesskit_node()

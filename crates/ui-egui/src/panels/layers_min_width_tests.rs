@@ -40,6 +40,7 @@ fn assert_layers_header_intact(h: &Harness<'_, Box<PhotocraftApp>>, context: &st
 
     let blend = h.get_by_role_and_label(Role::ComboBox, "Blend Mode").rect();
     let opacity = h
+        .get_by_role_and_label(Role::TabPanel, "Layers")
         .query_all_by_label("Opacity")
         .find(|n| matches!(n.accesskit_node().role(), Role::TextInput | Role::SpinButton))
         .unwrap_or_else(|| panic!("{context}: Opacity field"))
@@ -60,6 +61,7 @@ fn assert_layers_header_intact(h: &Harness<'_, Box<PhotocraftApp>>, context: &st
     let locks_y = locks_y.expect("five lock buttons");
 
     let fill = h
+        .get_by_role_and_label(Role::TabPanel, "Layers")
         .query_all_by_label("Fill")
         .find(|n| matches!(n.accesskit_node().role(), Role::TextInput | Role::SpinButton))
         .unwrap_or_else(|| panic!("{context}: Fill field"))
@@ -91,7 +93,10 @@ pub(super) fn assert_layers_header_whole(h: &Harness<'_, Box<PhotocraftApp>>, co
     ];
     controls.extend(buttons.map(|name| (name, h.get_by_role_and_label(Role::Button, name).rect())));
     controls.extend(["Opacity", "Fill"].map(|name| {
-        let field = h.query_all_by_label(name).find(|n| matches!(n.accesskit_node().role(), Role::TextInput | Role::SpinButton));
+        let field = h
+            .get_by_role_and_label(Role::TabPanel, "Layers")
+            .query_all_by_label(name)
+            .find(|n| matches!(n.accesskit_node().role(), Role::TextInput | Role::SpinButton));
         (name, field.unwrap_or_else(|| panic!("{context}: {name} field")).rect())
     }));
     for (at, (name, rect)) in controls.iter().enumerate() {
