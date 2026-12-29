@@ -16,7 +16,7 @@ struct Language {
 /// Report the actual compressed fork catalog sources through the shared runtime.
 /// Coverage is also enforced by the complete-catalog regression tests.
 pub fn run(root: &Path) -> Result<(), String> {
-    let registry_path = root.join("crates/ui-egui/src/i18n.rs");
+    let registry_path = root.join("crates/ui-base/src/i18n.rs");
     let registry = fs::read_to_string(&registry_path).map_err(|e| format!("{}: {e}", registry_path.display()))?;
     let languages = registered_languages(&registry)?;
     let english_keys = source_keys(root)?;
@@ -74,7 +74,8 @@ fn embedded_fork(dir: &Path) -> Result<&'static craft_i18n::Embedded, String> {
 }
 
 fn source_keys(root: &Path) -> Result<BTreeSet<Key>, String> {
-    let ui_sources = source_files(&root.join("crates/ui-egui/src"))?;
+    let mut ui_sources = source_files(&root.join("crates/ui-egui/src"))?;
+    ui_sources.extend(source_files(&root.join("crates/ui-base/src"))?);
     let mut engine_sources = Vec::new();
     for dir in engine_source_dirs(root)? {
         engine_sources.extend(source_files(&dir)?);
@@ -82,7 +83,7 @@ fn source_keys(root: &Path) -> Result<BTreeSet<Key>, String> {
     let mut keys = tl_keys(&ui_sources);
     keys.extend(plural_keys(&ui_sources));
 
-    let catalog_path = root.join("crates/ui-egui/src/menu_catalog.rs");
+    let catalog_path = root.join("crates/ui-base/src/menu_catalog.rs");
     let catalog = fs::read_to_string(&catalog_path).map_err(|e| format!("{}: {e}", catalog_path.display()))?;
     keys.extend(menu_catalog_keys(&catalog));
 
@@ -217,26 +218,29 @@ fn source_files(root: &Path) -> Result<Vec<(PathBuf, String)>, String> {
 fn tl_keys(sources: &[(PathBuf, String)]) -> BTreeSet<Key> {
     let mut keys = BTreeSet::new();
     for (path, source) in sources {
-        if path.ends_with("ui-egui/src/i18n.rs") {
+        if path.ends_with("ui-base/src/i18n.rs") {
             continue;
         }
         let code = without_test_modules(source);
-        let mut rest = code.as_str();
-        while let Some(at) = rest.find("tl!(") {
-            rest = rest.get(at + 4..).unwrap_or("").trim_start();
-            let Some(literal) = rest.strip_prefix('"') else { continue };
-            rest = literal;
-            let bytes = rest.as_bytes();
-            let mut end = 0;
-            let mut escaped = false;
-            while end < bytes.len() && (bytes[end] != b'"' || escaped) {
-                escaped = bytes[end] == b'\\' && !escaped;
-                end += 1;
-            }
-            if let Some(raw) = rest.get(..end) {
-                let source = unescape_rust_string(raw);
-                if rest.get(end + 1..).is_some_and(|after| after.trim_start().starts_with(')')) {
-                    keys.insert(Key { context: String::new(), source });
+        // `tl_en!("...")` marks an English string that a menu translates later, so it counts as a key too.
+        for marker in ["tl!(", "tl_en!("] {
+            let mut rest = code.as_str();
+            while let Some(at) = rest.find(marker) {
+                rest = rest.get(at + marker.len()..).unwrap_or("").trim_start();
+                let Some(literal) = rest.strip_prefix('"') else { continue };
+                rest = literal;
+                let bytes = rest.as_bytes();
+                let mut end = 0;
+                let mut escaped = false;
+                while end < bytes.len() && (bytes[end] != b'"' || escaped) {
+                    escaped = bytes[end] == b'\\' && !escaped;
+                    end += 1;
+                }
+                if let Some(raw) = rest.get(..end) {
+                    let source = unescape_rust_string(raw);
+                    if rest.get(end + 1..).is_some_and(|after| after.trim_start().starts_with(')')) {
+                        keys.insert(Key { context: String::new(), source });
+                    }
                 }
             }
         }
@@ -247,7 +251,7 @@ fn tl_keys(sources: &[(PathBuf, String)]) -> BTreeSet<Key> {
 fn plural_keys(sources: &[(PathBuf, String)]) -> BTreeSet<Key> {
     let mut keys = BTreeSet::new();
     for (path, source) in sources {
-        if path.ends_with("ui-egui/src/i18n.rs") {
+        if path.ends_with("ui-base/src/i18n.rs") {
             continue;
         }
         let code = without_test_modules(source);
@@ -750,6 +754,13 @@ mod tests {
         }
         let sources = vec![(PathBuf::from("ui.rs"), r#"tl!(dynamic); tl!("prefix".to_string()); tl!("first", "second"); tl!("key" + suffix);"#.into())];
         assert!(tl_keys(&sources).is_empty());
+    }
+
+    #[test]
+    fn english_marked_strings_are_keys() {
+        let sources = vec![(PathBuf::from("ui.rs"), r#"tl_en!("Marked key"); tl!("Plain key"); tl_en!(dynamic);"#.into())];
+        let keys = tl_keys(&sources);
+        assert_eq!(keys, ["Marked key", "Plain key"].into_iter().map(|source| Key { context: String::new(), source: source.into() }).collect());
     }
 
     #[test]

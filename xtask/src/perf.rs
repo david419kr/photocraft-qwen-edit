@@ -292,7 +292,7 @@ pub fn regressed(cur: f64, base: f64, pct: f64, min_ms: f64) -> bool {
 }
 
 pub fn change_pct(cur: f64, base: f64) -> Option<f64> {
-    (base > 0.0 && cur.is_finite()).then(|| (cur / base - 1.0) * 100.0)
+    if base > 0.0 && cur.is_finite() { Some((cur / base - 1.0) * 100.0) } else { None }
 }
 
 #[derive(Clone, Debug, PartialEq)]

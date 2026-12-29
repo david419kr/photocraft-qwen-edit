@@ -146,7 +146,7 @@ class ReuseTests(unittest.TestCase):
             "needs.provenance.result": proof, "needs.provenance.outputs.skip": skip,
             "needs.lint.result": "success", "needs.platforms.result": "success",
             "needs.platforms.outputs.windows": "true", "needs.platforms.outputs.web": "true",
-            "needs.platforms.outputs.linux_skip": linux_skip,
+            "needs.platforms.outputs.linux_skip": linux_skip, "needs.platforms.outputs.without_heif": "true",
             "needs.turn.result": "skipped", "needs.turn.outputs.run": "",
             "github.event_name": "pull_request", "github.event.action": "synchronize", "github.event.label.name": "",
         }

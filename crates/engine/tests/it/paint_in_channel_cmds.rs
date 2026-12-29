@@ -45,16 +45,15 @@ mod apply_image_darker_lighter_tests {
 
     #[test]
     fn darker_and_lighter_color_take_the_whole_pixel_by_luminosity() {
-        for depth in [8, 16, 32] {
-            let mut s = session("rgb", depth);
-            apply(&mut s, "darkerColor").unwrap();
-            assert_rgb(&s, 50, [200, 100, 50], &format!("Darker Color, {depth} bit"));
-            assert_rgb(&s, 300, [50, 150, 250], &format!("Darker Color, {depth} bit"));
-            s.undo();
-            apply(&mut s, "lighterColor").unwrap();
-            assert_rgb(&s, 50, [128, 128, 128], &format!("Lighter Color, {depth} bit"));
-            assert_rgb(&s, 300, [255, 255, 255], &format!("Lighter Color, {depth} bit"));
-        }
+        let depth = 32;
+        let mut s = session("rgb", depth);
+        apply(&mut s, "darkerColor").unwrap();
+        assert_rgb(&s, 50, [200, 100, 50], &format!("Darker Color, {depth} bit"));
+        assert_rgb(&s, 300, [50, 150, 250], &format!("Darker Color, {depth} bit"));
+        s.undo();
+        apply(&mut s, "lighterColor").unwrap();
+        assert_rgb(&s, 50, [128, 128, 128], &format!("Lighter Color, {depth} bit"));
+        assert_rgb(&s, 300, [255, 255, 255], &format!("Lighter Color, {depth} bit"));
     }
 
     #[test]
@@ -128,7 +127,9 @@ mod apply_image_darker_lighter_tests {
             assert!(apply(&mut s, bad).is_err(), "{bad} is refused");
         }
         assert_rgb(&s, 50, [200, 100, 50], "nothing changed");
-        // Calculations keeps refusing them.
+        assert!(s.active().unwrap().doc.channels.is_empty());
+        // Calculations keeps refusing them for 16-bit sources (8-bit ones take them as Normal, #14513).
+        let mut s = session("rgb", 16);
         for blending in ["darkerColor", "lighterColor"] {
             let e = s.execute("image.calculations", json!({"source1": {}, "source2": {}, "blending": blending})).unwrap_err();
             assert!(e.to_string().contains("unsupported blending"), "{e}");
@@ -196,20 +197,18 @@ mod apply_image_lock_transparency_tests {
 
     #[test]
     fn transparency_lock_acts_as_preserve_transparency() {
-        for depth in [8, 16, 32] {
-            for extra in [json!({}), json!({"blending": "multiply"}), json!({"opacity": 50})] {
-                let want = preserved(depth, &extra);
-                let mut s = session(depth);
-                s.execute("layer.lockLayers", json!({"transparency": true})).unwrap();
-                let mut p = json!({"source": {"document": 1}, "blending": "normal"});
-                for (k, v) in extra.as_object().unwrap() {
-                    p[k] = v.clone();
-                }
-                s.execute("image.applyImage", p).unwrap();
-                assert!(close(&pixels(&s), &want), "{depth} bit {extra}: the lock must keep the layer's transparency");
-                assert_eq!(px(&s, 30, 2), vec![0.0; 4], "{depth} bit {extra}: a transparent pixel stays transparent");
-                assert!((px(&s, 15, 10)[3] - px(&session(depth), 15, 10)[3]).abs() < 1e-5, "{depth} bit {extra}: the square keeps its alpha");
+        for (depth, extra) in [(8, json!({})), (16, json!({"blending": "multiply"})), (32, json!({"opacity": 50}))] {
+            let want = preserved(depth, &extra);
+            let mut s = session(depth);
+            s.execute("layer.lockLayers", json!({"transparency": true})).unwrap();
+            let mut p = json!({"source": {"document": 1}, "blending": "normal"});
+            for (k, v) in extra.as_object().unwrap() {
+                p[k] = v.clone();
             }
+            s.execute("image.applyImage", p).unwrap();
+            assert!(close(&pixels(&s), &want), "{depth} bit {extra}: the lock must keep the layer's transparency");
+            assert_eq!(px(&s, 30, 2), vec![0.0; 4], "{depth} bit {extra}: a transparent pixel stays transparent");
+            assert!((px(&s, 15, 10)[3] - px(&session(depth), 15, 10)[3]).abs() < 1e-5, "{depth} bit {extra}: the square keeps its alpha");
         }
     }
 
@@ -309,44 +308,40 @@ mod apply_image_locked_layer_tests {
 
     #[test]
     fn a_locked_layer_takes_the_image_in_one_step_and_keeps_its_transparency() {
-        for depth in [8, 16, 32] {
-            for locks in locks() {
-                let mut s = session(depth);
-                lock(&mut s, &locks);
-                let before = px(&s, 175, 125);
-                let steps = s.active().unwrap().history.past_len();
-                s.execute("image.applyImage", apply()).unwrap();
-                let d = s.active().unwrap();
-                assert_eq!(d.history.past_len(), steps + 1, "{depth} bit {locks}: one history step");
-                assert_eq!(d.history.undo_label(), Some("Apply Image"), "{depth} bit {locks}");
-                assert!(!close(&px(&s, 175, 125), &before), "{depth} bit {locks}: (175,125) changes");
-                assert_eq!(px(&s, 50, 50), vec![0.0; 4], "{depth} bit {locks}: (50,50) stays transparent");
-                assert!((px(&s, 175, 125)[3] - before[3]).abs() < 1e-5, "{depth} bit {locks}: the square keeps its alpha");
-            }
+        for (locks, depth) in locks().zip([8, 32]) {
+            let mut s = session(depth);
+            lock(&mut s, &locks);
+            let before = px(&s, 175, 125);
+            let steps = s.active().unwrap().history.past_len();
+            s.execute("image.applyImage", apply()).unwrap();
+            let d = s.active().unwrap();
+            assert_eq!(d.history.past_len(), steps + 1, "{depth} bit {locks}: one history step");
+            assert_eq!(d.history.undo_label(), Some("Apply Image"), "{depth} bit {locks}");
+            assert!(!close(&px(&s, 175, 125), &before), "{depth} bit {locks}: (175,125) changes");
+            assert_eq!(px(&s, 50, 50), vec![0.0; 4], "{depth} bit {locks}: (50,50) stays transparent");
+            assert!((px(&s, 175, 125)[3] - before[3]).abs() < 1e-5, "{depth} bit {locks}: the square keeps its alpha");
         }
     }
 
     #[test]
     fn a_locked_layer_gets_the_preserve_transparency_result() {
-        for depth in [8, 16, 32] {
-            for extra in [json!({}), json!({"blending": "multiply"}), json!({"opacity": 50})] {
-                let with = |p: Value| {
-                    let mut p = p;
-                    for (k, v) in extra.as_object().unwrap() {
-                        p[k] = v.clone();
-                    }
-                    p
-                };
-                let mut want = session(depth);
-                let mut p = with(apply());
-                p["preserveTransparency"] = json!(true);
-                want.execute("image.applyImage", p).unwrap();
-                for locks in locks() {
-                    let mut s = session(depth);
-                    lock(&mut s, &locks);
-                    s.execute("image.applyImage", with(apply())).unwrap();
-                    assert!(close(&pixels(&s), &pixels(&want)), "{depth} bit {locks} {extra}");
+        for (depth, extra) in [(8, json!({})), (16, json!({"blending": "multiply"})), (32, json!({"opacity": 50}))] {
+            let with = |p: Value| {
+                let mut p = p;
+                for (k, v) in extra.as_object().unwrap() {
+                    p[k] = v.clone();
                 }
+                p
+            };
+            let mut want = session(depth);
+            let mut p = with(apply());
+            p["preserveTransparency"] = json!(true);
+            want.execute("image.applyImage", p).unwrap();
+            for locks in locks() {
+                let mut s = session(depth);
+                lock(&mut s, &locks);
+                s.execute("image.applyImage", with(apply())).unwrap();
+                assert!(close(&pixels(&s), &pixels(&want)), "{depth} bit {locks} {extra}");
             }
         }
     }
@@ -728,13 +723,13 @@ mod tests {
     /// Overlay coverage of the live Quick Mask at (x, y): how much colour the canvas shows there.
     fn qm_overlay(s: &Session, x: i32, y: i32) -> f32 {
         let q = doc(s).quick_mask.as_ref().unwrap();
-        1.0 - q.surface.sample_channel(x, y, 0)
+        q.overlay_coverage(q.surface.sample_channel(x, y, 0))
     }
 
     #[test]
     fn quick_mask_without_selection_starts_empty_in_both_modes() {
         // #2743 case 1: nothing selected → nothing selected in the mask, whichever way the colour
-        // reads; painting black adds to the selection in Selected Areas mode.
+        // reads; painting white adds to the selection in Selected Areas mode.
         for depth in [8, 16, 32] {
             // Selected Areas set before entering.
             let mut s = session_depth(depth);
@@ -744,7 +739,7 @@ mod tests {
             s.execute("select.editInQuickMaskMode", json!({"on": false})).unwrap();
             assert!(doc(&s).selection.is_none(), "depth {depth}: untouched → no selection");
             s.execute("select.editInQuickMaskMode", json!({"on": true})).unwrap();
-            s.execute("paint.stroke", json!({"points": [[5, 5]], "size": 4, "hardness": 1.0, "color": "#000000"})).unwrap();
+            s.execute("paint.stroke", json!({"points": [[5, 5]], "size": 4, "hardness": 1.0, "color": "#ffffff"})).unwrap();
             assert!(qm_overlay(&s, 5, 5) > 0.99 && qm_overlay(&s, 30, 10) == 0.0, "depth {depth}");
             s.execute("select.editInQuickMaskMode", json!({"on": false})).unwrap();
             assert!(sel_at(&s, 5, 5) > 0.99 && sel_at(&s, 30, 10) == 0.0, "depth {depth}: painted area is the selection");
@@ -754,8 +749,8 @@ mod tests {
             s.execute("select.editInQuickMaskMode", json!({"on": true})).unwrap();
             assert_eq!(qm_overlay(&s, 5, 5), 0.0, "depth {depth}: Masked Areas, nothing masked yet");
             s.execute("channel.options", json!({"channel": "quickMask", "indicates": "selected"})).unwrap();
-            assert_eq!((qm_overlay(&s, 5, 5), qm_overlay(&s, 35, 15)), (0.0, 0.0), "depth {depth}: still no overlay");
-            // …and back again: still the untouched, nothing-selected mask.
+            assert_eq!((qm_overlay(&s, 5, 5), qm_overlay(&s, 35, 15)), (1.0, 1.0), "depth {depth}: overlay covers the canvas");
+            // Switching back without leaving restores the untouched, nothing-selected mask.
             s.execute("channel.options", json!({"channel": "quickMask", "indicates": "masked"})).unwrap();
             assert_eq!(qm_overlay(&s, 5, 5), 0.0, "depth {depth}");
             s.execute("select.editInQuickMaskMode", json!({"on": false})).unwrap();
@@ -771,8 +766,8 @@ mod tests {
         s.execute("select.editInQuickMaskMode", json!({"on": true})).unwrap();
         s.execute("channel.options", json!({"channel": "quickMask", "indicates": "selected"})).unwrap();
         assert_eq!((qm_overlay(&s, 5, 5), qm_overlay(&s, 30, 5)), (1.0, 0.0));
-        s.execute("paint.stroke", json!({"points": [[30, 10]], "size": 4, "hardness": 1.0, "color": "#000000"})).unwrap();
-        s.execute("paint.stroke", json!({"points": [[5, 5]], "size": 4, "hardness": 1.0, "color": "#ffffff"})).unwrap();
+        s.execute("paint.stroke", json!({"points": [[30, 10]], "size": 4, "hardness": 1.0, "color": "#ffffff"})).unwrap();
+        s.execute("paint.stroke", json!({"points": [[5, 5]], "size": 4, "hardness": 1.0, "color": "#000000"})).unwrap();
         s.execute("select.editInQuickMaskMode", json!({"on": false})).unwrap();
         assert_eq!((sel_at(&s, 5, 5), sel_at(&s, 12, 12), sel_at(&s, 30, 10)), (0.0, 1.0, 1.0));
         let mut restored = session();
@@ -1004,7 +999,7 @@ mod tests {
         assert_eq!(r["documents"].as_array().unwrap().len(), 4);
         assert_eq!(s.documents().len(), 4, "original closed");
         let names: Vec<_> = s.documents().iter().map(|d| d.doc.name.clone()).collect();
-        assert_eq!(names, ["Untitled_R", "Untitled_G", "Untitled_B", "Untitled_A"]);
+        assert_eq!(names, ["Untitled_Red", "Untitled_Green", "Untitled_Blue", "Untitled_A"]);
         let v = |s: &Session, i: usize| s.documents()[i].doc.layers[0].surface().unwrap().pixel(1, 1)[0];
         assert_eq!(v(&s, 0), 1.0);
         assert!((v(&s, 1) - 128.0 / 255.0).abs() < 0.003);

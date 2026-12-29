@@ -1875,7 +1875,7 @@ pub fn encode_indexed_with_xmp(
     dpi: Option<(f32, f32)>,
     stereo: Option<PngStereo>,
 ) -> Result<Vec<u8>, CodecError> {
-    encode_indexed_impl(width, height, indices, palette, transparent, (xmp, dpi, stereo), false)
+    encode_indexed_impl((width, height), indices, palette, transparent, (xmp, dpi, stereo), false, None)
 }
 
 /// A palette PNG without metadata, with the alpha-LSB payload carrier cleared.
@@ -1887,17 +1887,30 @@ pub fn encode_indexed_clean(
     transparent: Option<u8>,
     stereo: Option<PngStereo>,
 ) -> Result<Vec<u8>, CodecError> {
-    encode_indexed_impl(width, height, indices, palette, transparent, (None, None, stereo), true)
+    encode_indexed_impl((width, height), indices, palette, transparent, (None, None, stereo), true, None)
+}
+
+/// Indexed Save for Web export with optional colour profile.
+pub fn encode_indexed_with_icc(
+    (width, height): (u32, u32),
+    indices: &[u8],
+    palette: &[[u8; 3]],
+    transparent: Option<u8>,
+    dpi: Option<(f32, f32)>,
+    stereo: Option<PngStereo>,
+    icc: Option<&[u8]>,
+) -> Result<Vec<u8>, CodecError> {
+    encode_indexed_impl((width, height), indices, palette, transparent, (None, dpi, stereo), false, icc)
 }
 
 fn encode_indexed_impl(
-    width: u32,
-    height: u32,
+    (width, height): (u32, u32),
     indices: &[u8],
     palette: &[[u8; 3]],
     transparent: Option<u8>,
     metadata: (Option<&str>, Option<(f32, f32)>, Option<PngStereo>),
     clean: bool,
+    icc: Option<&[u8]>,
 ) -> Result<Vec<u8>, CodecError> {
     let (xmp, dpi, stereo) = metadata;
     if width == 0 || height == 0 || (width as usize).checked_mul(height as usize) != Some(indices.len()) {
@@ -1907,6 +1920,7 @@ fn encode_indexed_impl(
         return Err(CodecError::InvalidImage("palette must have 1..=256 entries covering every index".into()));
     }
     let mut info = png::Info::with_size(width, height);
+    info.icc_profile = icc.map(std::borrow::Cow::Borrowed);
     info.color_type = png::ColorType::Indexed;
     info.bit_depth = png::BitDepth::Eight;
     info.palette = Some(palette.iter().flatten().copied().collect::<Vec<u8>>().into());

@@ -1,5 +1,6 @@
 use super::catalog::{parse_entries, placeholders};
 use super::*;
+use std::sync::OnceLock;
 
 const JA: fn() -> Lang = || Lang::from_code("ja").expect("ja registered");
 const ZH: fn() -> Lang = || Lang::from_code("zh-hant").expect("zh-hant registered");

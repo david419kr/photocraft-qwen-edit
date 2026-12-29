@@ -1,8 +1,8 @@
 # PhotoCraft — Local Qwen AI
 
-This branch prepares upstream **0.24.4** as a candidate. Validation and Windows artifact provenance are tracked in [the integration record](docs/upstream-0244-integration.md).
+This branch prepares upstream **0.25.0** as a candidate. Validation and Windows artifact provenance are tracked in [the integration record](docs/upstream-0250-integration.md).
 
-[한국어](README.ko.md) · [Download the portable release](https://github.com/david419kr/photocraft-qwen-edit/releases/latest)
+[Upstream v0.25.0 changes](https://github.com/storytold/photocraft/releases/tag/v0.25.0) · [한국어](README.ko.md) · [Download the portable release](https://github.com/david419kr/photocraft-qwen-edit/releases/latest)
 
 A native Rust PhotoCraft fork focused on **Photoshop-style local generative editing** through ComfyUI and Qwen Image 2.1, with optional prompt translation, new result layers and saved prompt history. AVIF opening, saving and export are also included.
 

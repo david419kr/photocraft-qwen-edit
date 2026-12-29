@@ -30,14 +30,23 @@ fn document(layer: &str) -> Box<PhotocraftApp> {
 
 /// The Apply Image dialog open over `app`.
 fn dialog(app: Box<PhotocraftApp>) -> (H, DialogId) {
-    let ctx = app.ctx().clone();
-    let mut h = Harness::builder().with_context(ctx.clone()).with_size(egui::vec2(1400.0, 900.0)).with_max_steps(64).build_eframe(move |_| app);
-    h.run_steps(3);
+    let mut h = Harness::builder()
+        .with_context(app.ctx().clone())
+        .with_size(egui::vec2(1400.0, 900.0))
+        .with_max_steps(64)
+        .build_ui_state(|ui, app: &mut Box<PhotocraftApp>| crate::dialogs::run(app, ui), app);
+    PhotocraftApp::setup_context(&h.ctx, Default::default());
+    let id = open(&mut h);
+    (h, id)
+}
+
+fn open(h: &mut H) -> DialogId {
+    let ctx = h.ctx.clone();
     let reply = crate::menus::invoke(h.state_mut(), &ctx, APPLY, json!({})).unwrap();
     let want = reply["dialog"].as_str().expect("the reply names a dialog").to_owned();
     let id = h.state().framework.dialogs.open_dialogs().into_iter().map(|d| d.id).find(|id| id.value().to_string() == want).expect("the dialog is open");
     h.run_steps(4);
-    (h, id)
+    id
 }
 
 fn fields(h: &H, id: DialogId) -> Value {
@@ -70,33 +79,25 @@ fn preserve_disabled(h: &H) -> bool {
 }
 
 #[test]
-fn scale_and_offset_show_only_for_add_and_subtract() {
+fn scale_and_offset_show_and_are_sent_only_for_add_and_subtract() {
     let (mut h, d) = dialog(document("Top"));
+    let values = |h: &H| {
+        let sent = sent(h, d);
+        (sent["scale"].as_f64(), sent["offset"].as_i64())
+    };
     assert_eq!(fields(&h, d)["blending"], "multiply");
     assert!(!shown(&h, "Scale") && !shown(&h, "Offset"), "hidden for the default Multiply");
-    for (mode, visible) in [("add", true), ("normal", false), ("subtract", true), ("screen", false), ("difference", false)] {
+    assert_eq!(values(&h), (Some(1.0), Some(0)));
+    for mode in ["subtract", "add"] {
         set(&mut h, d, "blending", json!(mode));
-        assert_eq!(shown(&h, "Scale"), visible, "Scale with {mode}");
-        assert_eq!(shown(&h, "Offset"), visible, "Offset with {mode}");
+        assert!(shown(&h, "Scale") && shown(&h, "Offset"), "shown for {mode}");
+        set(&mut h, d, "scale", json!(2.0));
+        set(&mut h, d, "offset", json!(10));
+        assert_eq!(values(&h), (Some(2.0), Some(10)), "{mode} sends the values it shows");
     }
-}
-
-#[test]
-fn hidden_scale_and_offset_send_one_and_zero() {
-    let (mut h, d) = dialog(document("Top"));
-    let sent_now = sent(&h, d);
-    assert_eq!(sent_now["scale"].as_f64(), Some(1.0));
-    assert_eq!(sent_now["offset"].as_i64(), Some(0));
-    set(&mut h, d, "blending", json!("add"));
-    set(&mut h, d, "scale", json!(2.0));
-    set(&mut h, d, "offset", json!(10));
-    let with_add = sent(&h, d);
-    assert_eq!(with_add["scale"].as_f64(), Some(2.0), "Add sends the Scale it shows");
-    assert_eq!(with_add["offset"].as_i64(), Some(10));
     set(&mut h, d, "blending", json!("normal"));
-    let with_normal = sent(&h, d);
-    assert_eq!(with_normal["scale"].as_f64(), Some(1.0), "hidden Scale sends 1: {with_normal:?}");
-    assert_eq!(with_normal["offset"].as_i64(), Some(0), "hidden Offset sends 0: {with_normal:?}");
+    assert!(!shown(&h, "Scale") && !shown(&h, "Offset"), "hidden for Normal");
+    assert_eq!(values(&h), (Some(1.0), Some(0)), "hidden, they send 1 and 0");
 }
 
 #[test]
@@ -158,7 +159,7 @@ fn preserve_transparency_is_greyed_for_a_single_channel() {
 }
 
 #[test]
-fn rows_keep_the_measured_order() {
+fn rows_keep_the_measured_order_and_opacity_is_a_whole_percent_with_a_slider_arrow() {
     let (mut h, d) = dialog(document("Top"));
     set(&mut h, d, "blending", json!("add"));
     let top = |role: Role, label: &str| h.get_by_role_and_label(role, label).rect().top();
@@ -167,11 +168,50 @@ fn rows_keep_the_measured_order() {
         top(Role::ComboBox, "Channel"),
         top(Role::CheckBox, "Invert"),
         top(Role::ComboBox, "Blending"),
-        spin(&h, "Opacity").rect().top(),
+        top(Role::SpinButton, "Opacity"),
         top(Role::SpinButton, "Scale"),
         top(Role::SpinButton, "Offset"),
         top(Role::CheckBox, "Preserve Transparency"),
         top(Role::CheckBox, "Mask…"),
     ];
     assert!(order.windows(2).all(|w| w[0] < w[1]), "rows top to bottom: {order:?}");
+
+    let field = h.get_by_role_and_label(Role::SpinButton, "Opacity");
+    assert_eq!(field.accesskit_node().numeric_value(), Some(100.0));
+    let field_y = field.rect().center().y;
+    assert!(h.query_all_by_label("%").any(|n| (n.rect().center().y - field_y).abs() < 4.0), "a % after the Opacity field");
+    let arrow =
+        h.query_all_by_role_and_label(Role::Button, "Slider").find(|n| (n.rect().center().y - field_y).abs() < 4.0).expect("an arrow beside the Opacity field");
+    assert_eq!(h.query_all_by_role(Role::Slider).count(), 0, "no slider before the click");
+    arrow.click();
+    h.run_steps(4);
+    let slider = h.get_by_role(Role::Slider).accesskit_node();
+    assert_eq!((slider.min_numeric_value(), slider.max_numeric_value()), (Some(0.0), Some(100.0)), "a 0-100 slider");
+    assert_eq!(fields(&h, d)["opacity"], json!(100), "a whole percent");
+    set(&mut h, d, "opacity", json!(50));
+    assert_eq!(sent(&h, d)["opacity"].as_f64(), Some(50.0), "OK sends the changed value");
+}
+
+#[test]
+fn preserve_transparency_is_greyed_and_sends_no_tick_without_transparency_to_keep() {
+    let (mut h, d) = dialog(document("Top"));
+    assert!(!preserve_disabled(&h), "enabled on a normal layer");
+    set(&mut h, d, "preserveTransparency", json!(true));
+    assert_eq!(sent(&h, d)["preserveTransparency"], true);
+    let ctx = h.ctx.clone();
+    crate::dialogs::confirm(h.state_mut(), &ctx, d).unwrap();
+    h.run_steps(3);
+
+    h.state_mut().session.active_mut().unwrap().channel_view.target = ChannelTarget::Color(0);
+    let d = open(&mut h);
+    assert!(preserve_disabled(&h), "greyed with only Red targeted");
+    assert_eq!(sent(&h, d)["preserveTransparency"], false, "the greyed row neither brings back nor sends the tick");
+    crate::dialogs::cancel(h.state_mut(), &ctx, d).unwrap();
+    h.run_steps(3);
+
+    h.state_mut().session.active_mut().unwrap().channel_view.target = ChannelTarget::Composite;
+    run(h.state_mut(), "layer.select", json!({"name": "Background"}));
+    let d = open(&mut h);
+    assert!(preserve_disabled(&h), "greyed with the Background targeted");
+    assert_eq!(sent(&h, d)["preserveTransparency"], false);
 }
