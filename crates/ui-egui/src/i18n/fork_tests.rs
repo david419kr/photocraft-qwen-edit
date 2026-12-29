@@ -1,4 +1,4 @@
-use super::catalog::{parse_entries, placeholders};
+use super::catalog::{Catalog, parse_entries, placeholders};
 use super::*;
 use std::sync::OnceLock;
 

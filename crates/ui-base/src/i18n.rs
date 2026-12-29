@@ -21,7 +21,7 @@ use craft_i18n::I18n;
 
 // Keep the fork's translations available even without an optional build checkout.
 // These catalogs merge craft-i18n.rev with the fork's context/source-key overrides.
-pub(crate) static CRAFT_I18N: LazyLock<Vec<(&'static str, &'static str, &'static str)>> = LazyLock::new(|| {
+pub static CRAFT_I18N: LazyLock<Vec<(&'static str, &'static str, &'static str)>> = LazyLock::new(|| {
     LANGUAGES
         .iter()
         .filter(|l| l.code != "en")
@@ -114,7 +114,7 @@ pub fn plural_cs(n: u64) -> usize {
 }
 
 /// French: 0 and 1 take the singular, everything else the plural.
-fn plural_fr(n: u64) -> usize {
+pub fn plural_fr(n: u64) -> usize {
     usize::from(n > 1)
 }
 
@@ -489,7 +489,7 @@ pub fn catalogs_embedded() -> bool {
 
 /// `name` lowercased with the Latin accents that occur in language names folded away, so a
 /// byte-wise sort reads alphabetically. Other scripts are left as they are.
-fn name_sort_key(name: &str) -> String {
+pub fn name_sort_key(name: &str) -> String {
     name.chars()
         .flat_map(char::to_lowercase)
         .map(|c| match c {
@@ -510,7 +510,7 @@ fn name_sort_key(name: &str) -> String {
 
 /// Candidate language codes for a locale tag, most specific first: `zh_TW.UTF-8` →
 /// `zh-tw`, `zh-hant`, `zh`.
-fn candidates(tag: &str) -> Vec<String> {
+pub fn candidates(tag: &str) -> Vec<String> {
     let base = tag.split(['.', '@']).next().unwrap_or("").replace('_', "-").to_ascii_lowercase();
     let parts: Vec<&str> = base.split('-').filter(|p| !p.is_empty()).collect();
     let Some(&primary) = parts.first() else { return Vec::new() };

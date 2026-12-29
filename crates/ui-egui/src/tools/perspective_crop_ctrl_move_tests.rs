@@ -62,7 +62,7 @@ fn move_cursor() -> Option<Cursor> {
 
 #[test]
 fn command_with_nothing_pending_is_the_move_tool_until_released() {
-    let (mut app, target, mover) = app();
+    let (mut app, _, mover) = app();
     let before = bounds(&app, mover);
     let history = steps(&app);
     let own = tool_event_response(&mut app, ToolEvent::Move { x: 60.0, y: 60.0, pressure: 1.0 }, Modifiers::NONE).cursor;
@@ -90,6 +90,7 @@ fn command_with_nothing_pending_is_the_move_tool_until_released() {
 #[test]
 fn command_clicks_with_nothing_pending_pick_and_place_no_corner() {
     let (mut app, target, mover) = app();
+    app.ui.tool_options.move_auto_select = true;
     assert_eq!(app.session.active().unwrap().active_layer, Some(mover));
     testing::click(&mut app, [320.0, 230.0], Modifiers::COMMAND);
     assert_eq!(app.session.active().unwrap().active_layer, Some(target), "the click picked the layer under it");
@@ -103,7 +104,7 @@ fn command_clicks_with_nothing_pending_pick_and_place_no_corner() {
 /// With a quad ⌘ goes to the quad, not to the Move tool, even off the quad, where the tool ignores the press. Clicked
 /// corners and ⌘⌥ were not measured and keep the tool's behaviour.
 #[test]
-fn command_stays_with_a_quad_clicked_corners_and_the_alt_box() {
+fn command_stays_with_a_quad_clicked_corners_and_the_alt_box_without_context_bar() {
     let (mut app, _, mover) = app();
     // Exercise the canvas gesture without the contextual action bar intercepting its pointer events.
     app.ui.panels.context_task_bar = false;
@@ -171,7 +172,8 @@ fn ui_pointer_with_command_is_the_move_tool_too() {
 /// The moving layer is no snap target of its own drag, as with the Move tool, also after ⌘ is let go mid-drag.
 #[test]
 fn the_move_drag_does_not_snap_to_its_own_edges() {
-    let (mut app, _, mover) = app();
+    let (mut app, target, mover) = app();
+    let own = tool_event_response(&mut app, ToolEvent::Move { x: 60.0, y: 60.0, pressure: 1.0 }, Modifiers::NONE).cursor;
     // The moving layer is no snap target of its own drag, as with the Move tool, also after ⌘ is let go mid-drag.
     app.ui.extras.snap = true;
     app.ui.view.show.smart_guides = true;

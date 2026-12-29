@@ -98,7 +98,8 @@ fn checkbox_defaults_on_and_controls_png_pixels_and_embedding() {
     h.run_steps(3);
     h.get_by_label("All").click();
     h.run_steps(3);
-    snapshot(&mut h, snapshots, "export-as-document-profile.png");
+    assert_eq!(checkbox(&h, CONVERT), Toggled::False);
+    assert_eq!(checkbox(&h, EMBED), Toggled::True);
     click(&mut h, Role::Button, "Export…");
     verify_png(&writes.borrow()[1], [30, 30, 200], 0, true);
 

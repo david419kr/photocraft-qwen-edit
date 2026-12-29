@@ -7,7 +7,7 @@
 use craft::ui::dialog::DialogId;
 use craft::ui::patterns::form_dialogs::{DialogFields, FieldValue};
 use egui::accesskit::Role;
-use egui::{Event, Modifiers, PointerButton, vec2};
+use egui::{Event, Key, Modifiers, PointerButton, vec2};
 use egui_kittest::Harness;
 use egui_kittest::kittest::Queryable;
 use serde_json::{Value, json};
@@ -86,11 +86,11 @@ fn the_controls_are_the_angle_field_two_radios_ok_and_cancel() {
     assert!(angle.right() <= cw.left() && cw.right() <= ccw.left(), "Angle, Clockwise, Counter clockwise in order");
     h.get_by_role_and_label(Role::Button, "OK");
     h.get_by_role_and_label(Role::Button, "Cancel");
-    let window = dialog_rect(&h);
+    let window = h.get_by_role_and_label(Role::Dialog, "Rotate Canvas").rect();
     assert!(h.query_all_by_role(Role::Slider).all(|s| !window.intersects(s.rect())), "no slider in the dialog");
     assert!(h.query_by_label("Interpolation").is_none(), "no Interpolation control");
     assert!(h.query_by_label("Preview").is_none(), "no Preview checkbox");
-    assert_eq!(field(&h, id, "interpolation"), None, "the dialog sends no interpolation");
+    assert_eq!(fields(h.state(), id).get("interpolation").cloned(), None, "the dialog sends no interpolation");
     assert!(!crate::filter_dialog::PREVIEWED.contains(&COMMAND));
     assert!(crate::filter_dialog::has_dialog(COMMAND), "the menu still opens the dialog");
     // The command keeps its param for scripts and recorded actions.

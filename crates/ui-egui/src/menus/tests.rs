@@ -289,7 +289,7 @@ fn help_search_matches_the_ui_language_and_english() {
     use craft::ui::runtime::env::Env;
     let mut app = PhotocraftApp::new(photocraft_engine::Session::new(), crate::Services::default());
     let ctx = app.ctx().clone();
-    crate::i18n::sync_context(&ctx, "fr");
+    crate::i18n::set_context_language(&ctx, "fr");
     crate::i18n::with_language(crate::i18n::Lang::from_code("fr").unwrap(), || {
         let items = super::help_entries(&mut app, &ctx);
         crate::testing::run_ui(&ctx, Default::default(), |ui| {

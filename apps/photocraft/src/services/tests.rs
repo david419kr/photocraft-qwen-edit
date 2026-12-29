@@ -122,7 +122,13 @@ fn each_clipboard_reader_reports_only_its_own_open_failure() {
 #[test]
 fn native_services_provide_update_transport() {
     let settings = craft::settings::SettingsStore::open_with(photocraft_engine::prefs::store_options(None));
-    let services = native(None, craft::host::Wake::none(), settings);
+    let services = native(
+        None,
+        craft::host::Wake::none(),
+        settings,
+        #[cfg(target_os = "linux")]
+        None,
+    );
     assert!(services.check_updates.is_some());
 }
 

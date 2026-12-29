@@ -2553,7 +2553,7 @@ fn selected_tool_excludes_spring_and_explicit_choice_clears_overrides() {
     for explicit in [false, true] {
         let (mut app, store) = app_with_store();
         app.ui.tool = Tool::Zoom;
-        crate::spring_tools::pressed(&mut app, 'z', Tool::Brush, true, 0.0);
+        crate::spring_tools::pressed(&mut app, 'z', Tool::Brush, Tool::Brush, true, 0.0);
         app.stylus.tool_before_eraser = Some(Tool::Zoom);
         app.ui.tool = Tool::Eraser;
         if explicit {

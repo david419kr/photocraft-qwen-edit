@@ -222,7 +222,7 @@ fn dissolve_paints_each_pixel_whole_at_full_strength() {
     for y in 0..20 {
         for x in 0..20 {
             let a = px(&s, x, y)[3];
-            assert!(a < 0.01 || a > 0.99, "({x}, {y}) is painted whole or not at all: {a}");
+            assert!(a.is_finite() && !(0.01..=0.99).contains(&a), "({x}, {y}) is painted whole or not at all: {a}");
             if x >= 3 && y >= 3 && x + y <= 15 {
                 if a > 0.99 { inner_painted += 1 } else { inner_clear += 1 }
             }
@@ -242,7 +242,7 @@ fn dissolve_strokes_are_whole_pixels_too() {
     for y in 0..20 {
         for x in 0..20 {
             let a = px(&s, x, y)[3];
-            assert!(a < 0.01 || a > 0.99, "({x}, {y}) is painted whole or not at all: {a}");
+            assert!(a.is_finite() && !(0.01..=0.99).contains(&a), "({x}, {y}) is painted whole or not at all: {a}");
             if a > 0.99 {
                 painted += 1;
             }

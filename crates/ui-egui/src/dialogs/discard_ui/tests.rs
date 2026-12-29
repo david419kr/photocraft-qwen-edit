@@ -998,7 +998,7 @@ fn german_discard_prompt_offers_cancel_on_windows_and_mac() {
         make_dirty(&mut app, 0);
         let ctx = app.ctx().clone();
         app.run("prefs.set", json!({"path":"interface.language", "value":"de"})).unwrap();
-        crate::i18n::sync_context(&ctx, "de");
+        crate::i18n::set_context_language(&ctx, "de");
         crate::i18n::with_language(crate::i18n::Lang::from_code("de").unwrap(), || {
             let mut h = prompt_for(app, "file.close", os);
             h.get_by_label_contains("Abbrechen").click();

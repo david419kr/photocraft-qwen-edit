@@ -1337,7 +1337,11 @@ fn layered_preview_runs_outside_the_ui_frame_fork_contract() {
         let proxy = default_preview_proxy(&doc, &tiff_fields).unwrap();
         let options = photocraft_io::ExportOptions { tiff_layers: true, xmp, ..Default::default() };
         let actual_bytes = photocraft_io::export(&proxy, "estimate.tif", &options).unwrap().bytes.len();
-        assert_eq!(estimate_native(&doc, &proxy, &tiff_fields), Some(scaled_estimate(actual_bytes, &doc, &proxy, &tiff_fields)), "{choice:?}");
+        assert_eq!(
+            preview_from_proxy(&doc, &proxy, &tiff_fields, encode_preview_native).unwrap().estimate,
+            Some(scaled_estimate(actual_bytes, &doc, &proxy, &tiff_fields)),
+            "{choice:?}"
+        );
     }
 }
 
