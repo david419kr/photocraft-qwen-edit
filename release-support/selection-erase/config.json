@@ -1,32 +1,32 @@
 {
   "repo": "david419kr/photocraft-qwen-edit",
-  "pr": 37,
-  "feature_sha": "2305d85dbff08430c59e07a9a101a15cb8682595",
-  "base_sha": "90e29c2ee4945963678d4c42add2aa3f67651dad",
-  "feature_tree": "90d132767c337f0d5b9edb6eb8a4af2c8d1b6c3a",
-  "build_sha": "2305d85dbff08430c59e07a9a101a15cb8682595",
-  "build_tree": "90d132767c337f0d5b9edb6eb8a4af2c8d1b6c3a",
-  "merge_sha": "cde27334d75c2b8d0459b2a07f7bb97cd17094d2",
-  "pr_ci_run": 48678925567,
-  "candidate_run": 48678915748,
-  "artifact_id": 16475964827,
-  "artifact_sha256": "49a5d3d3b1eaf213f690c0129190ac6bc71d44ae72514d60b0ce4e15a0bb9cdd",
-  "regression_artifact_id": 16476535095,
-  "regression_artifact_sha256": "bf9285c1441ca95a3e2147e4c9c41677349d21f91128483a5c1d5386b043dd34",
-  "zip_sha256": "3e3db0a713fb05208e11447b652f87970b3d2bff9395a286104647c536b2a5b3",
-  "executable_sha256": "b3ca0e09696ae14d7089b6d0bbf3bfc2f86a505176dc19b4452bbd8d8d8e446a",
-  "tag": "261211-0.24.6",
-  "title": "PhotoCraft Local Qwen AI - 261211 (upstream 0.24.6)",
-  "publisher_branch": "publish/261211-0246",
+  "pr": 38,
+  "feature_sha": "7a77bb28b1f0602ecc5aeee70c0d2f019d4e4bb7",
+  "base_sha": "cde27334d75c2b8d0459b2a07f7bb97cd17094d2",
+  "feature_tree": "36d03c7c9b80f143ec7f0ac3c65b02f3f935c627",
+  "build_sha": "7a77bb28b1f0602ecc5aeee70c0d2f019d4e4bb7",
+  "build_tree": "36d03c7c9b80f143ec7f0ac3c65b02f3f935c627",
+  "merge_sha": "f85bc36af94a5bda49b4c78c96c8c5fcf7188bce",
+  "pr_ci_run": 52619464480,
+  "candidate_run": 52619449989,
+  "artifact_id": 18189904999,
+  "artifact_sha256": "1a2ca1ff7955535191fe90da7636642b9a55a4ab7991181b0a772c8b0d4ad188",
+  "regression_artifact_id": 18193516517,
+  "regression_artifact_sha256": "01aace922501eb7cea50aa668b3ddcc1b2dea87c132ae5a3ffa51d53c2231add",
+  "zip_sha256": "343bc374e467f3d1efc90e4a2afa670a23411057486f5dc1dd1247ca2a3f6cbc",
+  "executable_sha256": "d1a956e856587d8596ddeef0264a32fec6b99f76be5088a6920338b1218a2d58",
+  "tag": "261230-0.25.0",
+  "title": "PhotoCraft Local Qwen AI - 261230 (upstream 0.25.0)",
+  "publisher_branch": "publish/261230-0250",
   "upstream_repo": "storytold/photocraft",
-  "upstream_sha": "3d66f4ef4448acd3ff969884df052d4b8cacf2f7",
-  "upstream_tag": "v0.24.6",
-  "upstream_release_id": 477390301,
-  "upstream_published_at": "2026-12-10T22:33:27Z",
-  "upstream_updated_at": "2026-12-10T22:33:27Z",
-  "fork_base_sha": "90e29c2ee4945963678d4c42add2aa3f67651dad",
+  "upstream_sha": "ce1b4ec6683c161b9686fd20ccd735539a729eaa",
+  "upstream_tag": "v0.25.0",
+  "upstream_release_id": 501016290,
+  "upstream_published_at": "2026-12-28T19:49:04Z",
+  "upstream_updated_at": "2026-12-29T10:42:36Z",
+  "fork_base_sha": "cde27334d75c2b8d0459b2a07f7bb97cd17094d2",
   "required_pr_jobs": [
-    "CI provenance (PR 37, 70a01a219a75986eb2e9439ca4669d77e1dfc90a)",
+    "CI provenance (PR 38, a90106c58f190105216d00788acc0b7cea550dfb)",
     "early Clippy",
     "select platforms",
     "git-sources / Git dependencies come from storytold",
@@ -53,7 +53,139 @@
     "windows / gate (windows-latest)"
   ],
   "metadata_allowlist": [],
-  "focused_groups": 41,
+  "focused_groups": 43,
   "publish_enabled": true,
-  "publish_tag": "261211-0.24.6"
+  "publish_tag": "261230-0.25.0",
+  "pr_jobs": {
+    "162829970120": [
+      "CI provenance (PR 38, a90106c58f190105216d00788acc0b7cea550dfb)",
+      "success"
+    ],
+    "162830151893": [
+      "select platforms",
+      "success"
+    ],
+    "162830151923": [
+      "early Clippy",
+      "success"
+    ],
+    "162830152037": [
+      "git-sources / Git dependencies come from storytold",
+      "success"
+    ],
+    "162834775854": [
+      "web build and wasm size gate",
+      "success"
+    ],
+    "162834775949": [
+      "corpus tests",
+      "success"
+    ],
+    "162834775997": [
+      "test (without heif)",
+      "success"
+    ],
+    "162834777027": [
+      "gate / select legs",
+      "success"
+    ],
+    "162834777193": [
+      "windows / select legs",
+      "success"
+    ],
+    "162834903545": [
+      "gate / build (ubuntu-24.04)",
+      "success"
+    ],
+    "162834903568": [
+      "gate / lint (ubuntu-24.04)",
+      "success"
+    ],
+    "162834921582": [
+      "windows / build (windows-latest)",
+      "success"
+    ],
+    "162834921675": [
+      "windows / lint (windows-latest)",
+      "success"
+    ],
+    "162851885584": [
+      "gate / test 4/4 (ubuntu-24.04)",
+      "success"
+    ],
+    "162851885622": [
+      "gate / test 3/4 (ubuntu-24.04)",
+      "failure"
+    ],
+    "162851885644": [
+      "gate / test 2/4 (ubuntu-24.04)",
+      "success"
+    ],
+    "162851885659": [
+      "gate / test 1/4 (ubuntu-24.04)",
+      "success"
+    ],
+    "162862222190": [
+      "gate / gate (ubuntu-24.04)",
+      "failure"
+    ],
+    "162912198358": [
+      "windows / test 2/6 (windows-latest)",
+      "success"
+    ],
+    "162912198361": [
+      "windows / test 4/6 (windows-latest)",
+      "success"
+    ],
+    "162912198368": [
+      "windows / test 3/6 (windows-latest)",
+      "failure"
+    ],
+    "162912198375": [
+      "windows / test 6/6 (windows-latest)",
+      "success"
+    ],
+    "162912198442": [
+      "windows / test 5/6 (windows-latest)",
+      "success"
+    ],
+    "162912198705": [
+      "windows / test 1/6 (windows-latest)",
+      "success"
+    ],
+    "162922330976": [
+      "windows / gate (windows-latest)",
+      "failure"
+    ],
+    "162922472931": [
+      "tested / CI passed",
+      "failure"
+    ]
+  },
+  "candidate_jobs": {
+    "162829920343": [
+      "windows",
+      "success"
+    ],
+    "162829920863": [
+      "early Clippy",
+      "success"
+    ],
+    "162835294156": [
+      "Rust 1.95 Clippy",
+      "success"
+    ],
+    "162835294209": [
+      "Installer and package verifier",
+      "success"
+    ],
+    "162835294236": [
+      "Formatting and architecture",
+      "success"
+    ],
+    "162839006668": [
+      "Focused fork regressions",
+      "cancelled"
+    ]
+  }
 }

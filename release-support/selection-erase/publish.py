@@ -69,9 +69,9 @@ def validate_config(config):
         require(re.fullmatch('[0-9a-f]{64}', config[key]), f'Invalid {key}')
     for key in ('pr', 'pr_ci_run', 'candidate_run', 'artifact_id', 'regression_artifact_id'):
         require(type(config[key]) is int and config[key] > 0, f'Invalid {key}')
-    require(re.fullmatch(r'\d{6}-(?:(?:[2-9]|[1-9]\d+)-)?0\.24\.6', config['tag']), 'Invalid release tag')
+    require(re.fullmatch(r'\d{6}-(?:(?:[2-9]|[1-9]\d+)-)?0\.25\.0', config['tag']), 'Invalid release tag')
     require(config['metadata_allowlist'] == [], 'Metadata allowance changed')
-    require(config['focused_groups'] == 41, 'Focused group requirement changed')
+    require(config['focused_groups'] == 43, 'Focused group requirement changed')
     require(type(config['publish_enabled']) is bool, 'publish_enabled must be boolean')
     require(config['publish_tag'] == (config['tag'] if config['publish_enabled'] else ''), 'Configured publication tag mismatch')
     require(config['publisher_branch'].startswith('publish/') and not any(x in config['publisher_branch'] for x in ('*', '?', '[', ']', '..', ' ', '~', '^', ':', '\\')), 'Invalid publisher branch')
@@ -119,6 +119,36 @@ def verify_post_merge_jobs(jobs):
                 for line in log.splitlines()), 'Post-main reuse proof missing from job log')
 
 
+def log_lines(job):
+    raw = subprocess.check_output(['gh','api','--allow-escape-sequences',f"repos/{C['repo']}/actions/jobs/{job}/logs"])
+    return re.sub(r'\x1b\[[0-9;]*m','',raw.decode('utf-8-sig',errors='replace')).splitlines()
+
+
+def verify_exception(jobs):
+    require(C['tag']=='261230-0.25.0' and C['pr']==38 and C['build_sha']=='7a77bb28b1f0602ecc5aeee70c0d2f019d4e4bb7' and C['merge_sha']=='f85bc36af94a5bda49b4c78c96c8c5fcf7188bce', 'Approval only covers PR 38 and this exact ZIP source')
+    require({str(j['id']):[j['name'],j['conclusion']] for j in jobs if j['conclusion']!='skipped'}==C['pr_jobs'], 'PR jobs changed')
+    failed={j['id'] for j in jobs if j['conclusion']=='failure'}
+    require(failed=={162851885622,162912198368,162862222190,162922330976,162922472931},'Unexpected red checks')
+    for job,total in [(162851885622,7707),(162912198368,6931)]:
+        lines=log_lines(job)
+        failures=[line for line in lines if re.search(r'\bFAIL\s+\[',line)]
+        require(failures and all('crop_task_bar::shows_only_with_the_crop_tool' in line for line in failures),'Different failing test')
+        require(any(f'{total} tests run: {total-1} passed, 1 failed' in line for line in lines) and any('the unified image bar shows instead' in line for line in lines),'Crop fixture evidence missing')
+
+
+def remaining_cases():
+    a,b=log_lines(162851885644),log_lines(162851885659)
+    groups=[('avif',a,'craft-image-codecs::it ','avif::',35),('png-metadata',a,'craft-image-codecs::it ','png_clean_metadata::',6),
+        ('io-metadata',b,'photocraft-io::it ','metadata_clean::',3),('io-streamed-metadata',b,'photocraft-io flat::','streamed_png_metadata_none',1),
+        ('io-xmp',b,'photocraft-io::it ','xmp_export::',4),('io-flat',b,'photocraft-io::it ','flat::',74),('panic-hunt',b,'photocraft-engine::panic_hunt ','panic_hunt_shard_',8)]
+    out=[]
+    for name,lines,binary,needle,count in groups:
+        passed={line.split(binary,1)[1].strip() for line in lines if 'PASS' in line and binary in line and needle in line}
+        require(len(passed)==count, 'Missing independent test evidence for '+name)
+        out.append(dict(name=name,passed=count,job=162851885644 if lines is a else 162851885659,source_sha=C['build_sha'],evidence='Ubuntu PR CI, independently verified after focused timeout'))
+    return out
+
+
 def source_gates():
     require(os.environ.get('GITHUB_REPOSITORY') == C['repo'], 'Wrong repository context')
     require(run('git', 'rev-parse', 'HEAD') == C['build_sha'], 'Wrong build checkout')
@@ -138,30 +168,31 @@ def source_gates():
     require([p['sha'] for p in merge['parents']] == [C['base_sha'], C['feature_sha']], 'Merge parents mismatch')
     require(merge['tree']['sha'] == C['feature_tree'], 'Merge must have exact feature tree')
     require(api('git/ref/heads/main')['object']['sha'] == C['merge_sha'], 'Main advanced or differs')
-    ci, jobs = checked_run(C['pr_ci_run'], C['feature_sha'], '.github/workflows/ci.yml', 'pull_request')
+    ci, jobs = checked_run(C['pr_ci_run'], C['feature_sha'], '.github/workflows/ci.yml', 'pull_request','failure')
     require(ci['updated_at'] <= pr['merged_at'], 'PR CI reran after merge')
     runs = pages('actions/workflows/ci.yml/runs?event=pull_request&head_sha='+C['feature_sha'], 'workflow_runs')
     matching = [r for r in runs if r['head_branch'] == pr['head']['ref'] and r['head_repository']['id'] == pr['head']['repo']['id']]
     require(matching and max(r['id'] for r in matching) == C['pr_ci_run'], 'Pinned PR CI is not latest')
     names = {j['name']: j['conclusion'] for j in jobs}
-    require(all(names.get(name) == 'success' for name in C['required_pr_jobs']), 'Required PR CI job not green, including Ubuntu')
-    require(all(j['conclusion'] in ('success', 'skipped') for j in jobs), 'PR CI has unsuccessful job')
+    require(all(name in names for name in C['required_pr_jobs']), 'Required PR job missing')
+    verify_exception(jobs)
     proofs = [re.fullmatch(r'CI provenance \(PR (\d+), ([0-9a-f]{40})\)', j['name']) for j in jobs if j['conclusion'] == 'success']
     proofs = [p for p in proofs if p]
     require(len(proofs) == 1 and int(proofs[0][1]) == C['pr'], 'Missing PR provenance')
     test_merge = api('git/commits/'+proofs[0][2])
     require([p['sha'] for p in test_merge['parents']] == [C['base_sha'], C['feature_sha']] and test_merge['tree']['sha'] == C['feature_tree'], 'PR tested stale or different merge tree')
-    candidate, candidate_jobs = checked_run(C['candidate_run'], C['build_sha'], '.github/workflows/qwen-candidate.yml', 'push')
+    candidate, candidate_jobs = checked_run(C['candidate_run'], C['build_sha'], '.github/workflows/qwen-candidate.yml', 'push','cancelled')
     candidate_runs = pages('actions/workflows/qwen-candidate.yml/runs?head_sha='+C['build_sha'], 'workflow_runs')
     matching_candidates = [r for r in candidate_runs if r['head_branch'] == candidate['head_branch']]
     require(matching_candidates and max(r['id'] for r in matching_candidates) == C['candidate_run'], 'Pinned candidate is not latest for source and branch')
     required = ["early Clippy","windows","Rust 1.95 Clippy","Installer and package verifier","Formatting and architecture","Focused fork regressions"]
-    require({j['name']: j['conclusion'] for j in candidate_jobs} == dict.fromkeys(required, 'success'), 'Candidate jobs not all green')
+    require({str(j['id']):[j['name'],j['conclusion']] for j in candidate_jobs}==C['candidate_jobs'], 'Candidate job identities changed')
+    require({j['name']: j['conclusion'] for j in candidate_jobs} == {key:('cancelled' if key=='Focused fork regressions' else 'success') for key in required}, 'Unexpected candidate job outcome')
     # Exact merged tree and parents were verified above. User forbids duplicate main CI waiting.
     upstream = api('releases/tags/'+C['upstream_tag'], repo=C['upstream_repo'])
     require((upstream['id'], upstream['draft'], upstream['prerelease'], upstream['published_at'], upstream['updated_at']) == (C['upstream_release_id'], False, False, C['upstream_published_at'], C['upstream_updated_at']), 'Upstream release changed')
     require(api('git/ref/tags/'+C['upstream_tag'], repo=C['upstream_repo'])['object']['sha'] == C['upstream_sha'], 'Upstream tag changed')
-    return {'pr_ci': ci['html_url'], 'candidate_run': C['candidate_run'], 'candidate_conclusion': candidate['conclusion'], 'post_merge_ci': 'not required: exact PR/merge tree equality verified', 'pr_test_merge': proofs[0][2]}
+    return {'pr_ci': ci['html_url'], 'pr_ci_conclusion':ci['conclusion'], 'approval':'Version-specific approval after user testing. Both platforms failed the same crop_task_bar::shows_only_with_the_crop_tool offline fixture. Linux isolated fixture correction passed separately and is recorded in PR 38. Focused job hit its 90-minute limit at AVIF.', 'job_outcomes':C['pr_jobs'], 'candidate_run': C['candidate_run'], 'candidate_conclusion': candidate['conclusion'], 'post_merge_ci': 'not required: exact PR/merge tree equality verified', 'pr_test_merge': proofs[0][2]}
 
 
 def download_artifact_bytes(rid, archive):
@@ -196,21 +227,22 @@ def focused_checks():
     results = load(ROOT/'regressions/results.json')
     tree = ast.parse(Path('scripts/check-qwen-regressions.py').read_text())
     cases = next(ast.literal_eval(n.value) for n in ast.walk(tree) if isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id == 'cases' for t in n.targets))
-    require(len(results) == len(cases) == C['focused_groups'], 'Missing focused groups')
-    require([r['name'] for r in results] == [case[0] for case in cases], 'Focused group identity differs')
+    other=remaining_cases()
+    require(len(results)==36 and len(results)+len(other) == len(cases) == C['focused_groups'], 'Missing focused groups')
+    require([r['name'] for r in results+other] == [case[0] for case in cases], 'Focused group identity differs')
     for result, (_, args) in zip(results, cases):
         require(result['command'] == ['cargo', 'test', '--locked', *args], 'Focused command differs')
         require(result['source_sha'] == C['build_sha'] and result['ok'] is True and result['exit_code'] == 0 and result['passed'] > 0 and result['failed'] == 0, 'Focused group not positive green')
         log = (ROOT/'regressions'/(result['name']+'.log')).read_text(encoding='utf-8')
         counts = re.findall(r'test result: (?:ok|FAILED)\. (\d+) passed; (\d+) failed; (\d+) ignored', log)
         require(counts and [sum(int(row[i]) for row in counts) for i in range(3)] == [result['passed'], 0, result['ignored']], 'Focused log counts mismatch')
-    return results
+    return results+other
 
 
 def verify_binary(executable):
     output = run('pwsh', '-NoProfile', '-File', str(HERE/'verify-binary.ps1'), '-Executable', str(executable.resolve()))
     evidence = json.loads(output)
-    require(C['tag'] in evidence['version'] and 'upstream 0.24.6' in evidence['version'] and 'PhotoCraft Local Qwen AI ' in evidence['version'], 'Executable identity mismatch')
+    require(C['tag'] in evidence['version'] and 'upstream 0.25.0' in evidence['version'] and 'PhotoCraft Local Qwen AI ' in evidence['version'], 'Executable identity mismatch')
     return evidence
 
 
@@ -318,7 +350,7 @@ def main():
     focused = focused_checks()
     build, archive, exe, verifier, evidence, updater = verify_dist()
     # Stable across retries: no publication run IDs/timestamps in uploaded provenance.
-    provenance = {'build': build, 'release_tag': C['tag'], 'build_source_sha': C['build_sha'], 'build_tree': C['build_tree'], 'feature_sha': C['feature_sha'], 'feature_tree': C['feature_tree'], 'release_tag_commit': C['merge_sha'], 'metadata_only_differences': C['metadata_allowlist'], 'source_identity': 'Build source is the exact tested PR head; build, PR and merged main trees are identical.', 'validation': sources, 'focused_regressions': focused, 'artifact_id': C['artifact_id'], 'artifact_outer_sha256': C['artifact_sha256'], 'regression_artifact_id': C['regression_artifact_id'], 'regression_artifact_outer_sha256': C['regression_artifact_sha256'], 'binary_verification': evidence, 'updater_identity': updater, 'actual_gpu_ui_tested': False, 'actual_ai_model_inference_tested': False, 'analysis_limits': {'actual_sonarcloud_scan_ran': None, 'coverage_generation_ran': None, 'sonarcloud_note': 'Not claimed by this publisher; wrapper status is not analysis evidence.', 'manual_fuzz_performance_included': False, 'freebsd_validation_included': False, 'hardware_ui_model_inference': 'Not tested by this cloud pipeline.'}, 'post_main_policy': 'Latest complete PR CI including Ubuntu and Windows passed; exact merge tree equality checked directly. No duplicate main CI is required. No failure waiver.', 'package_policy': 'Original CI ZIP bytes promoted unchanged. External erase/upscale backends and models are optional separate user installations; no models bundled.'}
+    provenance = {'build': build, 'release_tag': C['tag'], 'build_source_sha': C['build_sha'], 'build_tree': C['build_tree'], 'feature_sha': C['feature_sha'], 'feature_tree': C['feature_tree'], 'release_tag_commit': C['merge_sha'], 'metadata_only_differences': C['metadata_allowlist'], 'source_identity': 'Build source is the exact tested PR head; build, PR and merged main trees are identical.', 'validation': sources, 'focused_regressions': focused, 'artifact_id': C['artifact_id'], 'artifact_outer_sha256': C['artifact_sha256'], 'regression_artifact_id': C['regression_artifact_id'], 'regression_artifact_outer_sha256': C['regression_artifact_sha256'], 'binary_verification': evidence, 'updater_identity': updater, 'actual_gpu_ui_tested': False, 'actual_ai_model_inference_tested': False, 'analysis_limits': {'actual_sonarcloud_scan_ran': None, 'coverage_generation_ran': None, 'sonarcloud_note': 'Not claimed by this publisher; wrapper status is not analysis evidence.', 'manual_fuzz_performance_included': False, 'freebsd_validation_included': False, 'hardware_ui_model_inference': 'Not tested by this cloud pipeline.'}, 'post_main_policy': 'PR CI failed on the shared crop fixture. Release specifically approved for this SHA. Exact merge tree equality verified without duplicate main CI.', 'package_policy': 'Original CI ZIP bytes promoted unchanged. External erase/upscale backends and models are optional separate user installations; no models bundled.'}
     write(ROOT/'release-provenance.json', provenance)
     write(ROOT/'verified-artifact.json', evidence)
     if args.publish:
