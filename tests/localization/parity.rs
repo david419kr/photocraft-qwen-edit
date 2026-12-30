@@ -4,16 +4,24 @@ use std::sync::LazyLock;
 
 type Gap = (String, String, String, Vec<String>);
 
-static GAPS: LazyLock<Vec<Gap>> =
-    LazyLock::new(|| include_str!("upstream-gaps.jsonl").lines().map(|line| serde_json::from_str(line).expect("valid localization baseline row")).collect());
+static GAPS: LazyLock<Vec<Gap>> = LazyLock::new(|| {
+    include_str!("upstream-gaps.jsonl")
+        .lines()
+        .flat_map(|line| {
+            let row = serde_json::from_str::<Gap>(line);
+            assert!(row.is_ok(), "invalid localization baseline row: {row:?}");
+            row
+        })
+        .collect()
+});
 
-pub(crate) fn allows(check: &str, locale: &str, context: &str, source: &str) -> bool {
+pub fn allows(check: &str, locale: &str, context: &str, source: &str) -> bool {
     GAPS.binary_search_by(|(gate, ctx, key, _)| (gate.as_str(), ctx.as_str(), key.as_str()).cmp(&(check, context, source)))
         .is_ok_and(|index| GAPS[index].3.iter().any(|code| code == locale))
 }
 
 /// Emit one diagnostic per group, independently of libtest output capture.
-pub(crate) fn report(gate: &str, locale: &str, context: &str, keys: impl IntoIterator<Item = impl AsRef<str>>) {
+pub fn report(gate: &str, locale: &str, context: &str, keys: impl IntoIterator<Item = impl AsRef<str>>) {
     use std::io::Write;
     let mut missing = keys.into_iter().map(|key| key.as_ref().to_owned()).collect::<Vec<_>>();
     if missing.is_empty() {
@@ -24,11 +32,11 @@ pub(crate) fn report(gate: &str, locale: &str, context: &str, keys: impl IntoIte
     missing.sort_by_key(|key| allows(gate, locale, context, key));
     let count = missing.len();
     missing.truncate(5);
-    writeln!(std::io::stderr().lock(), "warning: translation coverage: {gate}/{locale}/{context}: {count} missing, examples {missing:?}")
-        .expect("write coverage report");
+    let result = writeln!(std::io::stderr().lock(), "warning: translation coverage: {gate}/{locale}/{context}: {count} missing, examples {missing:?}");
+    assert!(result.is_ok(), "write coverage report: {result:?}");
 }
 
-pub(crate) fn verify_fallback(expected: &str, actual: &str) {
+pub fn verify_fallback(expected: &str, actual: &str) {
     assert!(!expected.trim().is_empty(), "empty fallback");
     assert_eq!(actual, expected, "invalid translation fallback");
 }

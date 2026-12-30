@@ -74,6 +74,7 @@ fn inside_a_selection_the_selection_menu_greys_the_reference_rows() {
     let (mut app, ctx) = app();
     select(&mut app);
     right_click(&mut app, 20.0, 20.0);
+    assert!(crate::menus::is_enabled(&app, "edit.generativeFill"));
     assert_eq!(greyed(&mut app, &ctx), sorted(&["Last Filter", "Fade…"]));
 }
 

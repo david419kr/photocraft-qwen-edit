@@ -25,7 +25,6 @@ pub(super) fn output_filter(interpolation: crate::prefs::Interpolation) -> Resam
         Interpolation::BicubicSmoother => Resample::BicubicSmoother,
         Interpolation::BicubicSharper => Resample::BicubicSharper,
         Interpolation::BicubicAutomatic => Resample::BicubicAutomatic,
-        Interpolation::PreserveDetails => Resample::PreserveDetails,
     }
 }
 

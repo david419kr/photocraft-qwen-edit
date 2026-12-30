@@ -42,6 +42,8 @@ def main():
         ("ui-widgets", ["-p", "photocraft-ui-egui", "--lib", "widgets"]),
         ("ui-export", ["-p", "photocraft-ui-egui", "--lib", "export_dialog::tests"]),
         ("ui-history", ["-p", "photocraft-ui-egui", "--lib", "history"]),
+        ("ui-base-catalogs", ["-p", "photocraft-ui-base", "--lib", "i18n::"]),
+        ("ui-fixed-size-edges", ["-p", "photocraft-ui-egui", "--lib", "marquee_fixed_size_edge_tests"]),
         ("ui-catalogs", ["-p", "photocraft-ui-egui", "--lib", "i18n::"]),
         ("ui-preference-labels", ["-p", "photocraft-ui-egui", "--lib", "preference_labels_are_translated"]),
         ("ui-documented-tools", ["-p", "photocraft-ui-egui", "--lib", "documented_tool_list_matches_tool_all"]),

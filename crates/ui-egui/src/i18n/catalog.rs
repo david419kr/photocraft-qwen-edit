@@ -88,7 +88,7 @@ impl Catalog {
         c
     }
 
-    #[cfg(test)]
+    #[cfg(any(test, feature = "testing"))]
     pub fn plain(&self, s: &str) -> Option<&str> {
         self.plain.get(s).map(String::as_str)
     }
@@ -97,18 +97,18 @@ impl Catalog {
         self.history.get(&history_key(s)).map(String::as_str)
     }
 
-    #[cfg(test)]
+    #[cfg(any(test, feature = "testing"))]
     pub fn contextual(&self, ctx: &str, s: &str) -> Option<&str> {
         self.contextual.get(&format!("{ctx}\u{1}{s}")).map(String::as_str)
     }
 
-    #[cfg(test)]
+    #[cfg(any(test, feature = "testing"))]
     pub fn id(&self, id: &str) -> Option<&str> {
         self.ids.get(id).map(String::as_str)
     }
 
     /// The plural form `index` of the message whose English forms are `one|other`.
-    #[cfg(test)]
+    #[cfg(any(test, feature = "testing"))]
     pub fn plural(&self, one: &str, other: &str, index: usize) -> Option<&str> {
         let forms = self.plurals.get(&format!("{one}|{other}"))?;
         forms.get(index.min(forms.len().saturating_sub(1))).map(String::as_str)
@@ -120,7 +120,7 @@ fn history_key(text: &str) -> String {
 }
 
 /// `{name}` placeholders of a template, in order of appearance.
-#[cfg(test)]
+#[cfg(any(test, feature = "testing"))]
 pub fn placeholders(s: &str) -> Vec<&str> {
     let mut out = Vec::new();
     let mut rest = s;

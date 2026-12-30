@@ -1687,6 +1687,7 @@ mod tests {
             app.run("file.new", json!({"width":800,"height":500,"background":"white"})).unwrap();
             app.ui.tool = crate::state::Tool::Brush;
             app.ui.ai.bar_pinned = true;
+            app.session.ai_backend = Some(Arc::new(FakeAvailability(std::sync::atomic::AtomicBool::new(true))));
             app.ui.ai.bar_at = Some([200.0, 300.0]);
             app
         });
@@ -1704,7 +1705,10 @@ mod tests {
         click(&mut h, pos2(rect[0] + 3.0, rect[1] + 3.0));
         h.run_steps(3);
         assert_eq!(h.state().session.active().unwrap().revision, before, "the floating surface takes its own press");
-        h.get_by_label("Move bar").click();
+        h.query_all_by_label("Move bar")
+            .find(|n| Rect::from_min_max(pos2(rect[0], rect[1]), pos2(rect[2], rect[3])).contains(n.rect().center()))
+            .expect("AI bar handle")
+            .click();
         h.run_steps(2);
         h.key_press(egui::Key::ArrowRight);
         h.run_steps(2);

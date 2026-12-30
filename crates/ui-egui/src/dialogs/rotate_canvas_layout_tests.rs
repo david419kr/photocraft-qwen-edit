@@ -35,10 +35,6 @@ fn dialog() -> (H, DialogId) {
     (h, id)
 }
 
-fn field(h: &H, id: DialogId, key: &str) -> Option<FieldValue> {
-    fields(h.state(), id).get(key).cloned()
-}
-
 fn angle(h: &H, id: DialogId) -> Option<f64> {
     fields(h.state(), id).number("angle")
 }
@@ -50,12 +46,6 @@ fn direction(h: &H, id: DialogId) -> Option<String> {
 fn set_angle(h: &mut H, id: DialogId, v: f64) {
     set(h.state_mut(), id, "angle", json!(v)).unwrap();
     h.run_steps(2);
-}
-
-/// The dialog window's rectangle: the area that draws its OK button.
-fn dialog_rect(h: &H) -> egui::Rect {
-    let ok = h.get_by_role_and_label(Role::Button, "OK").rect();
-    h.ctx.layer_id_at(ok.center()).and_then(|layer| h.ctx.memory(|m| m.area_rect(layer.id))).expect("the dialog's window")
 }
 
 /// Drags the Angle label `dx` points to the right (left when negative), in small moves.
@@ -96,11 +86,11 @@ fn the_controls_are_the_angle_field_two_radios_ok_and_cancel() {
     assert!(angle.right() <= cw.left() && cw.right() <= ccw.left(), "Angle, Clockwise, Counter clockwise in order");
     h.get_by_role_and_label(Role::Button, "OK");
     h.get_by_role_and_label(Role::Button, "Cancel");
-    let window = dialog_rect(&h);
+    let window = h.get_by_role_and_label(Role::Dialog, "Rotate Canvas").rect();
     assert!(h.query_all_by_role(Role::Slider).all(|s| !window.intersects(s.rect())), "no slider in the dialog");
     assert!(h.query_by_label("Interpolation").is_none(), "no Interpolation control");
     assert!(h.query_by_label("Preview").is_none(), "no Preview checkbox");
-    assert_eq!(field(&h, id, "interpolation"), None, "the dialog sends no interpolation");
+    assert_eq!(fields(h.state(), id).get("interpolation").cloned(), None, "the dialog sends no interpolation");
     assert!(!crate::filter_dialog::PREVIEWED.contains(&COMMAND));
     assert!(crate::filter_dialog::has_dialog(COMMAND), "the menu still opens the dialog");
     // The command keeps its param for scripts and recorded actions.
@@ -127,20 +117,6 @@ fn the_radios_set_cw_and_ccw_and_ok_runs_them() {
     h.run_steps(3);
     let st = h.state().session.active().unwrap();
     assert_eq!((st.doc.size.width, st.doc.size.height), (32, 64), "90° Counter clockwise turns 64x32 upright");
-}
-
-/// The Angle label scrubs the angle: right raises it, left lowers it, and it keeps its hundredths.
-#[test]
-fn a_scrub_of_the_angle_label_moves_the_angle() {
-    let (mut h, id) = dialog();
-    set_angle(&mut h, id, 30.0);
-    scrub(&mut h, 50.0);
-    let right = angle(&h, id).unwrap();
-    assert!(right > 30.0, "dragging right raises it: {right}");
-    scrub(&mut h, -20.0);
-    let left = angle(&h, id).unwrap();
-    assert!(left < right, "dragging left lowers it: {left}");
-    assert_eq!((left * 100.0).round() / 100.0, left, "two decimals at most");
 }
 
 /// Dragging the Angle label moves it 1° per point, independently of the arrow keys' hundredth-degree step.

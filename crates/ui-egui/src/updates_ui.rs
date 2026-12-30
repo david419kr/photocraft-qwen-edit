@@ -12,6 +12,17 @@ pub(crate) struct Runtime {
     notified_version: Option<String>,
 }
 
+pub(crate) fn status(app: &PhotocraftApp, params: &Value) -> Result<Value, String> {
+    if !(params.is_null() || params.as_object().is_some_and(serde_json::Map::is_empty)) {
+        return Err("updates.status takes no parameters".into());
+    }
+    Ok(serde_json::json!({
+        "supported": app.session.updates.check.is_some(),
+        "currentVersion": photocraft_engine::build_info::VERSION,
+        "result": app.session.updates.status,
+    }))
+}
+
 pub(crate) fn check(app: &mut PhotocraftApp, _ctx: &egui::Context, params: Value) -> Result<Value, String> {
     let before = app.session.updates.status.clone();
     let result = app.run_command("help.checkForUpdates", params);
@@ -28,7 +39,7 @@ pub(crate) fn check(app: &mut PhotocraftApp, _ctx: &egui::Context, params: Value
         // A release the user dismissed is offered again by a manual check.
         app.updates_rt.notified_version = None;
     }
-    result
+    result.and_then(|_| status(app, &Value::Null))
 }
 
 pub(crate) fn tick(app: &mut PhotocraftApp, ctx: &egui::Context) {
@@ -292,6 +303,103 @@ mod tests {
         app.session.updates.status = Status::Failed { message: "Could not start worker".into() };
         assert!(menus::invoke(&mut app, &ctx, "help.checkForUpdates", serde_json::json!({})).is_err());
         assert!(app.ui.updates_open, "a repeated start failure");
+    }
+
+    fn status_of(app: &PhotocraftApp) -> Value {
+        status(app, &serde_json::json!({})).unwrap()
+    }
+
+    /// `updates.status` reads the checker's state: idle, checking, up to date, available and failed.
+    #[test]
+    #[cfg(not(target_arch = "wasm32"))]
+    fn updates_status_reports_each_outcome_of_a_check() {
+        let (mut app, calls, sender) = app();
+        let ctx = egui::Context::default();
+        assert_eq!(status_of(&app)["result"]["status"], "idle");
+        for (outcome, expected) in [
+            (Ok(None), "upToDate"),
+            (Err("offline".to_owned()), "failed"),
+            (Ok(Some(Release { version: "99.0.0".to_owned(), url: "https://example.invalid/release".to_owned() })), "available"),
+        ] {
+            let started = check(&mut app, &ctx, serde_json::json!({})).unwrap();
+            assert_eq!(started["result"]["status"], "checking");
+            sender.lock().unwrap().take().unwrap().send(outcome).unwrap();
+            tick(&mut app, &ctx);
+            let found = status_of(&app);
+            assert_eq!(found["result"]["status"], expected);
+            match expected {
+                "failed" => assert_eq!(found["result"]["message"], "offline"),
+                "available" => assert_eq!(found["result"]["release"], serde_json::json!({"version":"99.0.0","url":"https://example.invalid/release"})),
+                _ => {}
+            }
+        }
+        assert_eq!(*calls.lock().unwrap(), 3);
+    }
+
+    #[test]
+    fn updates_status_takes_no_parameters_and_without_a_checker_is_unsupported() {
+        let (mut app, _, _) = app();
+        assert!(status(&app, &serde_json::json!({"x": 1})).is_err());
+        // Only no parameters (null, as Help ▸ Check for Updates sends) or an empty object pass.
+        for wrong in [serde_json::json!([]), serde_json::json!("x"), serde_json::json!(1), serde_json::json!(true)] {
+            assert!(status(&app, &wrong).is_err(), "{wrong} is refused");
+        }
+        assert!(status(&app, &Value::Null).is_ok());
+        // The command id a CLI or MCP client calls reaches it, and `help.checkForUpdates` answers with the same object.
+        let ctx = app.ctx().clone();
+        let by_id = menus::invoke(&mut app, &ctx, "updates.status", serde_json::json!({})).unwrap();
+        assert_eq!(by_id, status_of(&app));
+        assert!(menus::invoke(&mut app, &ctx, "updates.status", serde_json::json!({"x": 1})).is_err());
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            app.session.updates.check = None;
+            let none = status_of(&app);
+            assert_eq!((none["supported"].clone(), none["result"]["status"].clone()), (false.into(), "idle".into()));
+            assert!(menus::invoke(&mut app, &ctx, "help.checkForUpdates", serde_json::json!({})).is_err());
+        }
+        let _ = &mut app;
+    }
+
+    #[test]
+    #[cfg(not(target_arch = "wasm32"))]
+    fn updates_status_polls_through_control_while_update_dialog_is_open() {
+        let (mut app, _, sender) = app();
+        let ctx = app.ctx().clone();
+        let call = |app: &mut PhotocraftApp, method: &str, params: Value| {
+            let (req, _) = crate::control::ControlRequest::new(method, params);
+            match crate::control::handle(app, &ctx, &req) {
+                crate::control::Reply::Done(value) => value,
+                _ => panic!("expected an immediate reply"),
+            }
+        };
+
+        let started = call(&mut app, "ui.menu.invoke", serde_json::json!({"command": "help.checkForUpdates"}));
+        assert_eq!(started["ok"], true, "{started}");
+        assert_eq!(started["result"]["supported"], true);
+        assert!(app.ui.updates_open);
+        sender.lock().unwrap().take().unwrap().send(Ok(None)).unwrap();
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
+        loop {
+            tick(&mut app, &ctx);
+            assert!(app.ui.updates_open);
+            let exec = call(&mut app, "engine.execute", serde_json::json!({"command": "updates.status"}));
+            let menu = call(&mut app, "ui.menu.invoke", serde_json::json!({"command": "updates.status"}));
+            assert_eq!(exec["ok"], true, "engine.execute blocked under modal: {exec}");
+            assert_eq!(menu["ok"], true, "ui.menu.invoke blocked under modal: {menu}");
+            assert_eq!(exec["result"], menu["result"]);
+            if exec["result"]["result"]["status"] == "upToDate" {
+                break;
+            }
+            assert!(std::time::Instant::now() < deadline, "never reached upToDate: {exec}");
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+
+        // Authorization still guards `updates.status` despite the modal exemption.
+        app.services.automation_command =
+            Some(Box::new(|id, _| if id == "updates.status" { Err(photocraft_engine::EngineError::Other("denied by policy".into())) } else { Ok(()) }));
+        let denied = call(&mut app, "engine.execute", serde_json::json!({"command": "updates.status"}));
+        assert_eq!(denied["ok"], false, "{denied}");
+        assert!(denied["error"].as_str().is_some_and(|e| e.contains("denied by policy")), "{denied}");
     }
 
     #[test]

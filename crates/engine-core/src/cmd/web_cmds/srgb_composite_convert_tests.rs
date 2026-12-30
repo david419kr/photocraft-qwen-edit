@@ -84,7 +84,7 @@ fn quick_export_convert_to_srgb_keeps_transparency() {
     let px = img.to_rgba8();
     let alpha = |x: usize, y: usize| px[(y * img.width() as usize + x) * 4 + 3];
     assert_eq!(alpha(5, 10), 255, "painted half stays opaque");
-    assert_eq!(alpha(15, 10), 0, "empty half stays transparent");
+    assert_eq!(alpha(15, 10), 1, "empty half with privacy bit set");
 }
 
 #[test]

@@ -4864,3 +4864,4 @@ unit	{n} TiB	{n} ТіБ
 cameraData	Image Size	Розмір зображення
 cameraData	Orientation	Орієнтація
 cameraData	Resolution	Роздільність
+	This generative layer must be rasterized before proceeding. Its other variations will no longer be available. Rasterize the generative layer?	Щоб продовжити, потрібно растеризувати цей генеративний шар. Його більше не можна буде редагувати як генеративний, а інші варіанти стануть недоступними. Растеризувати генеративний шар?

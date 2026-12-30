@@ -12,6 +12,10 @@
 //! 3. Blended with frequency-tuned saliency (R. Achanta, S. Hemami, F. Estrada and
 //!    S. Süsstrunk, "Frequency-tuned Salient Region Detection", CVPR 2009): distance of the
 //!    lightly blurred CIELAB image from its mean colour.
+//!    When the local sharpness map (the one behind Select › Focus Area) splits the picture into
+//!    a sharp part and a blurred part, it joins the colour terms with up to an equal share, so a
+//!    sharp subject stands out from a blurred backdrop of the same colours (#6570). A map with no
+//!    such split (a landscape, a scan, flat shapes) changes nothing.
 //! 4. Otsu's threshold on the saliency map seeds a GrabCut trimap (low-saliency border pixels
 //!    are definite background); the result is cleaned: small islands are dropped unless they lie
 //!    next to the main part (a head cut off by a neck too thin for the working resolution).
@@ -27,7 +31,8 @@
 //!    the cut; otherwise they would teach it the shirt's colour and be fixed as background.
 //! 6. Holes are filled only when their colour fits the foreground model better than the
 //!    background's, so a patch of backdrop enclosed by the subject (between an arm and the
-//!    torso) stays open; specks still fill. Then the mask is re-cut at full resolution.
+//!    torso) stays open; specks still fill. Then the mask is re-cut at full resolution and
+//!    softened by one pixel, except along straight sides where the picture has a hard edge.
 //!
 //! Works well for a distinct object on a comparatively plain background; it is not a semantic
 //! segmenter. Nearby clutter and detached subject parts with the same geometry cannot be
@@ -94,7 +99,139 @@ pub fn select_subject_with(sampler: &dyn Sampler, canvas: Rect, ctl: &Interrupt)
     let (low, fg, bg) = backdrop_pass(&img, &low, ctl)?.unwrap_or((low, fg, bg));
     ctl.check()?;
     let low = super::fill_holes_by_model(&low, &img, &fg, &bg, 0.002, 0.05);
-    super::finish_region_with(sampler, canvas, step, &low, w, h, Some((&fg, &bg)), ctl)
+    let region = super::finish_region_with(sampler, canvas, step, &low, w, h, Some((&fg, &bg)), ctl)?;
+    Ok(region.and_then(|r| super::trim_region(crisp_straight_edges(sampler, canvas, r))))
+}
+
+/// Shortest straight side [`crisp_straight_edges`] looks at, and the length the outline must go
+/// on for past both its ends. A sloped or curved outline steps by one or two pixels at a time.
+const MIN_SIDE: usize = 4;
+
+/// A straight piece of a region's outline, in pixels of the region's box: it runs between the
+/// lines of pixels `across - 1` and `across`, over `start..end`.
+struct Side {
+    horizontal: bool,
+    across: usize,
+    start: usize,
+    end: usize,
+}
+
+/// Takes the one-pixel softening of [`super::finish_region_with`] back along straight horizontal
+/// and vertical sides where the picture itself steps from one colour to the other without a
+/// pixel in between, so the selection ends exactly at the object (#31679). Soft, sloped and
+/// curved outlines keep the softening.
+fn crisp_straight_edges(sampler: &dyn Sampler, canvas: Rect, mut region: Region) -> Region {
+    let (w, h) = (region.bbox.width() as usize, region.bbox.height() as usize);
+    let sides: Vec<Side> = straight_sides(&region.mask, w, h).into_iter().filter(|s| is_hard_step(sampler, canvas, region.bbox, s)).collect();
+    if sides.is_empty() {
+        return region;
+    }
+    // Per pixel: whether its top (1) and left (2) border lies on one of the sides.
+    let mut hard = vec![0u8; w * h];
+    for s in &sides {
+        for a in s.start..s.end {
+            if s.horizontal {
+                hard[s.across * w + a] |= 1;
+            } else {
+                hard[a * w + s.across] |= 2;
+            }
+        }
+    }
+    let selected = |mask: &[u8], x: usize, y: usize| mask[y * w + x] > 127;
+    // The softening mixed a pixel with its 3 x 3 neighbours: it goes where all of the outline
+    // among them lies on hard sides.
+    let only_hard = |mask: &[u8], x: usize, y: usize| {
+        let (x0, y0, x1, y1) = (x.saturating_sub(1), y.saturating_sub(1), (x + 1).min(w - 1), (y + 1).min(h - 1));
+        (y0..=y1).all(|ny| {
+            (x0..=x1).all(|nx| {
+                let v = selected(mask, nx, ny);
+                (ny == y0 || selected(mask, nx, ny - 1) == v || hard[ny * w + nx] & 1 != 0)
+                    && (nx == x0 || selected(mask, nx - 1, ny) == v || hard[ny * w + nx] & 2 != 0)
+            })
+        })
+    };
+    for s in &sides {
+        for a in s.start.saturating_sub(1)..(s.end + 1).min(if s.horizontal { w } else { h }) {
+            for b in [s.across - 1, s.across] {
+                let (x, y) = if s.horizontal { (a, b) } else { (b, a) };
+                if only_hard(&region.mask, x, y) {
+                    // Stays on its side of the middle, so later pixels see the same outline.
+                    region.mask[y * w + x] = if selected(&region.mask, x, y) { 255 } else { 0 };
+                }
+            }
+        }
+    }
+    region
+}
+
+/// The outline of `mask` (selected: above the middle) in horizontal and vertical sides of at
+/// least [`MIN_SIDE`] pixels that end at the box or at a corner whose other side is as long.
+fn straight_sides(mask: &[u8], w: usize, h: usize) -> Vec<Side> {
+    // The outline between a pixel and the one before it across the side: 0 for none, else which
+    // of the two is selected.
+    let step = |horizontal: bool, across: usize, along: usize| -> i8 {
+        let (x, y) = if horizontal { (along, across) } else { (across, along) };
+        let before = if horizontal { (y - 1) * w + x } else { y * w + x - 1 };
+        i8::from(mask[y * w + x] > 127) - i8::from(mask[before] > 127)
+    };
+    let mut sides = Vec::new();
+    for horizontal in [true, false] {
+        let (len, lines) = if horizontal { (w, h) } else { (h, w) };
+        // At `along`, an end of a side on line `across`: the outline goes on for MIN_SIDE pixels
+        // to one side of the line.
+        let corner = |across: usize, along: usize| {
+            if along == 0 || along == len {
+                return true;
+            }
+            let runs = |mut cells: std::ops::Range<usize>, first: usize| {
+                let d = step(!horizontal, along, first);
+                d != 0 && cells.all(|c| step(!horizontal, along, c) == d)
+            };
+            let after = across + MIN_SIDE <= lines && runs(across..across + MIN_SIDE, across);
+            let before = across >= MIN_SIDE && runs(across - MIN_SIDE..across, across - 1);
+            after != before
+        };
+        for across in 1..lines {
+            let mut start = 0;
+            while start < len {
+                let d = step(horizontal, across, start);
+                let mut end = start + 1;
+                while end < len && step(horizontal, across, end) == d {
+                    end += 1;
+                }
+                if d != 0 && end - start >= MIN_SIDE && corner(across, start) && corner(across, end) {
+                    sides.push(Side { horizontal, across, start, end });
+                }
+                start = end;
+            }
+        }
+    }
+    sides
+}
+
+/// Whether the picture changes colour at once all along `side`: the step from the last pixel
+/// outside to the first inside is at least ten times what the next pixel on either side adds.
+fn is_hard_step(sampler: &dyn Sampler, canvas: Rect, bbox: Rect, side: &Side) -> bool {
+    let (across, start, end) = (side.across as i32, side.start as i32, side.end as i32);
+    let strip = if side.horizontal {
+        Rect::new(bbox.x0 + start, bbox.y0 + across - 2, bbox.x0 + end, bbox.y0 + across + 2)
+    } else {
+        Rect::new(bbox.x0 + across - 2, bbox.y0 + start, bbox.x0 + across + 2, bbox.y0 + end)
+    }
+    .intersect(&canvas);
+    let img = sampler.rgb(strip);
+    // Beside the canvas border the line two pixels away repeats the nearest one.
+    let (first, last, at) = if side.horizontal { (strip.y0, strip.y1 - 1, bbox.y0 + across) } else { (strip.x0, strip.x1 - 1, bbox.x0 + across) };
+    let px = |along: usize, line: i32| {
+        let l = (line.clamp(first, last) - first) as usize;
+        if side.horizontal { img.px[l * img.w + along] } else { img.px[along * img.w + l] }
+    };
+    let diff = |a: [f32; 3], b: [f32; 3]| a.iter().zip(&b).map(|(a, b)| (a - b).abs()).fold(0.0f32, f32::max);
+    (0..side.end - side.start).all(|a| {
+        let edge = diff(px(a, at - 1), px(a, at));
+        let beside = diff(px(a, at - 2), px(a, at - 1)).max(diff(px(a, at), px(a, at + 1)));
+        edge > 0.0 && beside * 10.0 <= edge
+    })
 }
 
 /// Step 5: GrabCut again with a background model that only knows the backdrop. A colour model
@@ -204,6 +341,381 @@ fn keep_main_and_nearby(mask: &[bool], w: usize, h: usize) -> Vec<bool> {
         })
         .collect();
     lab.iter().map(|l| keep.get(*l as usize).copied().unwrap_or(false)).collect()
+}
+
+/// A colour model of `samples` and the cost above which a pixel is not explained by it: what
+/// the samples themselves cost under it (99th percentile), plus a margin. `None` without samples.
+fn fit_backdrop(samples: &[[f32; 3]]) -> Option<(Gmm, f32)> {
+    let model = Gmm::fit(&super::subsample(samples, 40_000), grabcut::K, super::gmm::DEFAULT_REG)?;
+    let mut costs: Vec<f32> = samples.iter().map(|p| model.neg_log(*p)).collect();
+    costs.sort_by(|a, b| a.total_cmp(b));
+    let limit = costs.get(costs.len() * 99 / 100)? + 4.0;
+    Some((model, limit))
+}
+
+/// The pixels of the frame (those `edge` accepts, `frame` wide) that belong to the subject
+/// running out of the picture, such as a torso cut off by the bottom edge: pixels of a side
+/// (its corners included) that the colours of the frame off that side cannot explain. Without
+/// this, such a part trains the backdrop model and is fixed as background, so a cream shirt on a
+/// near-white wall is lost. A floor or a table runs up the sides too, so the frame off the
+/// bottom knows its colour and it stays backdrop; only a band confined to one side's strip is
+/// released (and is then left to the cut). Small patches stay backdrop. Narrow patches are
+/// released only if their colour is also explained by the retained subject; wide ones whatever
+/// their colour, but only where they run alongside `near` (the blob's box with its margin, as
+/// [`margin_box`] gives it): a pole or a door frame along a side next to the subject's shoulder
+/// stays backdrop, while a torso the first pass lost still lies below the head.
+fn subject_at_edge(img: &super::RgbImage, blob: &[bool], frame: usize, near: (usize, usize, usize, usize), edge: &dyn Fn(usize) -> bool) -> Vec<bool> {
+    let (w, h) = (img.w, img.h);
+    // Top, bottom, left, right.
+    let on = |i: usize, s: usize| {
+        let (x, y) = (i % w, i / w);
+        [y < frame, y + frame >= h, x < frame, x + frame >= w].get(s).copied().unwrap_or(false)
+    };
+    let subject_samples: Vec<[f32; 3]> = img.px.iter().zip(blob).filter_map(|(pixel, on)| on.then_some(*pixel)).collect();
+    let subject_model = fit_backdrop(&subject_samples);
+    let mut odd = vec![false; w * h];
+    for s in 0..4 {
+        let others: Vec<[f32; 3]> = (0..w * h).filter(|i| edge(*i) && !on(*i, s)).map(|i| img.px[i]).collect();
+        let Some((model, limit)) = fit_backdrop(&others) else { continue };
+        for (i, o) in odd.iter_mut().enumerate() {
+            if !*o && edge(i) && on(i, s) && model.neg_log(img.px[i]) > limit {
+                *o = true;
+            }
+        }
+    }
+    // A stray pixel (noise, a dead pixel) is not a subject: only patches of some size count.
+    let (lab, sizes) = super::components(&odd, w, h);
+    let min = (frame * frame / 2).max(4);
+    let mut bounds = vec![(w, h, 0usize, 0usize); sizes.len()];
+    for (i, &label) in lab.iter().enumerate() {
+        if label != 0
+            && let Some(b) = bounds.get_mut(label as usize)
+        {
+            let (x, y) = (i % w, i / w);
+            *b = (b.0.min(x), b.1.min(y), b.2.max(x), b.3.max(y));
+        }
+    }
+    // Count matching pixels per component so a single coincidental pixel cannot release it.
+    let mut matching = vec![0usize; sizes.len()];
+    if let Some((model, limit)) = subject_model {
+        for (i, &label) in lab.iter().enumerate() {
+            if label != 0
+                && model.neg_log(img.px[i]) <= limit
+                && let Some(count) = matching.get_mut(label as usize)
+            {
+                *count += 1;
+            }
+        }
+    }
+    lab.iter()
+        .map(|l| {
+            let i = *l as usize;
+            let Some((&size, &(x0, y0, x1, y1))) = sizes.get(i).zip(bounds.get(i)) else { return false };
+            if *l == 0 || size < min {
+                return false;
+            }
+            // Along the edge, a wide patch must overlap the blob's box: beside the subject, `edge`
+            // leaves out that box, so a pole along a side shows up only above or below it.
+            let (nx0, ny0, nx1, ny1) = near;
+            let wide_on_horizontal_edge = (y0 == 0 || y1 + 1 == h) && x1 - x0 + 1 >= 2 * frame && x0 <= nx1 && x1 >= nx0;
+            let wide_on_vertical_edge = (x0 == 0 || x1 + 1 == w) && y1 - y0 + 1 >= 2 * frame && y0 <= ny1 && y1 >= ny0;
+            let matches_subject = matching.get(i).is_some_and(|count| *count >= size.div_ceil(2));
+            wide_on_horizontal_edge || wide_on_vertical_edge || matches_subject
+        })
+        .collect()
+}
+
+/// Per-pixel saliency in `0..=1` (see the module docs).
+pub fn saliency(img: &super::RgbImage) -> Vec<f32> {
+    let (w, h) = (img.w, img.h);
+    let lab: Vec<[f32; 3]> = img.px.iter().map(|p| rgb_to_lab(*p)).collect();
+    let target = ((w * h) / 150).clamp(16, 400);
+    let sp = slic_lab(&lab, w, h, target, 10.0, 8);
+    let n = sp.count;
+    // Region statistics.
+    let mut mean = vec![[0.0f64; 3]; n];
+    let mut pos = vec![[0.0f64; 2]; n];
+    let mut cnt = vec![0.0f64; n];
+    let mut on_border = vec![false; n];
+    for y in 0..h {
+        for x in 0..w {
+            let l = sp.labels[y * w + x] as usize;
+            let c = lab[y * w + x];
+            for k in 0..3 {
+                mean[l][k] += c[k] as f64;
+            }
+            pos[l][0] += x as f64 / w as f64;
+            pos[l][1] += y as f64 / h as f64;
+            cnt[l] += 1.0;
+            if x == 0 || y == 0 || x + 1 == w || y + 1 == h {
+                on_border[l] = true;
+            }
+        }
+    }
+    let mean: Vec<[f32; 3]> = mean.iter().zip(&cnt).map(|(m, c)| m.map(|v| (v / c.max(1.0)) as f32)).collect();
+    let pos: Vec<[f32; 2]> = pos.iter().zip(&cnt).map(|(p, c)| p.map(|v| (v / c.max(1.0)) as f32)).collect();
+    let dapp = |a: usize, b: usize| super::d2(mean[a], mean[b]).sqrt();
+    // Adjacency.
+    let mut adj: Vec<Vec<usize>> = vec![Vec::new(); n];
+    let mut link = |a: usize, b: usize| {
+        if a != b && !adj[a].contains(&b) {
+            adj[a].push(b);
+            adj[b].push(a);
+        }
+    };
+    for y in 0..h {
+        for x in 0..w {
+            let l = sp.labels[y * w + x] as usize;
+            if x + 1 < w {
+                link(l, sp.labels[y * w + x + 1] as usize);
+            }
+            if y + 1 < h {
+                link(l, sp.labels[(y + 1) * w + x] as usize);
+            }
+        }
+    }
+    // Boundary connectivity from all-pairs geodesic distances (Dijkstra per region).
+    let mut wbg = vec![0.0f32; n];
+    let mut geo = vec![f32::INFINITY; n];
+    for (p, wb) in wbg.iter_mut().enumerate() {
+        dijkstra(p, &adj, &dapp, &mut geo);
+        let (mut area, mut len) = (0.0f32, 0.0f32);
+        for q in 0..n {
+            let s = (-geo[q] * geo[q] / (2.0 * SIGMA_CLR * SIGMA_CLR)).exp();
+            area += s;
+            if on_border[q] {
+                len += s;
+            }
+        }
+        let bnd = len / area.max(1e-6).sqrt();
+        *wb = 1.0 - (-bnd * bnd / 2.0).exp();
+    }
+    // Background-weighted contrast.
+    let mut wctr = vec![0.0f32; n];
+    for p in 0..n {
+        let mut s = 0.0;
+        for q in 0..n {
+            let (dx, dy) = (pos[p][0] - pos[q][0], pos[p][1] - pos[q][1]);
+            let wspa = (-(dx * dx + dy * dy) / (2.0 * SIGMA_SPA * SIGMA_SPA)).exp();
+            s += dapp(p, q) * wspa * wbg[q];
+        }
+        wctr[p] = s;
+    }
+    let mx = wctr.iter().copied().fold(0.0f32, f32::max).max(1e-6);
+    let wfg: Vec<f32> = wctr.iter().map(|v| v / mx).collect();
+    // Saliency optimisation: min Σ wbg s² + Σ wfg (s−1)² + Σ_{i~j} w_ij (s_i − s_j)² (Gauss–Seidel).
+    let wij: Vec<Vec<f32>> = (0..n).map(|p| adj[p].iter().map(|&q| (-dapp(p, q).powi(2) / (2.0 * SIGMA_CLR * SIGMA_CLR)).exp() + 0.1).collect()).collect();
+    let mut s = wfg.clone();
+    for _ in 0..200 {
+        for p in 0..n {
+            let (mut num, mut den) = (wfg[p], wbg[p] + wfg[p]);
+            for (q, wq) in adj[p].iter().zip(&wij[p]) {
+                num += wq * s[*q];
+                den += wq;
+            }
+            s[p] = num / den.max(1e-6);
+        }
+    }
+    // Frequency-tuned saliency.
+    let mut mean_all = [0.0f64; 3];
+    for c in &lab {
+        for k in 0..3 {
+            mean_all[k] += c[k] as f64;
+        }
+    }
+    let mean_all = mean_all.map(|v| (v / lab.len() as f64) as f32);
+    let blurred = super::RgbImage { w, h, px: lab.clone() };
+    let blurred = blur_lab(&blurred);
+    let ft: Vec<f32> = blurred.px.iter().map(|c| super::d2(*c, mean_all).sqrt()).collect();
+    let ftmax = ft.iter().copied().fold(0.0f32, f32::max).max(1e-6);
+    let smin = s.iter().copied().fold(f32::MAX, f32::min);
+    let smax = s.iter().copied().fold(f32::MIN, f32::max);
+    let srange = (smax - smin).max(1e-6);
+    let mut out: Vec<f32> = sp.labels.iter().zip(&ft).map(|(l, f)| 0.75 * (s[*l as usize] - smin) / srange + 0.25 * f / ftmax).collect();
+    blend_sharpness(&mut out, img, &sp.labels, &wbg);
+    let (lo, hi) = out.iter().fold((f32::MAX, f32::MIN), |(a, b), v| (a.min(*v), b.max(*v)));
+    let r = (hi - lo).max(1e-6);
+    for v in &mut out {
+        *v = (*v - lo) / r;
+    }
+    out
+}
+
+/// How much of the saliency the sharpness map may take (an equal share with the colour terms).
+const SHARPNESS_SHARE: f32 = 0.5;
+
+/// How strongly `sharp` (`0..=1`) splits the picture into a sharp and a blurred part: `0` for a
+/// map with no such split, up to `1`. The split is Otsu's: the share of the map's variance the
+/// two classes explain, counted only while neither class is a sliver of the picture (an edge ring
+/// around a flat shape is not a sharp subject).
+pub(crate) fn focus_split(sharp: &[f32]) -> f32 {
+    let n = sharp.len() as f64;
+    if sharp.is_empty() {
+        return 0.0;
+    }
+    let t = otsu(sharp);
+    let (mut hi, mut sum_hi, mut sum, mut sum_sq) = (0.0f64, 0.0f64, 0.0f64, 0.0f64);
+    for &v in sharp {
+        let v = f64::from(v.clamp(0.0, 1.0));
+        sum += v;
+        sum_sq += v * v;
+        if v >= f64::from(t) {
+            hi += 1.0;
+            sum_hi += v;
+        }
+    }
+    let lo = n - hi;
+    let frac = hi / n;
+    if !(0.12..=0.75).contains(&frac) || lo <= 0.0 {
+        return 0.0;
+    }
+    let (mean, mean_hi, mean_lo) = (sum / n, sum_hi / hi, (sum - sum_hi) / lo);
+    let variance = (sum_sq / n - mean * mean).max(1e-9);
+    let between = (hi * (mean_hi - mean).powi(2) + lo * (mean_lo - mean).powi(2)) / n;
+    let eta = (between / variance) as f32;
+    // Two classes explain at most 0.64 of a bell-shaped map's variance and 0.75 of a flat one's;
+    // a real sharp subject on a blurred backdrop explains about 0.9.
+    ((eta - 0.8) / 0.12).clamp(0.0, 1.0)
+}
+
+/// How far the sharp class's mean background weight must lie below the blurred class's for the
+/// sharp class to count fully as the subject.
+const SUBJECT_WBG_GAP: f32 = 0.25;
+
+/// `0..=1`: how clearly the sharp class of `sharp` (above Otsu's threshold) is less connected to
+/// the frame than the blurred class, by the mean background weight `wbg` of their pixels.
+fn sharp_class_is_subject(sharp: &[f32], labels: &[u32], wbg: &[f32]) -> f32 {
+    let t = otsu(sharp);
+    let (mut hi, mut lo) = ((0.0f64, 0.0f64), (0.0f64, 0.0f64));
+    for (l, v) in labels.iter().zip(sharp) {
+        let w = f64::from(wbg.get(*l as usize).copied().unwrap_or(0.0));
+        let class = if *v >= t { &mut hi } else { &mut lo };
+        class.0 += w;
+        class.1 += 1.0;
+    }
+    if hi.1 <= 0.0 || lo.1 <= 0.0 {
+        return 0.0;
+    }
+    let gap = (lo.0 / lo.1 - hi.0 / hi.1) as f32;
+    (gap / SUBJECT_WBG_GAP).clamp(0.0, 1.0)
+}
+
+/// Blends the per-superpixel mean sharpness into `out` (`0..=1`, re-normalised after), weighted by
+/// [`focus_split`]. Regions that touch the frame keep their background penalty (`wbg`).
+fn blend_sharpness(out: &mut [f32], img: &super::RgbImage, labels: &[u32], wbg: &[f32]) {
+    let sharp = super::focus::sharpness(img, 0.0);
+    let split = focus_split(&sharp);
+    if split <= 0.0 || sharp.len() != out.len() || labels.len() != out.len() {
+        return;
+    }
+    // The sharp class only is the subject when it is clearly less connected to the frame than the
+    // blurred class; an in-focus backdrop around a smooth subject is the other way round.
+    let share = SHARPNESS_SHARE * split * sharp_class_is_subject(&sharp, labels, wbg);
+    if share <= 0.0 {
+        return;
+    }
+    let n = wbg.len();
+    let (mut sum, mut cnt) = (vec![0.0f32; n], vec![0.0f32; n]);
+    for (l, v) in labels.iter().zip(&sharp) {
+        if let (Some(s), Some(c)) = (sum.get_mut(*l as usize), cnt.get_mut(*l as usize)) {
+            *s += v;
+            *c += 1.0;
+        }
+    }
+    for (o, l) in out.iter_mut().zip(labels) {
+        let l = *l as usize;
+        let mean = sum.get(l).zip(cnt.get(l)).map_or(0.0, |(s, c)| s / c.max(1.0));
+        let penalty = 1.0 - 0.5 * wbg.get(l).copied().unwrap_or(0.0);
+        *o = (1.0 - share) * *o + share * mean * penalty;
+    }
+    let (lo, hi) = out.iter().fold((f32::MAX, f32::MIN), |(a, b), v| (a.min(*v), b.max(*v)));
+    let r = (hi - lo).max(1e-6);
+    for v in out.iter_mut() {
+        *v = (*v - lo) / r;
+    }
+}
+
+fn blur_lab(img: &super::RgbImage) -> super::RgbImage {
+    let (w, h) = (img.w, img.h);
+    let mut cur = img.clone();
+    for _ in 0..2 {
+        let mut tmp = cur.clone();
+        for y in 0..h {
+            for x in 0..w {
+                let (l, c, r) = (cur.at(x.saturating_sub(1), y), cur.at(x, y), cur.at((x + 1).min(w - 1), y));
+                tmp.px[y * w + x] = [0, 1, 2].map(|k| (l[k] + 2.0 * c[k] + r[k]) / 4.0);
+            }
+        }
+        for y in 0..h {
+            for x in 0..w {
+                let (u, c, d) = (tmp.at(x, y.saturating_sub(1)), tmp.at(x, y), tmp.at(x, (y + 1).min(h - 1)));
+                cur.px[y * w + x] = [0, 1, 2].map(|k| (u[k] + 2.0 * c[k] + d[k]) / 4.0);
+            }
+        }
+    }
+    cur
+}
+
+#[derive(PartialEq)]
+struct Item(f32, usize);
+impl Eq for Item {}
+impl Ord for Item {
+    fn cmp(&self, o: &Self) -> Ordering {
+        o.0.total_cmp(&self.0)
+    }
+}
+impl PartialOrd for Item {
+    fn partial_cmp(&self, o: &Self) -> Option<Ordering> {
+        Some(self.cmp(o))
+    }
+}
+
+fn dijkstra(src: usize, adj: &[Vec<usize>], wt: &dyn Fn(usize, usize) -> f32, dist: &mut [f32]) {
+    dist.fill(f32::INFINITY);
+    dist[src] = 0.0;
+    let mut heap = BinaryHeap::new();
+    heap.push(Item(0.0, src));
+    while let Some(Item(d, u)) = heap.pop() {
+        if d > dist[u] {
+            continue;
+        }
+        for &v in &adj[u] {
+            let nd = d + wt(u, v);
+            if nd < dist[v] {
+                dist[v] = nd;
+                heap.push(Item(nd, v));
+            }
+        }
+    }
+}
+
+/// Otsu's threshold of values in `0..=1` (256 bins).
+pub fn otsu(v: &[f32]) -> f32 {
+    let mut hist = [0u64; 256];
+    for x in v {
+        hist[(x.clamp(0.0, 1.0) * 255.0).round() as usize] += 1;
+    }
+    let total = v.len() as f64;
+    let sum: f64 = hist.iter().enumerate().map(|(i, c)| i as f64 * *c as f64).sum();
+    let (mut wb, mut sb, mut best, mut bt) = (0.0f64, 0.0f64, -1.0f64, 0usize);
+    for (t, c) in hist.iter().enumerate() {
+        wb += *c as f64;
+        if wb == 0.0 {
+            continue;
+        }
+        let wf = total - wb;
+        if wf == 0.0 {
+            break;
+        }
+        sb += t as f64 * *c as f64;
+        let (mb, mf) = (sb / wb, (sum - sb) / wf);
+        let between = wb * wf * (mb - mf) * (mb - mf);
+        if between > best {
+            best = between;
+            bt = t;
+        }
+    }
+    (bt as f32 + 0.5) / 255.0
 }
 
 #[cfg(test)]
@@ -403,284 +915,4 @@ mod component_tests {
         assert!(!result[143 * side + 110], "a speck inside the margin is kept");
         assert!(result[143 * side + 120], "a part inside the margin is dropped");
     }
-}
-
-/// A colour model of `samples` and the cost above which a pixel is not explained by it: what
-/// the samples themselves cost under it (99th percentile), plus a margin. `None` without samples.
-fn fit_backdrop(samples: &[[f32; 3]]) -> Option<(Gmm, f32)> {
-    let model = Gmm::fit(&super::subsample(samples, 40_000), grabcut::K, super::gmm::DEFAULT_REG)?;
-    let mut costs: Vec<f32> = samples.iter().map(|p| model.neg_log(*p)).collect();
-    costs.sort_by(|a, b| a.total_cmp(b));
-    let limit = costs.get(costs.len() * 99 / 100)? + 4.0;
-    Some((model, limit))
-}
-
-/// The pixels of the frame (those `edge` accepts, `frame` wide) that belong to the subject
-/// running out of the picture, such as a torso cut off by the bottom edge: pixels of a side
-/// (its corners included) that the colours of the frame off that side cannot explain. Without
-/// this, such a part trains the backdrop model and is fixed as background, so a cream shirt on a
-/// near-white wall is lost. A floor or a table runs up the sides too, so the frame off the
-/// bottom knows its colour and it stays backdrop; only a band confined to one side's strip is
-/// released (and is then left to the cut). Small patches stay backdrop. Narrow patches are
-/// released only if their colour is also explained by the retained subject; wide ones whatever
-/// their colour, but only where they run alongside `near` (the blob's box with its margin, as
-/// [`margin_box`] gives it): a pole or a door frame along a side next to the subject's shoulder
-/// stays backdrop, while a torso the first pass lost still lies below the head.
-fn subject_at_edge(img: &super::RgbImage, blob: &[bool], frame: usize, near: (usize, usize, usize, usize), edge: &dyn Fn(usize) -> bool) -> Vec<bool> {
-    let (w, h) = (img.w, img.h);
-    // Top, bottom, left, right.
-    let on = |i: usize, s: usize| {
-        let (x, y) = (i % w, i / w);
-        [y < frame, y + frame >= h, x < frame, x + frame >= w].get(s).copied().unwrap_or(false)
-    };
-    let subject_samples: Vec<[f32; 3]> = img.px.iter().zip(blob).filter_map(|(pixel, on)| on.then_some(*pixel)).collect();
-    let subject_model = fit_backdrop(&subject_samples);
-    let mut odd = vec![false; w * h];
-    for s in 0..4 {
-        let others: Vec<[f32; 3]> = (0..w * h).filter(|i| edge(*i) && !on(*i, s)).map(|i| img.px[i]).collect();
-        let Some((model, limit)) = fit_backdrop(&others) else { continue };
-        for (i, o) in odd.iter_mut().enumerate() {
-            if !*o && edge(i) && on(i, s) && model.neg_log(img.px[i]) > limit {
-                *o = true;
-            }
-        }
-    }
-    // A stray pixel (noise, a dead pixel) is not a subject: only patches of some size count.
-    let (lab, sizes) = super::components(&odd, w, h);
-    let min = (frame * frame / 2).max(4);
-    let mut bounds = vec![(w, h, 0usize, 0usize); sizes.len()];
-    for (i, &label) in lab.iter().enumerate() {
-        if label != 0
-            && let Some(b) = bounds.get_mut(label as usize)
-        {
-            let (x, y) = (i % w, i / w);
-            *b = (b.0.min(x), b.1.min(y), b.2.max(x), b.3.max(y));
-        }
-    }
-    // Count matching pixels per component so a single coincidental pixel cannot release it.
-    let mut matching = vec![0usize; sizes.len()];
-    if let Some((model, limit)) = subject_model {
-        for (i, &label) in lab.iter().enumerate() {
-            if label != 0
-                && model.neg_log(img.px[i]) <= limit
-                && let Some(count) = matching.get_mut(label as usize)
-            {
-                *count += 1;
-            }
-        }
-    }
-    lab.iter()
-        .map(|l| {
-            let i = *l as usize;
-            let Some((&size, &(x0, y0, x1, y1))) = sizes.get(i).zip(bounds.get(i)) else { return false };
-            if *l == 0 || size < min {
-                return false;
-            }
-            // Along the edge, a wide patch must overlap the blob's box: beside the subject, `edge`
-            // leaves out that box, so a pole along a side shows up only above or below it.
-            let (nx0, ny0, nx1, ny1) = near;
-            let wide_on_horizontal_edge = (y0 == 0 || y1 + 1 == h) && x1 - x0 + 1 >= 2 * frame && x0 <= nx1 && x1 >= nx0;
-            let wide_on_vertical_edge = (x0 == 0 || x1 + 1 == w) && y1 - y0 + 1 >= 2 * frame && y0 <= ny1 && y1 >= ny0;
-            let matches_subject = matching.get(i).is_some_and(|count| *count >= size.div_ceil(2));
-            wide_on_horizontal_edge || wide_on_vertical_edge || matches_subject
-        })
-        .collect()
-}
-
-/// Per-pixel saliency in `0..=1` (see the module docs).
-pub fn saliency(img: &super::RgbImage) -> Vec<f32> {
-    let (w, h) = (img.w, img.h);
-    let lab: Vec<[f32; 3]> = img.px.iter().map(|p| rgb_to_lab(*p)).collect();
-    let target = ((w * h) / 150).clamp(16, 400);
-    let sp = slic_lab(&lab, w, h, target, 10.0, 8);
-    let n = sp.count;
-    // Region statistics.
-    let mut mean = vec![[0.0f64; 3]; n];
-    let mut pos = vec![[0.0f64; 2]; n];
-    let mut cnt = vec![0.0f64; n];
-    let mut on_border = vec![false; n];
-    for y in 0..h {
-        for x in 0..w {
-            let l = sp.labels[y * w + x] as usize;
-            let c = lab[y * w + x];
-            for k in 0..3 {
-                mean[l][k] += c[k] as f64;
-            }
-            pos[l][0] += x as f64 / w as f64;
-            pos[l][1] += y as f64 / h as f64;
-            cnt[l] += 1.0;
-            if x == 0 || y == 0 || x + 1 == w || y + 1 == h {
-                on_border[l] = true;
-            }
-        }
-    }
-    let mean: Vec<[f32; 3]> = mean.iter().zip(&cnt).map(|(m, c)| m.map(|v| (v / c.max(1.0)) as f32)).collect();
-    let pos: Vec<[f32; 2]> = pos.iter().zip(&cnt).map(|(p, c)| p.map(|v| (v / c.max(1.0)) as f32)).collect();
-    let dapp = |a: usize, b: usize| super::d2(mean[a], mean[b]).sqrt();
-    // Adjacency.
-    let mut adj: Vec<Vec<usize>> = vec![Vec::new(); n];
-    let mut link = |a: usize, b: usize| {
-        if a != b && !adj[a].contains(&b) {
-            adj[a].push(b);
-            adj[b].push(a);
-        }
-    };
-    for y in 0..h {
-        for x in 0..w {
-            let l = sp.labels[y * w + x] as usize;
-            if x + 1 < w {
-                link(l, sp.labels[y * w + x + 1] as usize);
-            }
-            if y + 1 < h {
-                link(l, sp.labels[(y + 1) * w + x] as usize);
-            }
-        }
-    }
-    // Boundary connectivity from all-pairs geodesic distances (Dijkstra per region).
-    let mut wbg = vec![0.0f32; n];
-    let mut geo = vec![f32::INFINITY; n];
-    for (p, wb) in wbg.iter_mut().enumerate() {
-        dijkstra(p, &adj, &dapp, &mut geo);
-        let (mut area, mut len) = (0.0f32, 0.0f32);
-        for q in 0..n {
-            let s = (-geo[q] * geo[q] / (2.0 * SIGMA_CLR * SIGMA_CLR)).exp();
-            area += s;
-            if on_border[q] {
-                len += s;
-            }
-        }
-        let bnd = len / area.max(1e-6).sqrt();
-        *wb = 1.0 - (-bnd * bnd / 2.0).exp();
-    }
-    // Background-weighted contrast.
-    let mut wctr = vec![0.0f32; n];
-    for p in 0..n {
-        let mut s = 0.0;
-        for q in 0..n {
-            let (dx, dy) = (pos[p][0] - pos[q][0], pos[p][1] - pos[q][1]);
-            let wspa = (-(dx * dx + dy * dy) / (2.0 * SIGMA_SPA * SIGMA_SPA)).exp();
-            s += dapp(p, q) * wspa * wbg[q];
-        }
-        wctr[p] = s;
-    }
-    let mx = wctr.iter().copied().fold(0.0f32, f32::max).max(1e-6);
-    let wfg: Vec<f32> = wctr.iter().map(|v| v / mx).collect();
-    // Saliency optimisation: min Σ wbg s² + Σ wfg (s−1)² + Σ_{i~j} w_ij (s_i − s_j)² (Gauss–Seidel).
-    let wij: Vec<Vec<f32>> = (0..n).map(|p| adj[p].iter().map(|&q| (-dapp(p, q).powi(2) / (2.0 * SIGMA_CLR * SIGMA_CLR)).exp() + 0.1).collect()).collect();
-    let mut s = wfg.clone();
-    for _ in 0..200 {
-        for p in 0..n {
-            let (mut num, mut den) = (wfg[p], wbg[p] + wfg[p]);
-            for (q, wq) in adj[p].iter().zip(&wij[p]) {
-                num += wq * s[*q];
-                den += wq;
-            }
-            s[p] = num / den.max(1e-6);
-        }
-    }
-    // Frequency-tuned saliency.
-    let mut mean_all = [0.0f64; 3];
-    for c in &lab {
-        for k in 0..3 {
-            mean_all[k] += c[k] as f64;
-        }
-    }
-    let mean_all = mean_all.map(|v| (v / lab.len() as f64) as f32);
-    let blurred = super::RgbImage { w, h, px: lab.clone() };
-    let blurred = blur_lab(&blurred);
-    let ft: Vec<f32> = blurred.px.iter().map(|c| super::d2(*c, mean_all).sqrt()).collect();
-    let ftmax = ft.iter().copied().fold(0.0f32, f32::max).max(1e-6);
-    let smin = s.iter().copied().fold(f32::MAX, f32::min);
-    let smax = s.iter().copied().fold(f32::MIN, f32::max);
-    let srange = (smax - smin).max(1e-6);
-    let mut out: Vec<f32> = sp.labels.iter().zip(&ft).map(|(l, f)| 0.75 * (s[*l as usize] - smin) / srange + 0.25 * f / ftmax).collect();
-    let (lo, hi) = out.iter().fold((f32::MAX, f32::MIN), |(a, b), v| (a.min(*v), b.max(*v)));
-    let r = (hi - lo).max(1e-6);
-    for v in &mut out {
-        *v = (*v - lo) / r;
-    }
-    out
-}
-
-fn blur_lab(img: &super::RgbImage) -> super::RgbImage {
-    let (w, h) = (img.w, img.h);
-    let mut cur = img.clone();
-    for _ in 0..2 {
-        let mut tmp = cur.clone();
-        for y in 0..h {
-            for x in 0..w {
-                let (l, c, r) = (cur.at(x.saturating_sub(1), y), cur.at(x, y), cur.at((x + 1).min(w - 1), y));
-                tmp.px[y * w + x] = [0, 1, 2].map(|k| (l[k] + 2.0 * c[k] + r[k]) / 4.0);
-            }
-        }
-        for y in 0..h {
-            for x in 0..w {
-                let (u, c, d) = (tmp.at(x, y.saturating_sub(1)), tmp.at(x, y), tmp.at(x, (y + 1).min(h - 1)));
-                cur.px[y * w + x] = [0, 1, 2].map(|k| (u[k] + 2.0 * c[k] + d[k]) / 4.0);
-            }
-        }
-    }
-    cur
-}
-
-#[derive(PartialEq)]
-struct Item(f32, usize);
-impl Eq for Item {}
-impl Ord for Item {
-    fn cmp(&self, o: &Self) -> Ordering {
-        o.0.total_cmp(&self.0)
-    }
-}
-impl PartialOrd for Item {
-    fn partial_cmp(&self, o: &Self) -> Option<Ordering> {
-        Some(self.cmp(o))
-    }
-}
-
-fn dijkstra(src: usize, adj: &[Vec<usize>], wt: &dyn Fn(usize, usize) -> f32, dist: &mut [f32]) {
-    dist.fill(f32::INFINITY);
-    dist[src] = 0.0;
-    let mut heap = BinaryHeap::new();
-    heap.push(Item(0.0, src));
-    while let Some(Item(d, u)) = heap.pop() {
-        if d > dist[u] {
-            continue;
-        }
-        for &v in &adj[u] {
-            let nd = d + wt(u, v);
-            if nd < dist[v] {
-                dist[v] = nd;
-                heap.push(Item(nd, v));
-            }
-        }
-    }
-}
-
-/// Otsu's threshold of values in `0..=1` (256 bins).
-pub fn otsu(v: &[f32]) -> f32 {
-    let mut hist = [0u64; 256];
-    for x in v {
-        hist[(x.clamp(0.0, 1.0) * 255.0).round() as usize] += 1;
-    }
-    let total = v.len() as f64;
-    let sum: f64 = hist.iter().enumerate().map(|(i, c)| i as f64 * *c as f64).sum();
-    let (mut wb, mut sb, mut best, mut bt) = (0.0f64, 0.0f64, -1.0f64, 0usize);
-    for (t, c) in hist.iter().enumerate() {
-        wb += *c as f64;
-        if wb == 0.0 {
-            continue;
-        }
-        let wf = total - wb;
-        if wf == 0.0 {
-            break;
-        }
-        sb += t as f64 * *c as f64;
-        let (mb, mf) = (sb / wb, (sum - sb) / wf);
-        let between = wb * wf * (mb - mf) * (mb - mf);
-        if between > best {
-            best = between;
-            bt = t;
-        }
-    }
-    (bt as f32 + 0.5) / 255.0
 }

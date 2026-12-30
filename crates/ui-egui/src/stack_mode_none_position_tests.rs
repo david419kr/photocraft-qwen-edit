@@ -46,7 +46,31 @@ fn none_is_a_catalog_row_seen_by_parity() {
     for (got, (label, id)) in entries.iter().zip(EXPECTED.iter()) {
         assert_eq!((got.1, got.2, got.3), (*label, None, *id));
     }
+    assert!(crate::menus::is_live("edit.generativeFill"));
+    assert_eq!(CATALOG.iter().filter(|entry| entry.3 == "edit.generativeFill").count(), 1);
     let report = crate::menus::parity::compute();
-    assert!(report.menus.iter().all(|m| m.missing.is_empty()), "no missing catalog rows: {:?}", report.menus);
+    // The adjustment kinds of #17622 have their commands now; the fork implements AI Fill. Three Dynamic
+    // Text layouts for the text engine (#6653), and eight Language Options entries for their settings (#12039, #31473, #6685).
+    assert!(crate::menus::is_live("layer.newAdjustmentLayer.grain"));
+    assert!(crate::menus::is_live("layer.newAdjustmentLayer.clarityDehaze"));
+    let missing: Vec<&str> = report.menus.iter().flat_map(|m| m.missing.iter().map(String::as_str)).collect();
+    assert_eq!(
+        missing,
+        [
+            "Convert to Dynamic Text › Circle (`type.dynamicText.circle`)",
+            "Convert to Dynamic Text › Arch (`type.dynamicText.arch`)",
+            "Convert to Dynamic Text › Bow (`type.dynamicText.bow`)",
+            "Language Options › Tate-chu-yoko (`type.languageOptions.tateChuYoko`)",
+            "Language Options › Top-to-Top Leading (`type.languageOptions.topToTopLeading`)",
+            "Language Options › Bottom-to-Bottom Leading (`type.languageOptions.bottomToBottomLeading`)",
+            "Language Options › RTL Arabic Digits - %123 (`type.languageOptions.rtlArabicDigits`)",
+            "Language Options › Kashidas (`type.languageOptions.kashidas`)",
+            "Language Options › Default Direction (`type.languageOptions.defaultDirection`)",
+            "Language Options › Left-to-Right Character Direction (`type.languageOptions.leftToRightCharacterDirection`)",
+            "Language Options › Right-to-Left Character Direction (`type.languageOptions.rightToLeftCharacterDirection`)",
+        ],
+        "no other missing catalog rows: {:?}",
+        report.menus
+    );
     assert!(crate::menus::is_live("layer.smartObjects.stackMode.none"));
 }
